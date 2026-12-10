@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>X-Lab maid v5.0 (Pure 291y Unified Ratio Engine)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Prompt', 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+            transition: background 0.3s ease, color 0.3s ease;
+            margin: 0;
+        }
+
+        /* Protected Header Logo Shield */
+        .protected-brand-vault {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-touch-callout: none;
+            overflow: hidden;
+        }
+        .protected-brand-vault img,
+        .protected-brand-vault canvas {
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+        .protected-brand-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            background: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Weather Themes: Sunny (Bright Clean), Rain (AMOLED Black), Snow (Gray) */
+        body[data-weather="sunny"] {
+            background-color: #f1f5f9;
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 85% 5%, rgba(250, 204, 21, 0.14) 0%, transparent 42%);
+            color: #0f172a;
+        }
+        body[data-weather="rain"] {
+            background-color: #000000;
+            background-image:
+                radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 10%, rgba(14, 116, 144, 0.07) 0%, transparent 40%);
+            color: #f8fafc;
+        }
+        body[data-weather="snow"] {
+            background-color: #374151;
+            background-image:
+                radial-gradient(circle at 20% 0%, rgba(226, 232, 240, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 80% 10%, rgba(148, 163, 184, 0.12) 0%, transparent 40%);
+            color: #f8fafc;
+        }
+
+        .panel-surface {
+            transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+        body[data-weather="sunny"] .panel-surface {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.14);
+        }
+        body[data-weather="rain"] .panel-surface {
+            background: #09090b;
+            border: 1px solid #27272a;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.95);
+        }
+        body[data-weather="snow"] .panel-surface {
+            background: rgba(75, 85, 99, 0.88);
+            border: 1px solid rgba(209, 213, 219, 0.28);
+            box-shadow: 0 12px 26px -10px rgba(17, 24, 39, 0.55);
+        }
+
+        .sub-box {
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        body[data-weather="sunny"] .sub-box {
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+        }
+        body[data-weather="rain"] .sub-box {
+            background-color: #050505;
+            border-color: #1f1f23;
+        }
+        body[data-weather="snow"] .sub-box {
+            background-color: rgba(55, 65, 81, 0.78);
+            border-color: rgba(209, 213, 219, 0.22);
+        }
+        .num-input {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+        body[data-weather="sunny"] .num-input {
+            background-color: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+        body[data-weather="rain"] .num-input {
+            background-color: #000000;
+            color: #ffffff;
+            border-color: #27272a;
+        }
+        body[data-weather="snow"] .num-input {
+            background-color: #1f2937;
+            color: #f9fafb;
+            border-color: rgba(209, 213, 219, 0.3);
+        }
+
+        .white-result-card {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+        /* MOBILE LANDSCAPE SPLIT-SCREEN */
+        @media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
+            body {
+                height: 100dvh;
+                max-height: 100dvh;
+                overflow: hidden !important;
+                padding-bottom: 0 !important;
+            }
+            #appShell {
+                display: flex;
+                flex-direction: row;
+                width: 100vw;
+                height: 100dvh;
+                overflow: hidden;
+            }
+            #leftSummaryPane {
+                width: 42%;
+                min-width: 280px;
+                max-width: 390px;
+                height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                padding: 8px;
+                gap: 8px;
+                border-right: 1px solid rgba(148, 163, 184, 0.28);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                z-index: 30;
+                flex-shrink: 0;
+            }
+            #topHeader {
+                position: relative !important;
+                top: auto !important;
+                height: auto !important;
+                min-height: 86px !important;
+                border-bottom: none !important;
+                border-radius: 1rem;
+                padding: 4px 10px 4px 0 !important;
+                box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.16);
+            }
+            #topHeader > div {
+                max-width: none !important;
+                gap: 6px !important;
+            }
+            #brandLogoVault {
+                height: 82px !important;
+                width: 112px !important;
+            }
+            #brandLogoCanvas {
+                height: 80px !important;
+            }
+            #headerTitle {
+                font-size: 1.15rem !important;
+            }
+            #stickyResultCard {
+                position: relative !important;
+                top: auto !important;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 10px !important;
+            }
+            #stickyResultCard > .grid {
+                grid-template-columns: 1fr !important;
+                gap: 8px !important;
+            }
+            #stickyResultCard > .grid > div:first-child {
+                padding-right: 0 !important;
+                padding-bottom: 6px;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            #stickyResultCard > .grid > div:last-child {
+                padding-left: 0 !important;
+                border-left: none !important;
+            }
+            #outAimLine,
+            #outPowerYards {
+                font-size: 1.55rem !important;
+            }
+            #rightControlsPane {
+                flex: 1;
+                height: 100dvh;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                padding: 8px 10px 24px 10px !important;
+                max-width: none !important;
+                margin: 0 !important;
+            }
+            #workspaceGrid {
+                grid-template-columns: 1fr !important;
+            }
+            #workspaceGrid > section,
+            #workspaceGrid > div {
+                grid-column: span 1 / span 1 !important;
+            }
+        }
+        /* 3D Weather Cards */
+        .weather-card-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+            border-width: 2px;
+        }
+        .weather-card-3d:hover {
+            transform: translateY(-2px);
+        }
+        .weather-card-3d:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .weather-card-3d.sunny-card {
+            background: linear-gradient(145deg, #ffffff 0%, #e0f2fe 100%);
+            color: #0f172a;
+            border-color: #bae6fd;
+            box-shadow: 0 5px 0 #7dd3fc, 0 8px 16px rgba(14, 165, 233, 0.18);
+        }
+        .weather-card-3d.sunny-card.active {
+            border-color: #0284c7;
+            box-shadow: 0 5px 0 #0369a1, 0 10px 20px rgba(2, 132, 199, 0.32);
+        }
+        .weather-card-3d.rain-card {
+            background: linear-gradient(145deg, #18181b 0%, #050505 100%);
+            color: #f4f4f5;
+            border-color: #27272a;
+            box-shadow: 0 5px 0 #000000, 0 8px 16px rgba(0, 0, 0, 0.8);
+        }
+        .weather-card-3d.rain-card.active {
+            border-color: #38bdf8;
+            box-shadow: 0 5px 0 #0284c7, 0 10px 20px rgba(56, 189, 248, 0.25);
+        }
+        .weather-card-3d.snow-card {
+            background: linear-gradient(145deg, #9ca3af 0%, #6b7280 100%);
+            color: #ffffff;
+            border-color: #d1d5db;
+            box-shadow: 0 5px 0 #4b5563, 0 8px 16px rgba(31, 41, 55, 0.35);
+        }
+        .weather-card-3d.snow-card.active {
+            border-color: #f8fafc;
+            box-shadow: 0 5px 0 #374151, 0 10px 22px rgba(248, 250, 252, 0.25);
+        }
+        .weather-card-3d.active {
+            transform: translateY(-2px);
+        }
+
+        /* Tactile 3D Push-Button System */
+        .btn-3d {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+            transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.16s ease,
+                        border-color 0.16s ease,
+                        color 0.16s ease;
+        }
+        body[data-weather="sunny"] .btn-3d {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            box-shadow: 0 3.5px 0 #94a3b8, 0 5px 10px rgba(15, 23, 42, 0.08);
+        }
+        body[data-weather="rain"] .btn-3d {
+            background: linear-gradient(180deg, #27272a 0%, #121215 100%);
+            border: 1.5px solid #3f3f46;
+            color: #e4e4e7;
+            box-shadow: 0 3.5px 0 #000000, 0 5px 12px rgba(0, 0, 0, 0.85);
+        }
+        body[data-weather="snow"] .btn-3d {
+            background: linear-gradient(180deg, #6b7280 0%, #4b5563 100%);
+            border: 1.5px solid rgba(229, 231, 235, 0.35);
+            color: #f9fafb;
+            box-shadow: 0 3.5px 0 #1f2937, 0 5px 10px rgba(17, 24, 39, 0.45);
+        }
+
+        .btn-3d:active,
+        .btn-3d.is-pressing {
+            transform: translateY(3px) !important;
+        }
+        body[data-weather="sunny"] .btn-3d:active,
+        body[data-weather="sunny"] .btn-3d.is-pressing {
+            box-shadow: 0 0.5px 0 #94a3b8, 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+        }
+        body[data-weather="rain"] .btn-3d:active,
+        body[data-weather="rain"] .btn-3d.is-pressing {
+            box-shadow: 0 0.5px 0 #000000, 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+        }
+        body[data-weather="snow"] .btn-3d:active,
+        body[data-weather="snow"] .btn-3d.is-pressing {
+            box-shadow: 0 0.5px 0 #1f2937, 0 1px 3px rgba(17, 24, 39, 0.5) !important;
+        }
+
+        body[data-weather="sunny"] .btn-3d-sky {
+            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-color: #7dd3fc;
+            color: #0369a1;
+            box-shadow: 0 3.5px 0 #38bdf8, 0 4px 10px rgba(2, 132, 199, 0.14);
+        }
+        body[data-weather="rain"] .btn-3d-sky {
+            background: linear-gradient(180deg, #0c2d48 0%, #081e32 100%);
+            border-color: #0284c7;
+            color: #7dd3fc;
+            box-shadow: 0 3.5px 0 #0369a1, 0 4px 12px rgba(2, 132, 199, 0.25);
+        }
+        body[data-weather="snow"] .btn-3d-sky {
+            background: linear-gradient(180deg, #3b6988 0%, #2b4f68 100%);
+            border-color: #7dd3fc;
+            color: #e0f2fe;
+            box-shadow: 0 3.5px 0 #1e3a4c, 0 4px 10px rgba(15, 23, 42, 0.35);
+        }
+
+        body[data-weather="sunny"] .btn-3d-amber {
+            background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #fcd34d;
+            color: #b45309;
+            box-shadow: 0 3.5px 0 #f59e0b, 0 4px 10px rgba(245, 158, 11, 0.15);
+        }
+        body[data-weather="rain"] .btn-3d-amber {
+            background: linear-gradient(180deg, #3b2506 0%, #261703 100%);
+            border-color: #d97706;
+            color: #fcd34d;
+            box-shadow: 0 3.5px 0 #92400e, 0 4px 12px rgba(217, 119, 6, 0.25);
+        }
+        body[data-weather="snow"] .btn-3d-amber {
+            background: linear-gradient(180deg, #78562a 0%, #5c401d 100%);
+            border-color: #fcd34d;
+            color: #fef3c7;
+            box-shadow: 0 3.5px 0 #3f2b12, 0 4px 10px rgba(15, 23, 42, 0.35);
+        }
+
+        .btn-3d.selected-sky {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%) !important;
+            border-color: #bae6fd !important;
+            color: #ffffff !important;
+            transform: translateY(1.5px);
+            box-shadow: 0 2px 0 #0369a1, 0 0 14px rgba(14, 165, 233, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+        }
+        .btn-3d.selected-sky .club-sub {
+            color: #e0f2fe !important;
+            opacity: 1 !important;
+        }
+
+        .btn-3d.selected-violet {
+            background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%) !important;
+            border-color: #ddd6fe !important;
+            color: #ffffff !important;
+            transform: translateY(1.5px);
+            box-shadow: 0 2px 0 #4c1d95, 0 0 14px rgba(139, 92, 246, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+        }
+
+        .btn-3d.selected-emerald {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+            border-color: #a7f3d0 !important;
+            color: #ffffff !important;
+            transform: translateY(1.5px);
+            box-shadow: 0 2px 0 #047857, 0 0 14px rgba(16, 185, 129, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+        }
+
+        .btn-3d.selected-ice {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%) !important;
+            border-color: #ffffff !important;
+            color: #ffffff !important;
+            transform: translateY(1.5px);
+            box-shadow: 0 2px 0 #075985, 0 0 15px rgba(56, 189, 248, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+        }
+
+        .btn-3d.selected-amber {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+            border-color: #fde68a !important;
+            color: #ffffff !important;
+            transform: translateY(1.5px);
+            box-shadow: 0 2px 0 #92400e, 0 0 14px rgba(245, 158, 11, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+        }
+        html.interaction-locked,
+        body.interaction-locked {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Wind Speed Range Slider (1m - 10m) */
+        #windSliderBox {
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+        }
+        #windSliderBox.is-armed {
+            touch-action: none;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.55) !important;
+        }
+        #windSliderBox.is-sliding {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.9), 0 0 24px rgba(56, 189, 248, 0.7) !important;
+        }
+        input[type=range].wind-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+        #windSliderBox.is-armed input[type=range].wind-slider {
+            touch-action: none;
+        }
+        input[type=range].wind-slider::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #10b981 52%, #f59e0b 80%, #f43f5e 100%);
+        }
+        input[type=range].wind-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 3px solid #0284c7;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+            margin-top: -8px;
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+        #windSliderBox.is-sliding input[type=range].wind-slider::-webkit-slider-thumb,
+        input[type=range].wind-slider:active::-webkit-slider-thumb {
+            transform: scale(1.26);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.3), 0 0 20px rgba(56, 189, 248, 0.98);
+        }
+        input[type=range].wind-slider::-moz-range-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #10b981 52%, #f59e0b 80%, #f43f5e 100%);
+        }
+        input[type=range].wind-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 3px solid #0284c7;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        #windDialWrapper {
+            border: 2px solid transparent;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        #windDialWrapper.is-armed {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.8), 0 0 22px rgba(56, 189, 248, 0.6) !important;
+        }
+        #ballLieWrapper {
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        #ballLieWrapper.is-armed {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.8), 0 0 22px rgba(56, 189, 248, 0.55) !important;
+        }
+        #windDialCanvas,
+        #ballLieCanvas {
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            cursor: pointer;
+        }
+        #windDialCanvas.is-armed,
+        #ballLieCanvas.is-armed {
+            touch-action: none;
+            cursor: grab;
+        }
+        #windDialCanvas.is-armed:active,
+        #ballLieCanvas.is-armed:active {
+            cursor: grabbing;
+        }
+
+        #weather-fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 45;
+        }
+    </style>
+</head>
+<body data-weather="sunny" class="min-h-screen pb-12 selection:bg-sky-400 selection:text-slate-950">
+
+    <!-- Full-Screen Non-Blocking Weather Particle Overlay (Rain / Snow) -->
+    <canvas id="weather-fx-canvas"></canvas>
+
+    <div id="appShell">
+        <!-- LEFT PANE IN MOBILE LANDSCAPE / TOP STICKY HEADER + RESULT IN PORTRAIT & DESKTOP -->
+        <div id="leftSummaryPane" class="contents">
+            <!-- TOP HEADER BAR -->
+            <header id="topHeader" class="sticky top-0 z-30 h-[117px] min-h-[117px] backdrop-blur-md border-b pl-0 pr-3.5 py-1 flex items-stretch transition-colors duration-200 bg-white/90 border-slate-200">
+                <div class="w-full max-w-4xl mx-auto h-full flex items-center justify-between gap-2.5 sm:gap-4">
+                    <!-- Protected Brand Logo Container -->
+                    <div id="brandLogoVault"
+                         oncontextmenu="return false;"
+                         ondragstart="return false;"
+                         onselectstart="return false;"
+                         class="protected-brand-vault h-[108px] w-[142px] sm:w-[168px] shrink-0 rounded-r-2xl flex items-center justify-start pl-0.5 pr-1">
+                        <canvas id="brandLogoCanvas" class="h-[106px] w-full object-contain block" aria-label="X-Lab maid Logo"></canvas>
+                        <div class="protected-brand-shield" oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;"></div>
+                    </div>
+
+                    <!-- Right Area: Title & Bottom-Right Controls -->
+                    <div class="flex-1 h-full flex flex-col justify-end min-w-0 pb-1.5 pt-2 gap-1.5">
+                        <div class="w-full flex items-baseline justify-between gap-2">
+                            <h1 id="headerTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-none truncate">X-Lab maid</h1>
+                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 border border-sky-400/40 shrink-0">v5.0 · 291y</span>
+                        </div>
+
+                        <div class="w-full flex items-center justify-end gap-1.5">
+                            <button id="soundToggleBtn" type="button" aria-label="เปิด/ปิดเสียงเอฟเฟกต์" class="btn-3d btn-3d-sky px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                                🔊
+                            </button>
+                            <button id="resetAllBtn" type="button" class="btn-3d px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                                รีเซ็ต
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1. STICKY WHITE RESULT CARD (ไลน์ [ช่อง] & แรงตี [หลา] + Active Spin Badge + รายละเอียด 10 ช่วง) -->
+            <div class="max-w-4xl mx-auto px-3 pt-3 sticky top-[117px] z-20" id="resultCardWrapper">
+                <section id="stickyResultCard" class="white-result-card rounded-2xl p-3.5 sm:p-4">
+                    <div class="grid grid-cols-2 gap-3 divide-x divide-slate-200">
+                        <div class="text-center pr-2 flex flex-col items-center justify-center">
+                            <div class="text-xs sm:text-sm font-bold text-slate-500 tracking-wide">ไลน์</div>
+                            <div class="flex items-center justify-center gap-1.5 mt-0.5">
+                                <span id="outAimArrow" class="text-lg sm:text-2xl font-black text-slate-400"></span>
+                                <span id="outAimLine" class="text-2xl sm:text-4xl font-mono font-black text-slate-900 tracking-tight leading-tight">
+                                    0.00 ช่อง
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="text-center pl-2 flex flex-col items-center justify-center">
+                            <div class="text-xs sm:text-sm font-bold text-slate-500 tracking-wide">แรงตี</div>
+                            <div id="outPowerYards" class="text-2xl sm:text-4xl font-mono font-black text-emerald-600 tracking-tight leading-tight mt-0.5">
+                                210.00 หลา
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Spin Pill & Telemetry Toggle Bar -->
+                    <div class="mt-2 pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="outActiveSpinBadge" class="font-mono font-bold px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 border border-sky-300">
+                                Spin 10
+                            </span>
+                            <span id="outActiveShotLabel" class="font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300">
+                                ตีดั๊ง 10
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <span id="outClubBadge" class="font-mono font-bold text-sky-600">1W · 291y</span>
+                            <button id="togglePhysicsDetailsBtn" type="button"
+                                class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300 transition cursor-pointer">
+                                รายละเอียด ▾
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-1.5 flex items-center justify-between gap-2 text-[10.5px] font-semibold text-slate-500">
+                        <span id="weatherPhysicsSummary" class="truncate">☀️ สดใส: แรงต้าน 1.00x · ลมปัด 1.00x · กลิ้ง 1.00x</span>
+                        <span id="outSpinRollSummary" class="font-mono font-bold text-sky-600 shrink-0">เกจ: 72.16%</span>
+                    </div>
+
+                    <!-- Collapsible 10-Stage Telemetry Drawer -->
+                    <div id="physicsDetailsDrawer" class="hidden mt-2.5 pt-2.5 border-t border-slate-200 text-[11px] text-slate-700 space-y-2">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono">
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-1.5">
+                                <div class="text-[10px] text-slate-400 font-sans font-semibold">ระยะจริง (TargetDist)</div>
+                                <div id="detRealDist" class="font-extrabold text-slate-900">210.00 y</div>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-1.5">
+                                <div class="text-[10px] text-slate-400 font-sans font-semibold">สัดส่วนระยะ (Ratio)</div>
+                                <div id="detPowerPct" class="font-extrabold text-emerald-600">0.7216</div>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-1.5">
+                                <div class="text-[10px] text-slate-400 font-sans font-semibold">PB / Clicks</div>
+                                <div id="detPbClicks" class="font-extrabold text-sky-600">0.00 / 0.00</div>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-1.5">
+                                <div class="text-[10px] text-slate-400 font-sans font-semibold">HWI / อัตราส่วนไม้</div>
+                                <div id="detHwiLinearT" class="font-extrabold text-violet-600">0.78 / x1.00</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[10.5px]">
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 flex justify-between">
+                                <span class="text-slate-500 font-sans">ชดเชยพื้น (Lie):</span>
+                                <span id="detTerrainYards" class="font-bold text-slate-800">+0.00y</span>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 flex justify-between">
+                                <span class="text-slate-500 font-sans">ชดเชยสูง/ต่ำ:</span>
+                                <span id="detHeightYards" class="font-bold text-slate-800">+0.00y</span>
+                            </div>
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1 flex justify-between col-span-2 sm:col-span-1">
+                                <span class="text-slate-500 font-sans">ลมส่ง/ต้าน:</span>
+                                <span id="detAlongWindYards" class="font-bold text-slate-800">0.00y</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <!-- RIGHT PANE IN MOBILE LANDSCAPE / MAIN SCROLLABLE CONTROLS IN PORTRAIT & DESKTOP -->
+        <main id="rightControlsPane" class="max-w-4xl mx-auto px-3 pt-3 space-y-3">
+            <!-- 2. 3D WEATHER SELECTOR CARDS (สดใส / ฝนตก / หิมะ) -->
+            <section class="panel-surface rounded-2xl p-3 sm:p-3.5">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-weather="sunny" class="weather-card-3d sunny-card active rounded-2xl py-2.5 px-2 text-center cursor-pointer">
+                        <div class="text-lg sm:text-xl leading-none">☀️</div>
+                        <div class="text-xs sm:text-sm font-extrabold mt-1">สดใส</div>
+                    </button>
+                    <button type="button" data-weather="rain" class="weather-card-3d rain-card rounded-2xl py-2.5 px-2 text-center cursor-pointer">
+                        <div class="text-lg sm:text-xl leading-none">🌧️</div>
+                        <div class="text-xs sm:text-sm font-extrabold mt-1">ฝนตก</div>
+                    </button>
+                    <button type="button" data-weather="snow" class="weather-card-3d snow-card rounded-2xl py-2.5 px-2 text-center cursor-pointer">
+                        <div class="text-lg sm:text-xl leading-none">❄️</div>
+                        <div class="text-xs sm:text-sm font-extrabold mt-1">หิมะ</div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- MAIN WORKSPACE GRID -->
+            <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+                <!-- 3. LEFT COLUMN: 360° WIND WHEEL + 1m-10m SLIDER + DECIMAL WIND ANGLE INPUT -->
+                <section class="lg:col-span-5 panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs sm:text-sm font-bold">ลม</h2>
+                            <span id="windSliderStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-400/40 bg-slate-500/10 text-slate-500 transition-colors">
+                                🔒 แตะแถบเพื่อปลดล็อก
+                            </span>
+                        </div>
+                        <span id="outWindSpeedPill" class="text-xs font-mono font-black text-sky-500">5 m</span>
+                    </div>
+
+                    <!-- Wind Speed Range Slider (1m - 10m) -->
+                    <div id="windSliderBox" class="sub-box rounded-xl px-3 py-3 border-2">
+                        <input id="windSpeedSlider" type="range" min="1" max="10" step="1" value="5" class="w-full wind-slider">
+                        <div class="flex justify-between text-[9px] font-mono font-semibold opacity-70 mt-1.5 px-0.5 pointer-events-none">
+                            <span>1m</span><span>2m</span><span>3m</span><span>4m</span><span>5m</span>
+                            <span>6m</span><span>7m</span><span>8m</span><span>9m</span><span>10m</span>
+                        </div>
+                    </div>
+
+                    <!-- 360° Wind Compass Wheel -->
+                    <div class="flex flex-col items-center">
+                        <div id="windDialWrapper" class="relative w-60 h-60 sm:w-64 sm:h-64 flex items-center justify-center shrink-0 rounded-full">
+                            <canvas id="windDialCanvas" class="w-full h-full rounded-full block"></canvas>
+                        </div>
+                        <div id="windDialStatusBadge" class="mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold border border-slate-400/40 bg-slate-500/10 text-slate-500 transition-colors">
+                            🔒 แตะวงล้อเพื่อปลดล็อก (คลิกทุก 15°)
+                        </div>
+
+                        <div class="w-full mt-2 space-y-2">
+                            <div class="sub-box flex items-center justify-between gap-1.5 p-2 rounded-xl border">
+                                <button id="degMinus5Btn" type="button" class="btn-3d btn-3d-sky px-2.5 h-10 rounded-xl font-mono font-extrabold text-xs shrink-0">
+                                    -5°
+                                </button>
+                                <button id="degMinus1Btn" type="button" class="btn-3d btn-3d-sky px-2.5 h-10 rounded-xl font-mono font-extrabold text-xs shrink-0">
+                                    -1°
+                                </button>
+                                <div class="flex-1 min-w-0 flex items-center justify-center gap-1">
+                                    <input id="inputWindDeg" type="number" inputmode="decimal" step="0.1" min="0" max="359.9" value="45.0"
+                                        aria-label="องศาลม"
+                                        class="num-input w-full max-w-[92px] h-10 px-2 rounded-xl border font-mono text-base sm:text-lg font-black text-center text-sky-500 focus:outline-none focus:border-sky-400">
+                                    <span class="text-sm font-mono font-black text-sky-500">°</span>
+                                </div>
+                                <button id="degPlus1Btn" type="button" class="btn-3d btn-3d-sky px-2.5 h-10 rounded-xl font-mono font-extrabold text-xs shrink-0">
+                                    +1°
+                                </button>
+                                <button id="degPlus5Btn" type="button" class="btn-3d btn-3d-sky px-2.5 h-10 rounded-xl font-mono font-extrabold text-xs shrink-0">
+                                    +5°
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RIGHT COLUMN -->
+                <div class="lg:col-span-7 space-y-3">
+
+                    <!-- 4. ระยะหลุม & ความสูงหลุม -->
+                    <section class="panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="sub-box rounded-xl p-3 border focus-within:border-sky-400 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="inputHoleDist" class="text-xs sm:text-sm font-semibold">ระยะหลุม (หลา)</label>
+                                <span id="outHoleDistBadge" class="text-xs font-mono font-bold text-sky-500">210.00 หลา</span>
+                            </div>
+                            <input id="inputHoleDist" type="number" inputmode="decimal" step="0.01" min="0" max="600" value="210.00"
+                                class="num-input w-full px-3.5 py-2.5 rounded-xl border font-mono text-2xl sm:text-3xl font-black focus:outline-none focus:border-sky-400">
+                        </div>
+
+                        <div class="sub-box rounded-xl p-3 border focus-within:border-emerald-400 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="inputElevation" class="text-xs sm:text-sm font-semibold">ความสูงหลุม (m)</label>
+                                <span id="outElevBadge" class="text-xs font-mono font-bold text-emerald-500">0.00 m</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="elevSignToggleBtn" type="button" title="สลับเครื่องหมาย + / -" class="btn-3d btn-3d-sky w-16 h-12 rounded-xl font-mono font-black text-lg shrink-0 flex items-center justify-center">
+                                    + / -
+                                </button>
+                                <input id="inputElevation" type="number" inputmode="decimal" step="0.01" min="-150" max="150" value="0.00"
+                                    class="num-input w-full min-w-0 px-3.5 py-2.5 rounded-xl border font-mono text-2xl sm:text-3xl font-black text-right focus:outline-none focus:border-emerald-400">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. ระยะหัวไม้กอล์ฟ (1W / 2W / 3W) + ท่าตี 4 โหมด -->
+                    <section class="panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="sub-box rounded-xl p-2.5 border">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="inputBaseClubDist" class="text-xs font-semibold opacity-85">ระยะหน้าไม้ 1W (หลา)</label>
+                                <span class="text-[11px] font-mono text-sky-500 font-bold">2W: -20y · 3W: -40y</span>
+                            </div>
+                            <input id="inputBaseClubDist" type="number" inputmode="numeric" step="1" min="180" max="360" value="291"
+                                class="num-input w-full px-3 py-1.5 rounded-lg border font-mono text-xl font-black focus:outline-none focus:border-sky-400">
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-club="1W" class="club-btn btn-3d selected-sky py-2.5 px-2 rounded-xl text-center">
+                                <div class="text-sm font-mono font-extrabold">1W</div>
+                                <div id="clubDist1W" class="club-sub text-[11px] font-mono font-bold">291y</div>
+                            </button>
+                            <button type="button" data-club="2W" class="club-btn btn-3d py-2.5 px-2 rounded-xl text-center">
+                                <div class="text-sm font-mono font-extrabold">2W</div>
+                                <div id="clubDist2W" class="club-sub text-[11px] font-mono opacity-75">271y</div>
+                            </button>
+                            <button type="button" data-club="3W" class="club-btn btn-3d py-2.5 px-2 rounded-xl text-center">
+                                <div class="text-sm font-mono font-extrabold">3W</div>
+                                <div id="clubDist3W" class="club-sub text-[11px] font-mono opacity-75">251y</div>
+                            </button>
+                        </div>
+
+                        <!-- 4 SHOT MODES: ตีสปิน 10 / ตีดั๊ง 10 / โทมาฮอว์ค 7 / สไปค์ 7 -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+                            <button type="button" data-shot="backspin" class="shot-btn btn-3d py-2.5 px-2 rounded-xl text-xs font-semibold leading-tight">
+                                ตีสปิน 10
+                            </button>
+                            <button type="button" data-shot="dunk" class="shot-btn btn-3d selected-sky py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                ตีดั๊ง 10
+                            </button>
+                            <button type="button" data-shot="tomahawk" class="shot-btn btn-3d py-2.5 px-2 rounded-xl text-xs font-semibold leading-tight">
+                                โทมาฮอว์ค 7
+                            </button>
+                            <button type="button" data-shot="spike" class="shot-btn btn-3d py-2.5 px-2 rounded-xl text-xs font-semibold leading-tight">
+                                สไปค์ 7
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 6. 8 SURFACE TYPES & SIDE-VIEW 3D BALL LIE -->
+                    <section class="panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold">พื้นสนาม</span>
+                                <span id="outLiePercent" class="text-xs font-mono font-bold text-emerald-500">100.00%</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" data-surface="fairway" data-lie="100" data-sname="แฟร์เวย์ 100%" class="surface-btn btn-3d selected-emerald py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold">
+                                    แฟร์เวย์ 100%
+                                </button>
+                                <button type="button" data-surface="ice" data-lie="100" data-sname="น้ำแข็ง 100%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    น้ำแข็ง 100%
+                                </button>
+                                <button type="button" data-surface="rough" data-lie="98" data-sname="รัฟ 98%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    รัฟ 98%
+                                </button>
+                                <button type="button" data-surface="rough" data-lie="95" data-sname="รัฟ 95%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    รัฟ 95%
+                                </button>
+                                <button type="button" data-surface="rough" data-lie="92" data-sname="รัฟ 92%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    รัฟ 92%
+                                </button>
+                                <button type="button" data-surface="rough" data-lie="90" data-sname="รัฟ 90%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    รัฟ 90%
+                                </button>
+                                <button type="button" data-surface="bunker" data-lie="80" data-sname="ทราย 80%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    ทราย 80%
+                                </button>
+                                <button type="button" data-surface="bunker" data-lie="75" data-sname="ทราย 75%" class="surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+                                    ทราย 75%
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <div class="flex items-center gap-1.5">
+                                <h2 class="text-xs sm:text-sm font-bold">ลูกเอียง</h2>
+                                <span id="outSideTiltDeg" class="px-2.5 py-0.5 rounded-lg bg-blue-500/15 border border-blue-400/50 text-sm font-mono font-black text-blue-500">
+                                    0.00°
+                                </span>
+                                <span id="ballLieStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-400/40 bg-slate-500/10 text-slate-500 transition-colors">
+                                    🔒 แตะกรอบเพื่อปลดล็อก
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button id="sideLeftStepBtn" type="button" class="btn-3d btn-3d-sky px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold">
+                                    -0.1°
+                                </button>
+                                <button id="sideRightStepBtn" type="button" class="btn-3d btn-3d-amber px-2.5 py-1.5 rounded-lg text-xs font-mono font-extrabold">
+                                    +0.1°
+                                </button>
+                                <button id="resetBallLieBtn" type="button" class="btn-3d px-2.5 py-1.5 rounded-lg text-xs font-bold">
+                                    รีเซ็ต 0.00°
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="ballLieWrapper" class="w-full relative rounded-2xl overflow-hidden border-2 border-slate-700/60 bg-slate-950">
+                            <canvas id="ballLieCanvas" class="w-full h-44 block"></canvas>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        /**
+         * X-Lab maid v5.0 — Pure 291y Unified Ratio Engine
+         * - Every shot mode uses ratio = targetDist / clubMax -> gaugeRatio * clubMax
+         * - Zero 264 legacy constants or 264<->290 bridge tables
+         * - Smooth Catmull-Rom curve for Dunk 10 to prevent kinks across calibrated cases
+         */
+        const STORAGE_KEY = 'pangya_xlab_maid_v5_0_pure_291_ratio';
+        const MAX_BALL_TILT_DEG = 25.0;
+        const _BRAND_REF_URL = 'https://file.kiwi/a40087c1#tqxJM7AOdXEXu1la5svL1w';
+
+        const PB_UNIT = 0.2165;
+        const PB_FINE = 0.217;
+        const SLOT_WIDTH = 1.92;
+
+        const WEATHER_PHYSICS = {
+            sunny: {
+                id: 'sunny',
+                dragCarryMult: 1.00,
+                driftMult: 1.00,
+                greenRollMult: 1.00,
+                rollYardOffset: 0.0,
+                desc: '☀️ สดใส: แรงต้าน 1.00x · ลมปัด 1.00x · กลิ้ง 1.00x'
+            },
+            rain: {
+                id: 'rain',
+                dragCarryMult: 0.978,
+                driftMult: 1.08,
+                greenRollMult: 0.76,
+                rollYardOffset: 1.7,
+                desc: '🌧️ ฝนตก: แครี่ -2.2% · ลมปัด 1.08x · กรีนกลิ้ง 0.76x'
+            },
+            snow: {
+                id: 'snow',
+                dragCarryMult: 0.965,
+                driftMult: 1.11,
+                greenRollMult: 0.68,
+                rollYardOffset: 2.4,
+                desc: '❄️ หิมะ: แครี่ 0.965x · ลมปัด 1.11x · กรีนกลิ้ง 0.68x'
+            }
+        };
+
+        // Smooth spline control knots for Dunk 10 (targetRatio -> gaugeRatio)
+        const DUNK_SPLINE_KNOTS = [
+            [0.450, 0.6162],
+            [0.500, 0.6596],
+            [0.591, 0.7388],
+            [0.720, 0.8520],
+            [0.828, 0.9465],
+            [0.920, 1.0210],
+            [1.000, 1.0860]
+        ];
+
+        function buildSmoothRatioCurve(knots, samplesPerSeg = 8) {
+            const pts = [];
+            const n = knots.length;
+            for (let i = 0; i < n - 1; i++) {
+                const p0 = knots[Math.max(0, i - 1)];
+                const p1 = knots[i];
+                const p2 = knots[i + 1];
+                const p3 = knots[Math.min(n - 1, i + 2)];
+                for (let s = 0; s < samplesPerSeg; s++) {
+                    const t = s / samplesPerSeg;
+                    const t2 = t * t;
+                    const t3 = t2 * t;
+                    const x = 0.5 * (
+                        (2 * p1[0]) +
+                        (-p0[0] + p2[0]) * t +
+                        (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+                        (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+                    );
+                    const y = 0.5 * (
+                        (2 * p1[1]) +
+                        (-p0[1] + p2[1]) * t +
+                        (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+                        (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+                    );
+                    pts.push([x, y]);
+                }
+            }
+            pts.push([knots[n - 1][0], knots[n - 1][1]]);
+            const cleaned = [pts[0]];
+            for (let i = 1; i < pts.length; i++) {
+                const prev = cleaned[cleaned.length - 1];
+                if (pts[i][0] > prev[0] + 1e-5 && pts[i][1] > prev[1]) {
+                    cleaned.push(pts[i]);
+                }
+            }
+            return cleaned;
+        }
+
+        const UNIFIED_DUNK_SMOOTH_CURVE = buildSmoothRatioCurve(DUNK_SPLINE_KNOTS, 8);
+
+        // Unified Ratio Power Curves (targetRatio = targetDist / clubMax -> gaugeRatio = gaugeYards / clubMax)
+        const UNIFIED_SPIN10_RATIO_CURVE = {
+            0.50: 0.618,
+            0.60: 0.706,
+            0.70: 0.796,
+            0.80: 0.888,
+            0.85: 0.933,
+            0.90: 0.978,
+            0.945: 1.000,
+            1.00: 1.052
+        };
+
+        // Calibrated Ratio Curve for Tomahawk 7 (6 verified cases: 140y, 190y, 220y, 250y, 270y, 300y on 1W 291y)
+        const UNIFIED_TOMAHAWK_RATIO_CURVE = {
+            0.4811: 0.4812,
+            0.6529: 0.7078,
+            0.7560: 0.7734,
+            0.8591: 0.8731,
+            0.9278: 0.9279,
+            1.0309: 1.0207
+        };
+
+        const UNIFIED_SPIKE_RATIO_CURVE = {
+            0.50: 0.562,
+            0.65: 0.702,
+            0.80: 0.844,
+            0.90: 0.938,
+            1.00: 1.032
+        };
+
+        // Unified Ratio Wind Drift Curves (targetRatio -> wind squares per 1m wind @ 291y scale)
+        const UNIFIED_DUNK_WIND_RATIO_CURVE = {
+            0.50: 0.28, 0.60: 0.42, 0.70: 0.61, 0.80: 0.85, 0.90: 1.14, 1.00: 1.46
+        };
+        const UNIFIED_SPIN10_WIND_RATIO_CURVE = {
+            0.50: 0.35, 0.60: 0.50, 0.70: 0.68, 0.80: 0.90, 0.90: 1.18, 1.00: 1.50
+        };
+        const UNIFIED_TOMAHAWK_WIND_RATIO_CURVE = {
+            0.50: 0.25, 0.65: 0.44, 0.80: 0.68, 0.92: 0.90, 1.00: 1.08
+        };
+        const UNIFIED_SPIKE_WIND_RATIO_CURVE = {
+            0.50: 0.22, 0.65: 0.39, 0.80: 0.60, 0.90: 0.78, 1.00: 0.98
+        };
+
+        const SHOT_LABELS = {
+            backspin: 'ตีสปิน 10',
+            dunk: 'ตีดั๊ง 10',
+            tomahawk: 'โทมาฮอว์ค 7',
+            spike: 'สไปค์ 7'
+        };
+
+        const state = {
+            weather: 'sunny',
+            selectedClub: '1W',
+            max1W: 291,
+            shotType: 'dunk',
+            holeDist: 210.00,
+            elevationM: 0.00,
+            surfaceType: 'fairway',
+            surfaceName: 'แฟร์เวย์ 100%',
+            liePct: 100,
+            windSpeed: 5,
+            windDeg: 45.0,
+            sideTiltDeg: 0.0,
+            soundEnabled: true,
+            detailsOpen: false,
+            windSliderArmed: false,
+            windDialArmed: false,
+            ballLieArmed: false
+        };
+
+        let lastClickSector15 = Math.floor(state.windDeg / 15);
+        let audioCtx = null;
+        let weatherParticles = [];
+        const el = {
+            topHeader: document.getElementById('topHeader'),
+            resultCardWrapper: document.getElementById('resultCardWrapper'),
+            stickyResultCard: document.getElementById('stickyResultCard'),
+            brandLogoVault: document.getElementById('brandLogoVault'),
+            brandLogoCanvas: document.getElementById('brandLogoCanvas'),
+            headerTitle: document.getElementById('headerTitle'),
+            soundToggleBtn: document.getElementById('soundToggleBtn'),
+            resetAllBtn: document.getElementById('resetAllBtn'),
+            outAimArrow: document.getElementById('outAimArrow'),
+            outAimLine: document.getElementById('outAimLine'),
+            outPowerYards: document.getElementById('outPowerYards'),
+            outActiveSpinBadge: document.getElementById('outActiveSpinBadge'),
+            outActiveShotLabel: document.getElementById('outActiveShotLabel'),
+            outClubBadge: document.getElementById('outClubBadge'),
+            togglePhysicsDetailsBtn: document.getElementById('togglePhysicsDetailsBtn'),
+            physicsDetailsDrawer: document.getElementById('physicsDetailsDrawer'),
+            weatherPhysicsSummary: document.getElementById('weatherPhysicsSummary'),
+            outSpinRollSummary: document.getElementById('outSpinRollSummary'),
+            detRealDist: document.getElementById('detRealDist'),
+            detPowerPct: document.getElementById('detPowerPct'),
+            detPbClicks: document.getElementById('detPbClicks'),
+            detHwiLinearT: document.getElementById('detHwiLinearT'),
+            detTerrainYards: document.getElementById('detTerrainYards'),
+            detHeightYards: document.getElementById('detHeightYards'),
+            detAlongWindYards: document.getElementById('detAlongWindYards'),
+            windSliderStatusBadge: document.getElementById('windSliderStatusBadge'),
+            windSliderBox: document.getElementById('windSliderBox'),
+            windSpeedSlider: document.getElementById('windSpeedSlider'),
+            outWindSpeedPill: document.getElementById('outWindSpeedPill'),
+            windDialWrapper: document.getElementById('windDialWrapper'),
+            windDialCanvas: document.getElementById('windDialCanvas'),
+            windDialStatusBadge: document.getElementById('windDialStatusBadge'),
+            degMinus5Btn: document.getElementById('degMinus5Btn'),
+            degMinus1Btn: document.getElementById('degMinus1Btn'),
+            degPlus1Btn: document.getElementById('degPlus1Btn'),
+            degPlus5Btn: document.getElementById('degPlus5Btn'),
+            inputWindDeg: document.getElementById('inputWindDeg'),
+            inputHoleDist: document.getElementById('inputHoleDist'),
+            outHoleDistBadge: document.getElementById('outHoleDistBadge'),
+            inputElevation: document.getElementById('inputElevation'),
+            outElevBadge: document.getElementById('outElevBadge'),
+            elevSignToggleBtn: document.getElementById('elevSignToggleBtn'),
+            inputBaseClubDist: document.getElementById('inputBaseClubDist'),
+            outLiePercent: document.getElementById('outLiePercent'),
+            ballLieStatusBadge: document.getElementById('ballLieStatusBadge'),
+            ballLieWrapper: document.getElementById('ballLieWrapper'),
+            ballLieCanvas: document.getElementById('ballLieCanvas'),
+            outSideTiltDeg: document.getElementById('outSideTiltDeg'),
+            sideLeftStepBtn: document.getElementById('sideLeftStepBtn'),
+            sideRightStepBtn: document.getElementById('sideRightStepBtn'),
+            resetBallLieBtn: document.getElementById('resetBallLieBtn')
+        };
+        function clamp(val, min, max, fallback) {
+            if (typeof val !== 'number' || Number.isNaN(val) || !Number.isFinite(val)) return fallback;
+            return Math.min(max, Math.max(min, val));
+        }
+
+        function round1(val) {
+            const r = Math.round(val * 10) / 10;
+            return Object.is(r, -0) ? 0 : r;
+        }
+
+        function formatSignedDeg2(val) {
+            const clean = Math.abs(val) < 0.005 ? 0 : val;
+            if (clean > 0) return `+${clean.toFixed(2)}°`;
+            if (clean < 0) return `-${Math.abs(clean).toFixed(2)}°`;
+            return '0.00°';
+        }
+
+        function getActiveClubMaxYards() {
+            switch (state.selectedClub) {
+                case '1W': return state.max1W;
+                case '2W': return state.max1W - 20;
+                case '3W': return state.max1W - 40;
+                default: return state.max1W;
+            }
+        }
+
+        function getClubMultipliers() {
+            switch (state.selectedClub) {
+                case '1W': return { windMult: 1.00, heightMult: 1.00, descentDeg: 34.0 };
+                case '2W': return { windMult: 0.94, heightMult: 1.04, descentDeg: 38.5 };
+                case '3W': return { windMult: 0.88, heightMult: 1.08, descentDeg: 42.5 };
+                default:   return { windMult: 1.00, heightMult: 1.00, descentDeg: 34.0 };
+            }
+        }
+
+        function interpolateCurve(pointsMap, targetRatio) {
+            const keys = Object.keys(pointsMap).map(Number).sort((a, b) => a - b);
+            if (keys.length === 0) return targetRatio;
+            if (targetRatio <= keys[0]) {
+                const x0 = keys[0], x1 = keys[1];
+                const slope = (pointsMap[x1] - pointsMap[x0]) / (x1 - x0);
+                return pointsMap[x0] + slope * (targetRatio - x0);
+            }
+            if (targetRatio >= keys[keys.length - 1]) {
+                const x0 = keys[keys.length - 2], x1 = keys[keys.length - 1];
+                const slope = (pointsMap[x1] - pointsMap[x0]) / (x1 - x0);
+                return pointsMap[x1] + slope * (targetRatio - x1);
+            }
+            for (let i = 0; i < keys.length - 1; i++) {
+                const x0 = keys[i], x1 = keys[i + 1];
+                if (targetRatio >= x0 && targetRatio <= x1) {
+                    const t = (targetRatio - x0) / (x1 - x0);
+                    return pointsMap[x0] + t * (pointsMap[x1] - pointsMap[x0]);
+                }
+            }
+            return pointsMap[keys[0]];
+        }
+
+        function interpolateSmoothPairs(pairs, targetRatio) {
+            if (!pairs || pairs.length === 0) return targetRatio;
+            if (targetRatio <= pairs[0][0]) {
+                const [x0, y0] = pairs[0];
+                const [x1, y1] = pairs[1];
+                const slope = (y1 - y0) / (x1 - x0);
+                return y0 + slope * (targetRatio - x0);
+            }
+            if (targetRatio >= pairs[pairs.length - 1][0]) {
+                const [x0, y0] = pairs[pairs.length - 2];
+                const [x1, y1] = pairs[pairs.length - 1];
+                const slope = (y1 - y0) / (x1 - x0);
+                return y1 + slope * (targetRatio - x1);
+            }
+            for (let i = 0; i < pairs.length - 1; i++) {
+                const [x0, y0] = pairs[i];
+                const [x1, y1] = pairs[i + 1];
+                if (targetRatio >= x0 && targetRatio <= x1) {
+                    const t = (targetRatio - x0) / (x1 - x0);
+                    return y0 + t * (y1 - y0);
+                }
+            }
+            return pairs[0][1];
+        }
+
+        function updateAllClubLabels() {
+            const map = {
+                '1W': state.max1W,
+                '2W': state.max1W - 20,
+                '3W': state.max1W - 40
+            };
+            Object.entries(map).forEach(([k, dist]) => {
+                const lbl = document.getElementById(`clubDist${k}`);
+                if (lbl) lbl.textContent = `${dist}y`;
+            });
+            el.outClubBadge.textContent = `${state.selectedClub} · ${getActiveClubMaxYards()}y`;
+        }
+
+        function syncActiveSpinBadgeUI() {
+            const isSpin10 = state.shotType === 'backspin' || state.shotType === 'dunk';
+            el.outActiveSpinBadge.textContent = isSpin10 ? 'Spin 10' : 'Spin 7';
+            el.outActiveShotLabel.textContent = SHOT_LABELS[state.shotType] || 'ตีดั๊ง 10';
+        }
+
+        // ============================================================================
+        // PURE 291y UNIFIED RATIO PHYSICS ENGINE
+        // ============================================================================
+
+        // [Stage 1] Club Ratio Scale & Profile Parameters Anchored on 291y
+        function stage1_ClubRatioParams() {
+            const clubMax = Math.max(80, getActiveClubMaxYards());
+            const woodScale = clubMax / 291.0;
+            const clubMult = getClubMultipliers();
+            const activeSpin = (state.shotType === 'backspin' || state.shotType === 'dunk') ? 10 : 7;
+
+            const profiles = {
+                backspin: { kBase: 39.52, acBase: 0.0278, kGrowth: 1.00102, refRatio: 0.945 },
+                dunk:     { kBase: 41.42, acBase: 0.0289, kGrowth: 1.00122, refRatio: 0.884 },
+                tomahawk: { kBase: 43.05, acBase: 0.0214, kGrowth: 1.00045, refRatio: 1.048 },
+                spike:    { kBase: 41.10, acBase: 0.0256, kGrowth: 0.99910, refRatio: 1.103 }
+            };
+            const p = profiles[state.shotType] || profiles.dunk;
+            const deltaFrom291 = clubMax - 291;
+
+            return {
+                clubMax,
+                woodScale,
+                clubMult,
+                activeSpin,
+                kBase: p.kBase * (1 + 0.00045 * deltaFrom291),
+                acBase: p.acBase * (1 - 0.00075 * deltaFrom291),
+                kGrowth: p.kGrowth,
+                refDist: clubMax * p.refRatio
+            };
+        }
+
+        // [Stage 2] 360° Wind Vector Decomposition
+        function stage2_WindVectors(windSpd, windDeg) {
+            const rad = (windDeg * Math.PI) / 180;
+            const tailWind = Math.cos(rad) * windSpd;
+            const headTailWind = -tailWind;
+            const crossWind = Math.sin(rad) * windSpd;
+            return { rad, tailWind, headTailWind, crossWind };
+        }
+
+        // [Stage 3] Terrain / Lie% Compensation Scaled by woodScale (clubMax / 291)
+        function stage3_TerrainAndLie(holeDist, liePct, surfaceType, s1) {
+            const lieRatio = clamp(liePct, 50, 100, 100) / 100;
+            const table = [
+                [0.70, 22.0], [0.75, 18.0], [0.80, 14.0], [0.85, 11.5],
+                [0.90, 8.0],  [0.92, 6.25], [0.95, 3.58], [0.97, 2.60],
+                [0.98, 2.0],  [1.00, 0.0]
+            ];
+
+            let rawTerrain = 0;
+            if (lieRatio <= table[0][0]) rawTerrain = table[0][1];
+            else if (lieRatio >= table[table.length - 1][0]) rawTerrain = table[table.length - 1][1];
+            else {
+                for (let i = 0; i < table.length - 1; i++) {
+                    const [x0, y0] = table[i];
+                    const [x1, y1] = table[i + 1];
+                    if (lieRatio >= x0 && lieRatio <= x1) {
+                        const t = (lieRatio - x0) / (x1 - x0);
+                        rawTerrain = y0 + t * (y1 - y0);
+                        break;
+                    }
+                }
+            }
+
+            const terrainYards = rawTerrain * s1.woodScale;
+            const distWithTerrain = Math.max(0, holeDist + terrainYards);
+
+            return {
+                lieRatio,
+                terrainYards,
+                distWithTerrain
+            };
+        }
+
+        // [Stage 4] Flight Time Tempo & HWI
+        function stage4_FlightAndHWI(distWithTerrain, s1) {
+            const dEff = Math.max(1, distWithTerrain);
+            const k = s1.kBase * Math.pow(s1.kGrowth, s1.refDist - dEff);
+            const tempo = dEff / k;
+            const hwi = s1.acBase * Math.pow(tempo, 2);
+            return { k, tempo, hwi };
+        }
+
+        // [Stage 5] Elevation Influence (Physical Elevation Yards + Hang-Time Multiplier)
+        function stage5_ElevationInfluence(elevM, s1, s2, distWithTerrain) {
+            const DEG_TO_RAD = Math.PI / 180;
+            const elevYards = elevM * 1.09361;
+            let descentDeg = s1.clubMult.descentDeg;
+
+            if (state.shotType === 'spike') {
+                descentDeg = elevM > 0
+                    ? Math.max(31.0, 51.0 - elevM * 0.55)
+                    : Math.min(61.5, 49.0 + Math.abs(elevM) * 0.36);
+            } else if (state.shotType === 'dunk' || state.shotType === 'tomahawk') {
+                if (elevM >= 0) {
+                    descentDeg = Math.max(34.0, 39.2 - Math.min(4.0, elevM * 0.22));
+                } else {
+                    const absE = Math.abs(elevM);
+                    const deepSlopeFactor = absE > 12 ? 0.08 : 0.11;
+                    const depthProgress = clamp((absE - 8.0) / 17.0, 0, 1, 0);
+                    descentDeg = 34.0 + (12.6 - depthProgress * 2.0) + absE * deepSlopeFactor;
+                }
+            } else {
+                if (elevM >= 0) {
+                    descentDeg = Math.max(32.5, descentDeg + 4.2 - Math.min(4.2, elevM * 0.20));
+                } else {
+                    const deepEase = elevM < -12 ? Math.min(5.0, (Math.abs(elevM) - 12) * 0.22) : 0;
+                    descentDeg += (2.2 + Math.min(14.5, Math.abs(elevM) * 0.44)) - deepEase;
+                }
+            }
+            descentDeg = clamp(descentDeg - s2.tailWind * 0.30, 15.0, 74.0, 36.0);
+
+            const cotDescent = 1.0 / Math.tan(descentDeg * DEG_TO_RAD);
+            let elevMult = elevM >= 0
+                ? (0.95 + Math.min(0.28, elevM * 0.009))
+                : (1.03 - Math.min(0.12, Math.abs(elevM) * 0.0035));
+
+            if (state.shotType === 'backspin' && elevM > 0) {
+                const distNorm = clamp(distWithTerrain / Math.max(1, s1.clubMax), 0.45, 1.0, 0.75);
+                const shortRangeBlend = clamp((distNorm - 0.55) / 0.20, 0, 1, 1);
+                const shortRangeUphillScale = 0.18 + 0.42 * shortRangeBlend;
+                elevMult = (0.94 + Math.min(0.06, elevM * 0.003)) * shortRangeUphillScale;
+            } else if ((state.shotType === 'dunk' || state.shotType === 'tomahawk') && elevM >= 0) {
+                const normDist291 = distWithTerrain / Math.max(0.01, s1.woodScale);
+                const shortScale = clamp(0.935 + ((normDist291 - 140.0) / 55.0) * 0.065, 0.935, 1.000, 1.000);
+                elevMult = (0.965 + Math.min(0.06, elevM * 0.005)) * shortScale;
+            } else if ((state.shotType === 'dunk' || state.shotType === 'tomahawk') && elevM < 0) {
+                const absE = Math.abs(elevM);
+                if (absE <= 12) {
+                    elevMult = 1.050 - Math.min(0.12, absE * 0.0032);
+                } else {
+                    const at12 = 1.050 - 12 * 0.0032;
+                    elevMult = at12 - Math.min(0.15, (absE - 12) * 0.0016);
+                }
+            }
+
+            let shotElevationTrimYards = 0;
+            if ((state.shotType === 'dunk' || state.shotType === 'tomahawk') && elevM < -12) {
+                shotElevationTrimYards = 0.45 * s1.woodScale;
+            } else if (state.shotType === 'backspin' && elevM < -12) {
+                const depthRatio = Math.min(1.0, (Math.abs(elevM) - 12) / 10.0);
+                shotElevationTrimYards = -(depthRatio * 1.20);
+            }
+
+            const elevationYards = (elevYards * cotDescent * elevMult) + shotElevationTrimYards;
+
+            const elevHangMult = elevM >= 0
+                ? Math.max(0.78, 1.0 - elevM * 0.006)
+                : (1.0 + Math.abs(elevM) * 0.011);
+
+            return { descentDeg, elevationYards, elevHangMult };
+        }
+        // [Stage 6] Along-Wind Carry & Target Distance
+        function stage6_AlongWindAndTargetDist(s1, s2, s3, s5, sideTilt, weatherObj) {
+            const DEG_TO_RAD = Math.PI / 180;
+            const isHeadWind = s2.headTailWind > 0;
+
+            let shotWindMult = 0.90;
+            if (state.shotType === 'dunk') {
+                shotWindMult = isHeadWind ? 0.52 : 0.32;
+            } else if (state.shotType === 'backspin') {
+                shotWindMult = 0.96;
+            } else if (state.shotType === 'tomahawk') {
+                shotWindMult = 0.95;
+            } else if (state.shotType === 'spike') {
+                shotWindMult = 0.88;
+            }
+
+            const windYardFactor = isHeadWind ? 0.95 : 0.96;
+            const windYards = s2.headTailWind * windYardFactor * s1.clubMult.windMult * s5.elevHangMult * shotWindMult * s1.woodScale * (2 - weatherObj.dragCarryMult);
+
+            const slopeCarryFactor = Math.max(0.92, Math.cos(Math.abs(sideTilt) * 0.65 * DEG_TO_RAD));
+            const preSpinDist = Math.max(0, (s3.distWithTerrain + s5.elevationYards + windYards) / slopeCarryFactor);
+
+            const rollFactor = state.shotType === 'backspin' ? 0.35 : 0.25;
+            const netSpinRollYards = weatherObj.rollYardOffset * rollFactor;
+            const tomahawkSpinbackOffset = state.shotType === 'tomahawk' ? (1.75 * weatherObj.greenRollMult) : 0.0;
+            const targetDist = Math.max(0, preSpinDist - netSpinRollYards + tomahawkSpinbackOffset);
+
+            return {
+                windYards,
+                preSpinDist,
+                netSpinRollYards,
+                targetDist
+            };
+        }
+
+        // [Stage 7] Unified Ratio Lateral Aim Deviation (Slots / ช่อง)
+        function stage7_SideDeviation(s1, s2, s4, s5, s6, windSpd, sideTilt, weatherObj) {
+            const ratio = s6.targetDist / Math.max(1, s1.clubMax);
+            let windCurveMap = UNIFIED_DUNK_WIND_RATIO_CURVE;
+            if (state.shotType === 'backspin') windCurveMap = UNIFIED_SPIN10_WIND_RATIO_CURVE;
+            else if (state.shotType === 'tomahawk') windCurveMap = UNIFIED_TOMAHAWK_WIND_RATIO_CURVE;
+            else if (state.shotType === 'spike') windCurveMap = UNIFIED_SPIKE_WIND_RATIO_CURVE;
+
+            const windSqPerM = interpolateCurve(windCurveMap, ratio) * s1.woodScale * s1.clubMult.windMult * weatherObj.driftMult;
+            const windNonLinear = windSpd > 2.0 ? (1.0 + Math.pow(windSpd - 2.0, 1.15) * 0.018) : 1.0;
+            const windAimBars = s2.crossWind * windSqPerM * s5.elevHangMult * windNonLinear;
+
+            const slopeSquaresFactor = sideTilt / 22.0;
+            const slopeAimBars = slopeSquaresFactor * (Math.max(60, s6.targetDist) / 240) * 1.15 * (0.85 + 0.15 * weatherObj.greenRollMult);
+
+            const signedAimSquares = -(windAimBars + slopeAimBars);
+            const aimSquaresAbs = Math.abs(signedAimSquares);
+
+            return {
+                windSqPerM,
+                signedAimSquares,
+                aimSquaresAbs
+            };
+        }
+
+        // [Stage 8] Clicks & PowerBar (PB) Units
+        function stage8_ClicksAndPB(aimSquaresAbs) {
+            const clicks = Math.floor(aimSquaresAbs / SLOT_WIDTH) / SLOT_WIDTH;
+            const fineRemainder = aimSquaresAbs % SLOT_WIDTH;
+            const pbFine = fineRemainder / PB_FINE;
+            const pbStandard = aimSquaresAbs / PB_UNIT;
+            return { clicks, pbFine, pbStandard };
+        }
+
+        // [Stage 9] Pure Ratio GaugeYards (ratio = targetDist / clubMax -> gaugeRatio * clubMax)
+        function stage9_GaugeYardsAndPowerPct(s1, s6, weatherObj) {
+            const distRatio = s6.targetDist / Math.max(1, s1.clubMax);
+            let gaugeRatio;
+
+            if (state.shotType === 'dunk') {
+                gaugeRatio = interpolateSmoothPairs(UNIFIED_DUNK_SMOOTH_CURVE, distRatio);
+            } else if (state.shotType === 'backspin') {
+                gaugeRatio = interpolateCurve(UNIFIED_SPIN10_RATIO_CURVE, distRatio);
+            } else if (state.shotType === 'tomahawk') {
+                gaugeRatio = interpolateCurve(UNIFIED_TOMAHAWK_RATIO_CURVE, distRatio);
+            } else {
+                gaugeRatio = interpolateCurve(UNIFIED_SPIKE_RATIO_CURVE, distRatio);
+            }
+
+            let finalGaugeYards = (gaugeRatio * s1.clubMax) / weatherObj.dragCarryMult;
+            finalGaugeYards = Math.max(0, finalGaugeYards);
+            const powerPct = (finalGaugeYards / s1.clubMax) * 100;
+
+            return {
+                distRatio,
+                gaugeRatio,
+                finalGaugeYards,
+                powerPct
+            };
+        }
+
+        // [Stage 10] Unified Orchestrator & UI Renderer
+        function calculate() {
+            updateAllClubLabels();
+            syncActiveSpinBadgeUI();
+
+            const weatherObj = WEATHER_PHYSICS[state.weather] || WEATHER_PHYSICS.sunny;
+            const holeDist = clamp(state.holeDist, 0, 600, 0);
+            const elevM = clamp(state.elevationM, -150, 150, 0);
+            const windSpd = clamp(state.windSpeed, 1, 10, 5);
+            const sideTilt = clamp(state.sideTiltDeg, -MAX_BALL_TILT_DEG, MAX_BALL_TILT_DEG, 0);
+
+            el.outHoleDistBadge.textContent = `${holeDist.toFixed(2)} หลา`;
+            el.outElevBadge.textContent = `${elevM.toFixed(2)} m`;
+            if (el.outWindSpeedPill) el.outWindSpeedPill.textContent = `${windSpd} m`;
+
+            const s1 = stage1_ClubRatioParams();
+            const s2 = stage2_WindVectors(windSpd, state.windDeg);
+            const s3 = stage3_TerrainAndLie(holeDist, state.liePct, state.surfaceType, s1);
+            const s4 = stage4_FlightAndHWI(s3.distWithTerrain, s1);
+            const s5 = stage5_ElevationInfluence(elevM, s1, s2, s3.distWithTerrain);
+            const s6 = stage6_AlongWindAndTargetDist(s1, s2, s3, s5, sideTilt, weatherObj);
+            const s7 = stage7_SideDeviation(s1, s2, s4, s5, s6, windSpd, sideTilt, weatherObj);
+            const s8 = stage8_ClicksAndPB(s7.aimSquaresAbs);
+            const s9 = stage9_GaugeYardsAndPowerPct(s1, s6, weatherObj);
+
+            if (s7.aimSquaresAbs < 0.005) {
+                el.outAimArrow.textContent = '';
+                el.outAimLine.textContent = '0.00 ช่อง';
+                el.outAimLine.className = 'text-2xl sm:text-4xl font-mono font-black text-slate-900 tracking-tight leading-tight';
+            } else if (s7.signedAimSquares > 0) {
+                el.outAimArrow.textContent = '▶';
+                el.outAimArrow.className = 'text-lg sm:text-2xl font-black text-amber-500';
+                el.outAimLine.textContent = `${s7.aimSquaresAbs.toFixed(2)} ช่อง`;
+                el.outAimLine.className = 'text-2xl sm:text-4xl font-mono font-black text-amber-600 tracking-tight leading-tight';
+            } else {
+                el.outAimArrow.textContent = '◀';
+                el.outAimArrow.className = 'text-lg sm:text-2xl font-black text-sky-500';
+                el.outAimLine.textContent = `${s7.aimSquaresAbs.toFixed(2)} ช่อง`;
+                el.outAimLine.className = 'text-2xl sm:text-4xl font-mono font-black text-sky-600 tracking-tight leading-tight';
+            }
+
+            el.outPowerYards.textContent = `${s9.finalGaugeYards.toFixed(2)} หลา`;
+            el.outPowerYards.className = s9.finalGaugeYards > s1.clubMax + 0.01
+                ? 'text-2xl sm:text-4xl font-mono font-black text-rose-600 tracking-tight leading-tight mt-0.5'
+                : 'text-2xl sm:text-4xl font-mono font-black text-emerald-600 tracking-tight leading-tight mt-0.5';
+
+            el.outSpinRollSummary.textContent = `เกจ: ${s9.powerPct.toFixed(2)}%`;
+            el.weatherPhysicsSummary.textContent = weatherObj.desc;
+
+            el.detRealDist.textContent = `${s6.targetDist.toFixed(2)} y`;
+            el.detPowerPct.textContent = `${s9.distRatio.toFixed(4)} (${s9.powerPct.toFixed(1)}%)`;
+            el.detPbClicks.textContent = `${s8.pbStandard.toFixed(2)} / ${s8.clicks.toFixed(2)}`;
+            el.detHwiLinearT.textContent = `${s7.windSqPerM.toFixed(2)} / x${s1.woodScale.toFixed(2)}`;
+            el.detTerrainYards.textContent = `+${s3.terrainYards.toFixed(2)}y`;
+            el.detHeightYards.textContent = `${s5.elevationYards >= 0 ? '+' : ''}${s5.elevationYards.toFixed(2)}y`;
+            el.detAlongWindYards.textContent = `${s6.windYards >= 0 ? '+' : ''}${s6.windYards.toFixed(2)}y`;
+
+            updateBallLieReadouts();
+            return { s1, s2, s3, s4, s5, s6, s7, s8, s9 };
+        }
+
+        function updateBallLieReadouts() {
+            el.outLiePercent.textContent = `${Number(state.liePct).toFixed(2)}%`;
+            const s = round1(state.sideTiltDeg);
+            el.outSideTiltDeg.textContent = formatSignedDeg2(s);
+
+            if (Math.abs(s) < 0.05) {
+                el.outSideTiltDeg.className = 'px-2.5 py-0.5 rounded-lg bg-blue-500/15 border border-blue-400/50 text-sm font-mono font-black text-blue-500';
+            } else if (s < 0) {
+                el.outSideTiltDeg.className = 'px-2.5 py-0.5 rounded-lg bg-sky-500/15 border border-sky-400/50 text-sm font-mono font-black text-sky-500';
+            } else {
+                el.outSideTiltDeg.className = 'px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-sm font-mono font-black text-amber-500';
+            }
+        }
+        function initProtectedBrandLogo() {
+            const canvas = el.brandLogoCanvas;
+            const vault = el.brandLogoVault;
+            if (!canvas || !vault) return;
+
+            ['contextmenu', 'dragstart', 'selectstart', 'copy', 'cut'].forEach(evtName => {
+                vault.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                });
+            });
+
+            const dpr = window.devicePixelRatio || 1;
+            const logicalW = 168;
+            const logicalH = 108;
+            canvas.width = logicalW * dpr;
+            canvas.height = logicalH * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+
+            function drawVectorEmblem() {
+                ctx.clearRect(0, 0, logicalW, logicalH);
+                const cx = logicalW / 2;
+
+                const aura = ctx.createRadialGradient(cx, 52, 10, cx, 54, 62);
+                aura.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+                aura.addColorStop(0.65, 'rgba(16, 185, 129, 0.18)');
+                aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath();
+                ctx.arc(cx, 54, 62, 0, Math.PI * 2);
+                ctx.fill();
+
+                const skyDome = ctx.createLinearGradient(0, 6, 0, 72);
+                skyDome.addColorStop(0, '#38bdf8');
+                skyDome.addColorStop(1, '#bae6fd');
+                ctx.fillStyle = skyDome;
+                ctx.beginPath();
+                ctx.arc(cx + 2, 48, 39, Math.PI, 0, false);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.save();
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.ellipse(cx - 44, 24, 10, 13.5, -0.45, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffe4e6';
+                ctx.beginPath();
+                ctx.arc(cx - 28, 27, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(cx - 28, 24, 12, Math.PI * 1.05, Math.PI * 1.98);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(cx - 21, 20.5, 10.5, 3.6, -0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#881337';
+                ctx.beginPath();
+                ctx.arc(cx - 31, 28, 1.7, 0, Math.PI * 2);
+                ctx.arc(cx - 23.5, 28, 1.7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                const trailGrad = ctx.createLinearGradient(cx - 26, 36, cx + 48, 28);
+                trailGrad.addColorStop(0, 'rgba(14, 165, 233, 0.25)');
+                trailGrad.addColorStop(1, '#0284c7');
+                ctx.strokeStyle = trailGrad;
+                ctx.lineWidth = 5.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx - 24, 39);
+                ctx.quadraticCurveTo(cx + 12, 28, cx + 46, 29);
+                ctx.stroke();
+
+                const ballGrad = ctx.createRadialGradient(cx + 44, 26, 2, cx + 48, 29, 11);
+                ballGrad.addColorStop(0, '#ffffff');
+                ballGrad.addColorStop(0.75, '#e2e8f0');
+                ballGrad.addColorStop(1, '#94a3b8');
+                ctx.fillStyle = ballGrad;
+                ctx.beginPath();
+                ctx.arc(cx + 48, 29, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                const greenGrad = ctx.createLinearGradient(0, 76, 0, 102);
+                greenGrad.addColorStop(0, '#84cc16');
+                greenGrad.addColorStop(1, '#15803d');
+                ctx.fillStyle = greenGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, 91, 56, 13.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.font = '900 25px Inter, Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#0c4a6e';
+                ctx.strokeText('PANGYA', cx, 53);
+                const textGrad = ctx.createLinearGradient(0, 41, 0, 64);
+                textGrad.addColorStop(0, '#ffffff');
+                textGrad.addColorStop(0.55, '#e0f2fe');
+                textGrad.addColorStop(1, '#7dd3fc');
+                ctx.fillStyle = textGrad;
+                ctx.fillText('PANGYA', cx, 53);
+                ctx.restore();
+
+                ctx.save();
+                ctx.font = '900 21px Inter, Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 4.5;
+                ctx.strokeStyle = '#1e1b4b';
+                ctx.strokeText('X', cx - 30, 75);
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillText('X', cx - 30, 75);
+
+                ctx.strokeStyle = '#0c4a6e';
+                ctx.strokeText('LAB', cx + 10, 75);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('LAB', cx + 10, 75);
+                ctx.restore();
+            }
+
+            drawVectorEmblem();
+
+            try {
+                const probeImg = new Image();
+                probeImg.crossOrigin = 'anonymous';
+                probeImg.onload = () => {
+                    try {
+                        ctx.clearRect(0, 0, logicalW, logicalH);
+                        const scale = Math.min(logicalW / probeImg.width, logicalH / probeImg.height);
+                        const drawW = probeImg.width * scale;
+                        const drawH = probeImg.height * scale;
+                        ctx.drawImage(probeImg, (logicalW - drawW) / 2, (logicalH - drawH) / 2, drawW, drawH);
+                    } catch (err) {
+                        drawVectorEmblem();
+                    }
+                };
+                probeImg.onerror = () => drawVectorEmblem();
+                probeImg.src = _BRAND_REF_URL;
+            } catch (e) {
+                drawVectorEmblem();
+            }
+        }
+
+        function isMobileLandscapeSplit() {
+            return window.matchMedia('(orientation: landscape) and (max-height: 560px) and (max-width: 960px)').matches;
+        }
+
+        function syncStickyResultOffset() {
+            if (!el.topHeader || !el.resultCardWrapper) return;
+            if (isMobileLandscapeSplit()) {
+                el.resultCardWrapper.style.top = 'auto';
+                return;
+            }
+            el.resultCardWrapper.style.top = `${el.topHeader.offsetHeight || 117}px`;
+        }
+
+        function initWeatherParticles(mode) {
+            if (mode === 'snow') {
+                weatherParticles = Array.from({ length: 75 }, () => ({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: 2 + Math.random() * 3.2,
+                    speedY: 1.1 + Math.random() * 1.6,
+                    driftPhase: Math.random() * Math.PI * 2
+                }));
+            } else if (mode === 'rain') {
+                weatherParticles = Array.from({ length: 95 }, () => ({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    len: 15 + Math.random() * 18,
+                    speedY: 12 + Math.random() * 8
+                }));
+            } else {
+                weatherParticles = [];
+            }
+        }
+
+        function startWeatherFXLoop() {
+            const canvas = document.getElementById('weather-fx-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const resize = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+            window.addEventListener('resize', resize);
+            resize();
+
+            const renderLoop = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if (state.weather === 'snow' && weatherParticles.length > 0) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.shadowColor = 'rgba(148, 163, 184, 0.6)';
+                    ctx.shadowBlur = 4;
+                    ctx.beginPath();
+                    for (const p of weatherParticles) {
+                        ctx.moveTo(p.x, p.y);
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        p.y += p.speedY;
+                        p.driftPhase += 0.025;
+                        p.x += Math.sin(p.driftPhase) * 0.75;
+                        if (p.y > canvas.height + 10) {
+                            p.y = -10;
+                            p.x = Math.random() * canvas.width;
+                        }
+                    }
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else if (state.weather === 'rain' && weatherParticles.length > 0) {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    for (const d of weatherParticles) {
+                        ctx.moveTo(d.x, d.y);
+                        ctx.lineTo(d.x - 2.5, d.y + d.len);
+                        d.y += d.speedY;
+                        d.x -= 1.8;
+                        if (d.y > canvas.height + 20) {
+                            d.y = -20;
+                            d.x = Math.random() * canvas.width;
+                        }
+                    }
+                    ctx.stroke();
+                }
+
+                requestAnimationFrame(renderLoop);
+            };
+            requestAnimationFrame(renderLoop);
+        }
+
+        function applyWeatherTheme(weather) {
+            state.weather = weather;
+            document.body.setAttribute('data-weather', weather);
+            initWeatherParticles(weather);
+
+            document.querySelectorAll('.weather-card-3d').forEach(card => {
+                card.classList.toggle('active', card.dataset.weather === weather);
+            });
+
+            if (weather === 'sunny') {
+                el.topHeader.className = 'sticky top-0 z-30 h-[117px] min-h-[117px] backdrop-blur-md border-b pl-0 pr-3.5 py-1 flex items-stretch transition-colors duration-200 bg-white/90 border-slate-200';
+                el.headerTitle.className = 'text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-none truncate';
+            } else if (weather === 'rain') {
+                el.topHeader.className = 'sticky top-0 z-30 h-[117px] min-h-[117px] backdrop-blur-md border-b pl-0 pr-3.5 py-1 flex items-stretch transition-colors duration-200 bg-black/95 border-zinc-800';
+                el.headerTitle.className = 'text-2xl sm:text-3xl font-black tracking-tight text-white leading-none truncate';
+            } else {
+                el.topHeader.className = 'sticky top-0 z-30 h-[117px] min-h-[117px] backdrop-blur-md border-b pl-0 pr-3.5 py-1 flex items-stretch transition-colors duration-200 bg-gray-700/90 border-gray-500/40';
+                el.headerTitle.className = 'text-2xl sm:text-3xl font-black tracking-tight text-white leading-none truncate';
+            }
+
+            syncStickyResultOffset();
+            savePreferences();
+            drawWindDial();
+            drawBallLiePad();
+            calculate();
+        }
+
+        function drawWindDial() {
+            const canvas = el.windDialCanvas;
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const size = rect.width > 0 ? rect.width : 256;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const r = size / 2 - 22;
+            ctx.clearRect(0, 0, size, size);
+
+            const isLight = state.weather === 'sunny';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+            ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.22)' : 'rgba(56, 189, 248, 0.2)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, r);
+            if (isLight) {
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(1, '#e0f2fe');
+            } else if (state.weather === 'rain') {
+                grad.addColorStop(0, '#050505');
+                grad.addColorStop(1, '#18181b');
+            } else {
+                grad.addColorStop(0, '#4b5563');
+                grad.addColorStop(1, '#374151');
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.5)' : 'rgba(56, 189, 248, 0.45)';
+            ctx.stroke();
+
+            [0.36, 0.68].forEach(scale => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.16)';
+                ctx.stroke();
+            });
+
+            for (let d = 0; d < 360; d += 15) {
+                const rad = (d * Math.PI) / 180;
+                const ux = Math.sin(rad);
+                const uy = -Math.cos(rad);
+                const isMajor = d % 45 === 0;
+                const inner = isMajor ? r - 10 : r - 6;
+                ctx.beginPath();
+                ctx.moveTo(cx + ux * inner, cy + uy * inner);
+                ctx.lineTo(cx + ux * r, cy + uy * r);
+                ctx.lineWidth = isMajor ? 2.2 : 1.3;
+                ctx.strokeStyle = d % 90 === 0
+                    ? (isLight ? '#0284c7' : '#38bdf8')
+                    : (isMajor ? '#10b981' : (isLight ? 'rgba(15, 23, 42, 0.32)' : 'rgba(148, 163, 184, 0.4)'));
+                ctx.stroke();
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(cx - r, cy);
+            ctx.lineTo(cx + r, cy);
+            ctx.moveTo(cx, cy - r);
+            ctx.lineTo(cx, cy + r);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.2)' : 'rgba(56, 189, 248, 0.22)';
+            ctx.stroke();
+
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = isLight ? '#059669' : '#34d399';
+            ctx.fillText('0°', cx, cy - r - 11);
+            ctx.fillStyle = isLight ? '#e11d48' : '#fb7185';
+            ctx.fillText('180°', cx, cy + r + 11);
+            ctx.fillStyle = isLight ? '#0284c7' : '#38bdf8';
+            ctx.fillText('90°', cx + r + 12, cy);
+            ctx.fillText('270°', cx - r - 13, cy);
+
+            const activeRad = (state.windDeg * Math.PI) / 180;
+            const tipUx = Math.sin(activeRad);
+            const tipUy = -Math.cos(activeRad);
+            const canvasRot = Math.atan2(tipUy, tipUx);
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(canvasRot);
+
+            const tipX = r - 6;
+            const tailX = -r * 0.45;
+            const headLen = 26;
+            const headW = 16;
+            const shaftW = 6;
+
+            ctx.shadowColor = 'rgba(2, 132, 199, 0.55)';
+            ctx.shadowBlur = 10;
+
+            ctx.beginPath();
+            ctx.moveTo(tipX, 0);
+            ctx.lineTo(tipX - headLen, -headW);
+            ctx.lineTo(tipX - headLen + 4, -shaftW);
+            ctx.lineTo(tailX, -shaftW * 0.8);
+            ctx.lineTo(tailX + 5, 0);
+            ctx.lineTo(tailX, shaftW * 0.8);
+            ctx.lineTo(tipX - headLen + 4, shaftW);
+            ctx.lineTo(tipX - headLen, headW);
+            ctx.closePath();
+
+            const arrowGrad = ctx.createLinearGradient(tailX, 0, tipX, 0);
+            arrowGrad.addColorStop(0, '#0284c7');
+            arrowGrad.addColorStop(0.6, '#38bdf8');
+            arrowGrad.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = arrowGrad;
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = isLight ? '#0f172a' : '#ffffff';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(tipX - 7, 0, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = isLight ? '#0284c7' : '#ffffff';
+            ctx.fill();
+        }
+        function drawBallLiePad() {
+            const canvas = el.ballLieCanvas;
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const w = rect.width > 0 ? rect.width : 420;
+            const h = rect.height > 0 ? rect.height : 176;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr, dpr);
+
+            const cx = w / 2;
+            const ballR = 32;
+            const tiltRad = (state.sideTiltDeg * Math.PI) / 180;
+            const lieVal = state.liePct;
+
+            let sinkPx = 4.5;
+            if (state.surfaceType === 'ice') sinkPx = 1.5;
+            else if (state.surfaceType === 'fairway') sinkPx = 4.5;
+            else if (state.surfaceType === 'rough') sinkPx = 8 + Math.max(0, 98 - lieVal) * 1.15;
+            else if (state.surfaceType === 'bunker') sinkPx = lieVal <= 75 ? 19.5 : 14.0;
+
+            const ballCy = h * 0.48;
+
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+            if (state.weather === 'sunny') {
+                skyGrad.addColorStop(0, '#bae6fd');
+                skyGrad.addColorStop(0.62, '#e0f2fe');
+                skyGrad.addColorStop(1, '#cbd5e1');
+            } else if (state.weather === 'rain') {
+                skyGrad.addColorStop(0, '#020617');
+                skyGrad.addColorStop(0.6, '#090d16');
+                skyGrad.addColorStop(1, '#030712');
+            } else {
+                skyGrad.addColorStop(0, '#64748b');
+                skyGrad.addColorStop(0.6, '#94a3b8');
+                skyGrad.addColorStop(1, '#475569');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = state.weather === 'sunny' ? 'rgba(15, 23, 42, 0.14)' : 'rgba(241, 245, 249, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(14, ballCy);
+            ctx.lineTo(w - 14, ballCy);
+            ctx.moveTo(cx, 12);
+            ctx.lineTo(cx, h - 12);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.save();
+            ctx.translate(cx, ballCy);
+            ctx.rotate(tiltRad);
+
+            const groundTopY = ballR - sinkPx;
+            const spanW = w * 1.45;
+            const spanH = h * 1.45;
+
+            if (state.surfaceType === 'ice') {
+                const iceSubGrad = ctx.createLinearGradient(0, groundTopY, 0, spanH);
+                iceSubGrad.addColorStop(0, '#e0f2fe');
+                iceSubGrad.addColorStop(0.18, '#7dd3fc');
+                iceSubGrad.addColorStop(0.55, '#0284c7');
+                iceSubGrad.addColorStop(1, '#0c4a6e');
+                ctx.fillStyle = iceSubGrad;
+                ctx.fillRect(-spanW / 2, groundTopY, spanW, spanH);
+
+                ctx.beginPath();
+                ctx.moveTo(-spanW / 2, groundTopY);
+                ctx.lineTo(spanW / 2, groundTopY);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            } else if (state.surfaceType === 'bunker') {
+                const sandGrad = ctx.createLinearGradient(0, groundTopY, 0, spanH);
+                sandGrad.addColorStop(0, '#f3d08a');
+                sandGrad.addColorStop(0.22, '#d9a75a');
+                sandGrad.addColorStop(1, '#7c5322');
+                ctx.fillStyle = sandGrad;
+                ctx.fillRect(-spanW / 2, groundTopY, spanW, spanH);
+
+                ctx.beginPath();
+                ctx.moveTo(-spanW / 2, groundTopY);
+                ctx.lineTo(spanW / 2, groundTopY);
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else {
+                const soilGrad = ctx.createLinearGradient(0, groundTopY + 8, 0, spanH);
+                soilGrad.addColorStop(0, '#3b2818');
+                soilGrad.addColorStop(1, '#1c120a');
+                ctx.fillStyle = soilGrad;
+                ctx.fillRect(-spanW / 2, groundTopY + 6, spanW, spanH);
+
+                const turfGrad = ctx.createLinearGradient(0, groundTopY - 2, 0, groundTopY + 12);
+                if (state.weather === 'snow') {
+                    turfGrad.addColorStop(0, '#f8fafc');
+                    turfGrad.addColorStop(0.55, '#cbd5e1');
+                    turfGrad.addColorStop(1, state.surfaceType === 'rough' ? '#334155' : '#475569');
+                } else if (state.surfaceType === 'rough') {
+                    turfGrad.addColorStop(0, '#16a34a');
+                    turfGrad.addColorStop(1, '#14532d');
+                } else {
+                    turfGrad.addColorStop(0, '#34d399');
+                    turfGrad.addColorStop(0.45, '#10b981');
+                    turfGrad.addColorStop(1, '#065f46');
+                }
+                ctx.fillStyle = turfGrad;
+                ctx.fillRect(-spanW / 2, groundTopY, spanW, 10);
+            }
+
+            const shadowGrad = ctx.createRadialGradient(0, groundTopY + 2, 2, 0, groundTopY + 2, ballR * 1.15);
+            shadowGrad.addColorStop(0, state.surfaceType === 'ice' ? 'rgba(3, 105, 161, 0.42)' : 'rgba(0, 0, 0, 0.62)');
+            shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = shadowGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, groundTopY + 2, ballR * 1.15, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(cx, ballCy);
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 9;
+            ctx.shadowOffsetY = 4;
+
+            const sphereGrad = ctx.createRadialGradient(-ballR * 0.34, -ballR * 0.36, ballR * 0.08, 0, 0, ballR);
+            sphereGrad.addColorStop(0, '#ffffff');
+            sphereGrad.addColorStop(0.42, '#f8fafc');
+            sphereGrad.addColorStop(0.78, '#cbd5e1');
+            sphereGrad.addColorStop(0.94, '#94a3b8');
+            sphereGrad.addColorStop(1, '#64748b');
+
+            ctx.beginPath();
+            ctx.arc(0, 0, ballR, 0, Math.PI * 2);
+            ctx.fillStyle = sphereGrad;
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, ballR - 0.5, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.rotate(tiltRad * 0.5);
+
+            const dimpleRows = [-21, -12.5, -4.2, 4.2, 12.5, 21];
+            dimpleRows.forEach((dy, rIdx) => {
+                const rowWidth = Math.sqrt(Math.max(0, ballR * ballR - dy * dy));
+                const step = 8.4;
+                const offset = (rIdx % 2 === 0) ? 0 : step / 2;
+                for (let dx = -rowWidth + 3 + offset; dx <= rowWidth - 3; dx += step) {
+                    const distNorm = Math.hypot(dx, dy) / ballR;
+                    if (distNorm > 0.92) continue;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, 2.35, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(100, 116, 139, ${0.14 + distNorm * 0.14})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(dx - 0.6, dy - 0.6, 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+                    ctx.fill();
+                }
+            });
+            ctx.restore();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(cx, ballCy);
+            ctx.rotate(tiltRad);
+            const lineHalfLen = Math.min(w * 0.43, 152);
+
+            ctx.shadowColor = 'rgba(0, 140, 255, 0.9)';
+            ctx.shadowBlur = 9;
+            ctx.beginPath();
+            ctx.moveTo(-lineHalfLen, 0);
+            ctx.lineTo(lineHalfLen, 0);
+            ctx.strokeStyle = '#0095ff';
+            ctx.lineWidth = 3.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            [-lineHalfLen, lineHalfLen].forEach(endX => {
+                ctx.beginPath();
+                ctx.arc(endX, 0, 6.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#0088ff';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        function triggerTactileFeedback(isMajor) {
+            try {
+                if (navigator.vibrate) navigator.vibrate(isMajor ? 14 : 5);
+            } catch (e) {}
+            if (!state.soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(isMajor ? 1140 : 780, now);
+                osc.frequency.exponentialRampToValueAtTime(260, now + 0.018);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(isMajor ? 0.07 : 0.03, now + 0.002);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.025);
+            } catch (e) {}
+        }
+
+        const interactionLock = { scrollLocked: false };
+
+        function lockPageScroll() {
+            if (interactionLock.scrollLocked) return;
+            interactionLock.scrollLocked = true;
+            document.documentElement.classList.add('interaction-locked');
+            document.body.classList.add('interaction-locked');
+        }
+
+        function unlockPageScroll() {
+            if (!interactionLock.scrollLocked) return;
+            interactionLock.scrollLocked = false;
+            document.documentElement.classList.remove('interaction-locked');
+            document.body.classList.remove('interaction-locked');
+        }
+
+        function syncArmedStatusUI() {
+            if (state.windSliderArmed) {
+                el.windSliderBox.classList.add('is-armed');
+                el.windSliderStatusBadge.textContent = '🔓 พร้อมปรับแรงลม';
+                el.windSliderStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border border-sky-400 bg-sky-500/20 text-sky-400 transition-colors';
+            } else {
+                el.windSliderBox.classList.remove('is-armed', 'is-sliding');
+                el.windSliderStatusBadge.textContent = '🔒 แตะแถบเพื่อปลดล็อก';
+                el.windSliderStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-400/40 bg-slate-500/10 text-slate-500 transition-colors';
+            }
+
+            if (state.windDialArmed) {
+                el.windDialWrapper.classList.add('is-armed');
+                el.windDialCanvas.classList.add('is-armed');
+                el.windDialStatusBadge.textContent = '🔓 หมุนอิสระ (คลิกทุก 15°)';
+                el.windDialStatusBadge.className = 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold border border-sky-400 bg-sky-500/20 text-sky-400 transition-colors';
+            } else {
+                el.windDialWrapper.classList.remove('is-armed');
+                el.windDialCanvas.classList.remove('is-armed');
+                el.windDialStatusBadge.textContent = '🔒 แตะวงล้อเพื่อปลดล็อก (คลิกทุก 15°)';
+                el.windDialStatusBadge.className = 'mt-2 px-3 py-0.5 rounded-full text-[11px] font-bold border border-slate-400/40 bg-slate-500/10 text-slate-500 transition-colors';
+            }
+
+            if (state.ballLieArmed) {
+                el.ballLieWrapper.classList.add('is-armed');
+                el.ballLieCanvas.classList.add('is-armed');
+                el.ballLieStatusBadge.textContent = '🔓 พร้อมปรับลูกเอียง';
+                el.ballLieStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border border-sky-400 bg-sky-500/20 text-sky-400 transition-colors';
+            } else {
+                el.ballLieWrapper.classList.remove('is-armed');
+                el.ballLieCanvas.classList.remove('is-armed');
+                el.ballLieStatusBadge.textContent = '🔒 แตะกรอบเพื่อปลดล็อก';
+                el.ballLieStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-400/40 bg-slate-500/10 text-slate-500 transition-colors';
+            }
+        }
+
+        function setArmedTarget(target) {
+            state.windSliderArmed = target === 'windSlider';
+            state.windDialArmed = target === 'windDial';
+            state.ballLieArmed = target === 'ballLie';
+            syncArmedStatusUI();
+            drawWindDial();
+            drawBallLiePad();
+        }
+
+        function lockAllInteractiveControls() {
+            setArmedTarget(null);
+        }
+
+        function setWindAngleDeg(rawDeg, syncInput = true) {
+            const norm = round1(((rawDeg % 360) + 360) % 360);
+            const finalDeg = norm >= 360 ? 0.0 : norm;
+
+            const currentSector15 = Math.floor(finalDeg / 15);
+            if (currentSector15 !== lastClickSector15) {
+                lastClickSector15 = currentSector15;
+                const isCardinal = Math.abs((finalDeg % 90)) < 15;
+                triggerTactileFeedback(isCardinal);
+            }
+
+            state.windDeg = finalDeg;
+            if (syncInput && el.inputWindDeg && document.activeElement !== el.inputWindDeg) {
+                el.inputWindDeg.value = finalDeg.toFixed(1);
+            }
+            drawWindDial();
+            calculate();
+        }
+
+        function setBallTilt(sideDeg) {
+            const newSide = round1(clamp(sideDeg, -MAX_BALL_TILT_DEG, MAX_BALL_TILT_DEG, 0));
+            const changed = newSide !== state.sideTiltDeg;
+            state.sideTiltDeg = newSide;
+            if (changed) triggerTactileFeedback(newSide === 0 || Math.abs(newSide % 2) < 0.05);
+            drawBallLiePad();
+            calculate();
+        }
+
+        function setupWindDialEvents() {
+            const canvas = el.windDialCanvas;
+            let dragging = false;
+
+            const updateFromPointer = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const deg = (Math.atan2(clientX - cx, -(clientY - cy)) * 180) / Math.PI;
+                setWindAngleDeg(deg, true);
+            };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!state.windDialArmed) {
+                    setArmedTarget('windDial');
+                    triggerTactileFeedback(true);
+                    return;
+                }
+                e.preventDefault();
+                dragging = true;
+                lockPageScroll();
+                try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                updateFromPointer(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!dragging || !state.windDialArmed) return;
+                e.preventDefault();
+                updateFromPointer(e.clientX, e.clientY);
+            });
+
+            const endDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                unlockPageScroll();
+                try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+            };
+            canvas.addEventListener('pointerup', endDrag);
+            canvas.addEventListener('pointercancel', endDrag);
+        }
+
+        function setupBallLieEvents() {
+            const canvas = el.ballLieCanvas;
+            let dragging = false;
+
+            const updateFromPointer = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const ballCy = rect.top + rect.height * 0.48;
+                let dx = clientX - cx;
+                let dy = clientY - ballCy;
+                if (dx < 0) { dx = -dx; dy = -dy; }
+                if (Math.hypot(dx, dy) < 6) return;
+                let clampedDeg = round1(clamp((Math.atan2(dy, dx) * 180) / Math.PI, -MAX_BALL_TILT_DEG, MAX_BALL_TILT_DEG, 0));
+                if (Math.abs(clampedDeg) <= 0.2) clampedDeg = 0.0;
+                setBallTilt(clampedDeg);
+            };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!state.ballLieArmed) {
+                    setArmedTarget('ballLie');
+                    triggerTactileFeedback(true);
+                    return;
+                }
+                e.preventDefault();
+                dragging = true;
+                lockPageScroll();
+                try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                updateFromPointer(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!dragging || !state.ballLieArmed) return;
+                e.preventDefault();
+                updateFromPointer(e.clientX, e.clientY);
+            });
+
+            const endDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                unlockPageScroll();
+                try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+            };
+            canvas.addEventListener('pointerup', endDrag);
+            canvas.addEventListener('pointercancel', endDrag);
+        }
+        function savePreferences() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    weather: state.weather,
+                    selectedClub: state.selectedClub,
+                    max1W: state.max1W,
+                    soundEnabled: state.soundEnabled
+                }));
+            } catch (e) {}
+        }
+
+        function loadPreferences() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return;
+                if (['sunny', 'rain', 'snow'].includes(data.weather)) state.weather = data.weather;
+                if (['1W', '2W', '3W'].includes(data.selectedClub)) state.selectedClub = data.selectedClub;
+                const m1w = Math.round(parseFloat(data.max1W));
+                if (!Number.isNaN(m1w) && m1w >= 180 && m1w <= 360) state.max1W = m1w;
+                if (typeof data.soundEnabled === 'boolean') state.soundEnabled = data.soundEnabled;
+            } catch (e) {}
+        }
+
+        function selectClubUI(clubKey) {
+            state.selectedClub = ['1W', '2W', '3W'].includes(clubKey) ? clubKey : '1W';
+            document.querySelectorAll('.club-btn').forEach(btn => {
+                btn.className = btn.dataset.club === state.selectedClub
+                    ? 'club-btn btn-3d selected-sky py-2.5 px-2 rounded-xl text-center'
+                    : 'club-btn btn-3d py-2.5 px-2 rounded-xl text-center';
+            });
+            savePreferences();
+            calculate();
+        }
+
+        function syncShotButtonsUI() {
+            document.querySelectorAll('.shot-btn').forEach(b => {
+                const isSelected = b.dataset.shot === state.shotType;
+                if (isSelected) {
+                    b.className = b.dataset.shot === 'backspin'
+                        ? 'shot-btn btn-3d selected-violet py-2.5 px-2 rounded-xl text-xs font-bold leading-tight'
+                        : 'shot-btn btn-3d selected-sky py-2.5 px-2 rounded-xl text-xs font-bold leading-tight';
+                } else {
+                    b.className = 'shot-btn btn-3d py-2.5 px-2 rounded-xl text-xs font-semibold leading-tight';
+                }
+            });
+        }
+
+        function syncSurfaceButtons(surface, liePct) {
+            document.querySelectorAll('.surface-btn').forEach(btn => {
+                const match = btn.dataset.surface === surface && parseInt(btn.dataset.lie, 10) === liePct;
+                if (match) {
+                    if (surface === 'ice') btn.className = 'surface-btn btn-3d selected-ice py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold';
+                    else if (surface === 'bunker') btn.className = 'surface-btn btn-3d selected-amber py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold';
+                    else btn.className = 'surface-btn btn-3d selected-emerald py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold';
+                } else {
+                    btn.className = 'surface-btn btn-3d py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold';
+                }
+            });
+        }
+
+        function syncPrefButtonsUI() {
+            el.soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+            el.soundToggleBtn.className = state.soundEnabled
+                ? 'btn-3d btn-3d-sky px-3.5 py-1.5 rounded-xl text-xs font-bold'
+                : 'btn-3d px-3.5 py-1.5 rounded-xl text-xs font-bold opacity-80';
+        }
+
+        function bindButtonPress(btn, onActivate) {
+            btn.addEventListener('pointerdown', () => btn.classList.add('is-pressing'));
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+                btn.addEventListener(ev, () => btn.classList.remove('is-pressing'));
+            });
+            btn.addEventListener('click', (e) => onActivate(e));
+        }
+
+        function setupGlobalInteractionGuards() {
+            document.addEventListener('touchmove', (e) => {
+                if (interactionLock.scrollLocked) e.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('pointerdown', (e) => {
+                if (!state.windSliderArmed && !state.windDialArmed && !state.ballLieArmed) return;
+                const insideSlider = el.windSliderBox && el.windSliderBox.contains(e.target);
+                const insideDial = el.windDialWrapper && el.windDialWrapper.contains(e.target);
+                const insideBall = el.ballLieWrapper && el.ballLieWrapper.contains(e.target);
+                if (state.windSliderArmed && !insideSlider) lockAllInteractiveControls();
+                else if (state.windDialArmed && !insideDial) lockAllInteractiveControls();
+                else if (state.ballLieArmed && !insideBall) lockAllInteractiveControls();
+            }, true);
+
+            window.addEventListener('scroll', () => {
+                if (!interactionLock.scrollLocked && (state.windSliderArmed || state.windDialArmed || state.ballLieArmed)) {
+                    lockAllInteractiveControls();
+                }
+            }, { passive: true });
+
+            const releaseAll = () => {
+                unlockPageScroll();
+                document.querySelectorAll('.btn-3d.is-pressing').forEach(b => b.classList.remove('is-pressing'));
+            };
+            window.addEventListener('pointerup', releaseAll);
+            window.addEventListener('pointercancel', releaseAll);
+            window.addEventListener('touchend', () => unlockPageScroll());
+            window.addEventListener('touchcancel', () => unlockPageScroll());
+            window.addEventListener('blur', () => { unlockPageScroll(); lockAllInteractiveControls(); });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) { unlockPageScroll(); lockAllInteractiveControls(); }
+            });
+        }
+        function bindEvents() {
+            document.querySelectorAll('.weather-card-3d').forEach(card => {
+                card.addEventListener('click', () => {
+                    triggerTactileFeedback(true);
+                    applyWeatherTheme(card.dataset.weather);
+                });
+            });
+
+            bindButtonPress(el.soundToggleBtn, () => {
+                state.soundEnabled = !state.soundEnabled;
+                syncPrefButtonsUI();
+                savePreferences();
+                if (state.soundEnabled) triggerTactileFeedback(true);
+            });
+
+            el.togglePhysicsDetailsBtn.addEventListener('click', () => {
+                state.detailsOpen = !state.detailsOpen;
+                el.physicsDetailsDrawer.classList.toggle('hidden', !state.detailsOpen);
+                el.togglePhysicsDetailsBtn.textContent = state.detailsOpen ? 'รายละเอียด ▴' : 'รายละเอียด ▾';
+                triggerTactileFeedback(false);
+            });
+
+            let isSlidingWind = false;
+            const updateWindSpeedFromClientX = (clientX) => {
+                const rect = el.windSpeedSlider.getBoundingClientRect();
+                if (!rect.width) return;
+                const thumbPad = 13;
+                const usableW = Math.max(1, rect.width - thumbPad * 2);
+                const ratio = clamp((clientX - (rect.left + thumbPad)) / usableW, 0, 1, 0);
+                const spd = clamp(Math.round(ratio * 9) + 1, 1, 10, 5);
+                el.windSpeedSlider.value = String(spd);
+                if (spd !== state.windSpeed) {
+                    state.windSpeed = spd;
+                    triggerTactileFeedback(spd === 5 || spd === 10);
+                    calculate();
+                }
+            };
+
+            el.windSliderBox.addEventListener('pointerdown', (e) => {
+                if (!state.windSliderArmed) {
+                    e.preventDefault();
+                    setArmedTarget('windSlider');
+                    triggerTactileFeedback(true);
+                    return;
+                }
+                e.preventDefault();
+                isSlidingWind = true;
+                el.windSliderBox.classList.add('is-sliding');
+                lockPageScroll();
+                try { el.windSliderBox.setPointerCapture(e.pointerId); } catch (err) {}
+                updateWindSpeedFromClientX(e.clientX);
+            });
+
+            el.windSliderBox.addEventListener('pointermove', (e) => {
+                if (!isSlidingWind || !state.windSliderArmed) return;
+                e.preventDefault();
+                updateWindSpeedFromClientX(e.clientX);
+            });
+
+            const endWindSlide = (e) => {
+                if (!isSlidingWind) return;
+                isSlidingWind = false;
+                el.windSliderBox.classList.remove('is-sliding');
+                unlockPageScroll();
+                try { el.windSliderBox.releasePointerCapture(e.pointerId); } catch (err) {}
+            };
+            el.windSliderBox.addEventListener('pointerup', endWindSlide);
+            el.windSliderBox.addEventListener('pointercancel', endWindSlide);
+
+            el.windSpeedSlider.addEventListener('input', () => {
+                if (!state.windSliderArmed) {
+                    el.windSpeedSlider.value = String(state.windSpeed);
+                    return;
+                }
+                const spd = clamp(parseInt(el.windSpeedSlider.value, 10), 1, 10, 5);
+                if (spd !== state.windSpeed) {
+                    state.windSpeed = spd;
+                    triggerTactileFeedback(spd === 5 || spd === 10);
+                    calculate();
+                }
+            });
+
+            bindButtonPress(el.degMinus5Btn, () => setWindAngleDeg(state.windDeg - 5, true));
+            bindButtonPress(el.degMinus1Btn, () => setWindAngleDeg(state.windDeg - 1, true));
+            bindButtonPress(el.degPlus1Btn, () => setWindAngleDeg(state.windDeg + 1, true));
+            bindButtonPress(el.degPlus5Btn, () => setWindAngleDeg(state.windDeg + 5, true));
+
+            el.inputWindDeg.addEventListener('input', () => {
+                const raw = parseFloat(el.inputWindDeg.value);
+                if (Number.isNaN(raw)) return;
+                setWindAngleDeg(raw, false);
+            });
+            el.inputWindDeg.addEventListener('change', () => {
+                const raw = parseFloat(el.inputWindDeg.value);
+                const valid = Number.isNaN(raw) ? 0.0 : raw;
+                setWindAngleDeg(valid, true);
+                el.inputWindDeg.value = state.windDeg.toFixed(1);
+            });
+
+            el.inputHoleDist.addEventListener('input', () => {
+                state.holeDist = clamp(parseFloat(el.inputHoleDist.value), 0, 600, 0);
+                calculate();
+            });
+            el.inputHoleDist.addEventListener('change', () => {
+                state.holeDist = clamp(parseFloat(el.inputHoleDist.value), 0, 600, 0);
+                el.inputHoleDist.value = state.holeDist.toFixed(2);
+                calculate();
+            });
+
+            el.inputElevation.addEventListener('input', () => {
+                state.elevationM = clamp(parseFloat(el.inputElevation.value), -150, 150, 0);
+                calculate();
+            });
+            el.inputElevation.addEventListener('change', () => {
+                state.elevationM = clamp(parseFloat(el.inputElevation.value), -150, 150, 0);
+                el.inputElevation.value = state.elevationM.toFixed(2);
+                calculate();
+            });
+            bindButtonPress(el.elevSignToggleBtn, () => {
+                const current = clamp(parseFloat(el.inputElevation.value), -150, 150, 0);
+                if (Math.abs(current) < 0.005) return;
+                state.elevationM = -current;
+                el.inputElevation.value = state.elevationM.toFixed(2);
+                triggerTactileFeedback(true);
+                calculate();
+            });
+
+            el.inputBaseClubDist.addEventListener('input', () => {
+                const raw = parseFloat(el.inputBaseClubDist.value);
+                if (Number.isNaN(raw)) return;
+                state.max1W = Math.round(clamp(raw, 180, 360, 291));
+                savePreferences();
+                calculate();
+            });
+            el.inputBaseClubDist.addEventListener('change', () => {
+                const v = Math.round(clamp(parseFloat(el.inputBaseClubDist.value), 180, 360, 291));
+                state.max1W = v;
+                el.inputBaseClubDist.value = String(v);
+                savePreferences();
+                calculate();
+            });
+
+            document.querySelectorAll('.club-btn').forEach(btn => {
+                bindButtonPress(btn, () => {
+                    triggerTactileFeedback(false);
+                    selectClubUI(btn.dataset.club);
+                });
+            });
+
+            document.querySelectorAll('.shot-btn').forEach(btn => {
+                bindButtonPress(btn, () => {
+                    state.shotType = btn.dataset.shot;
+                    triggerTactileFeedback(true);
+                    syncShotButtonsUI();
+                    calculate();
+                });
+            });
+
+            document.querySelectorAll('.surface-btn').forEach(btn => {
+                bindButtonPress(btn, () => {
+                    const surface = btn.dataset.surface;
+                    const lieVal = parseInt(btn.dataset.lie, 10) || 100;
+                    state.surfaceType = surface;
+                    state.surfaceName = btn.dataset.sname || btn.textContent.trim();
+                    state.liePct = lieVal;
+                    syncSurfaceButtons(surface, lieVal);
+                    triggerTactileFeedback(true);
+                    drawBallLiePad();
+                    calculate();
+                });
+            });
+
+            bindButtonPress(el.resetBallLieBtn, () => setBallTilt(0.0));
+            bindButtonPress(el.sideLeftStepBtn, () => setBallTilt(state.sideTiltDeg - 0.1));
+            bindButtonPress(el.sideRightStepBtn, () => setBallTilt(state.sideTiltDeg + 0.1));
+
+            bindButtonPress(el.resetAllBtn, () => {
+                state.max1W = 291;
+                state.selectedClub = '1W';
+                state.shotType = 'dunk';
+                state.holeDist = 210.00;
+                state.elevationM = 0.00;
+                state.surfaceType = 'fairway';
+                state.surfaceName = 'แฟร์เวย์ 100%';
+                state.liePct = 100;
+                state.windSpeed = 5;
+                state.windDeg = 45.0;
+                state.sideTiltDeg = 0.0;
+                lastClickSector15 = Math.floor(45.0 / 15);
+
+                lockAllInteractiveControls();
+                el.inputBaseClubDist.value = '291';
+                el.inputHoleDist.value = '210.00';
+                el.inputElevation.value = '0.00';
+                el.windSpeedSlider.value = '5';
+                el.inputWindDeg.value = '45.0';
+
+                triggerTactileFeedback(true);
+                syncShotButtonsUI();
+                syncSurfaceButtons('fairway', 100);
+                selectClubUI('1W');
+                applyWeatherTheme('sunny');
+            });
+
+            const handleViewportChange = () => {
+                syncStickyResultOffset();
+                drawWindDial();
+                drawBallLiePad();
+            };
+            window.addEventListener('resize', handleViewportChange);
+            window.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 120));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initProtectedBrandLogo();
+            loadPreferences();
+            el.inputBaseClubDist.value = String(state.max1W);
+            el.windSpeedSlider.value = String(state.windSpeed);
+            el.inputWindDeg.value = state.windDeg.toFixed(1);
+            setupGlobalInteractionGuards();
+            setupWindDialEvents();
+            setupBallLieEvents();
+            bindEvents();
+            syncStickyResultOffset();
+            syncArmedStatusUI();
+            syncPrefButtonsUI();
+            syncShotButtonsUI();
+            syncSurfaceButtons(state.surfaceType, state.liePct);
+            selectClubUI(state.selectedClub);
+            applyWeatherTheme(state.weather);
+            startWeatherFXLoop();
+        });
+    </script>
+</body>
+</html>
