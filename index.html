@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>X-Lab maid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Dynamic UI Theme System via CSS Custom Properties */
+        :root,
+        body[data-theme="fairway"] {
+            --bg-base: #ecfdf5;
+            --bg-grad-1: rgba(74, 222, 128, 0.28);
+            --bg-grad-2: rgba(255, 255, 255, 0.85);
+            --text-main: #064e3b;
+            --text-muted: #047857;
+            --header-bg: rgba(255, 255, 255, 0.92);
+            --header-border: #86efac;
+            --panel-bg: rgba(255, 255, 255, 0.95);
+            --panel-border: #86efac;
+            --panel-shadow: rgba(22, 163, 74, 0.14);
+            --sub-bg: #f0fdf4;
+            --sub-border: #bbf7d0;
+            --input-bg: #ffffff;
+            --input-text: #064e3b;
+            --input-border: #86efac;
+            --result-bg: rgba(255, 255, 255, 0.98);
+            --result-border: #4ade80;
+            --result-text: #064e3b;
+            --result-cell-bg: #f0fdf4;
+            --result-cell-border: #bbf7d0;
+        }
+        body[data-theme="rough"] {
+            --bg-base: #064e3b;
+            --bg-grad-1: rgba(22, 163, 74, 0.35);
+            --bg-grad-2: rgba(6, 78, 59, 0.9);
+            --text-main: #dcfce7;
+            --text-muted: #86efac;
+            --header-bg: rgba(6, 78, 59, 0.94);
+            --header-border: #4ade80;
+            --panel-bg: rgba(6, 95, 70, 0.94);
+            --panel-border: #4ade80;
+            --panel-shadow: rgba(0, 0, 0, 0.32);
+            --sub-bg: rgba(4, 120, 87, 0.55);
+            --sub-border: #34d399;
+            --input-bg: rgba(2, 44, 34, 0.72);
+            --input-text: #ecfdf5;
+            --input-border: #4ade80;
+            --result-bg: rgba(6, 95, 70, 0.97);
+            --result-border: #86efac;
+            --result-text: #ecfdf5;
+            --result-cell-bg: rgba(2, 44, 34, 0.55);
+            --result-cell-border: #34d399;
+        }
+        body[data-theme="sand"] {
+            --bg-base: #fdba74;
+            --bg-grad-1: rgba(251, 146, 60, 0.45);
+            --bg-grad-2: rgba(254, 249, 195, 0.55);
+            --text-main: #7c2d12;
+            --text-muted: #c2410c;
+            --header-bg: rgba(254, 243, 199, 0.92);
+            --header-border: #f97316;
+            --panel-bg: rgba(254, 249, 195, 0.95);
+            --panel-border: #fb923c;
+            --panel-shadow: rgba(194, 65, 12, 0.18);
+            --sub-bg: #fef3c7;
+            --sub-border: #fdba74;
+            --input-bg: #fffbeb;
+            --input-text: #7c2d12;
+            --input-border: #f97316;
+            --result-bg: rgba(254, 249, 195, 0.98);
+            --result-border: #f97316;
+            --result-text: #7c2d12;
+            --result-cell-bg: #fef3c7;
+            --result-cell-border: #fdba74;
+        }
+        body[data-theme="rain"] {
+            --bg-base: #1e293b;
+            --bg-grad-1: rgba(71, 85, 105, 0.55);
+            --bg-grad-2: rgba(30, 58, 138, 0.35);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --header-bg: rgba(30, 41, 59, 0.94);
+            --header-border: #64748b;
+            --panel-bg: rgba(51, 65, 85, 0.94);
+            --panel-border: #64748b;
+            --panel-shadow: rgba(0, 0, 0, 0.4);
+            --sub-bg: rgba(30, 41, 59, 0.72);
+            --sub-border: #475569;
+            --input-bg: rgba(15, 23, 42, 0.8);
+            --input-text: #f1f5f9;
+            --input-border: #64748b;
+            --result-bg: rgba(51, 65, 85, 0.97);
+            --result-border: #94a3b8;
+            --result-text: #f8fafc;
+            --result-cell-bg: rgba(15, 23, 42, 0.6);
+            --result-cell-border: #475569;
+        }
+        body[data-theme="snow"] {
+            --bg-base: #f8fafc;
+            --bg-grad-1: rgba(224, 242, 254, 0.75);
+            --bg-grad-2: rgba(255, 255, 255, 0.98);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --header-bg: rgba(255, 255, 255, 0.96);
+            --header-border: #cbd5e1;
+            --panel-bg: rgba(255, 255, 255, 0.98);
+            --panel-border: #cbd5e1;
+            --panel-shadow: rgba(148, 163, 184, 0.22);
+            --sub-bg: #f8fafc;
+            --sub-border: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-text: #0f172a;
+            --input-border: #cbd5e1;
+            --result-bg: #ffffff;
+            --result-border: #cbd5e1;
+            --result-text: #0f172a;
+            --result-cell-bg: #f8fafc;
+            --result-cell-border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Prompt', 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+            transition: background 0.35s ease, color 0.35s ease;
+            margin: 0;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 15% 0%, var(--bg-grad-1) 0%, transparent 48%),
+                radial-gradient(circle at 85% 5%, var(--bg-grad-2) 0%, transparent 45%);
+            color: var(--text-main);
+        }
+
+        /* Full-screen weather overlay */
+        #fullWeatherCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Protected header brand vault */
+        .protected-brand-vault {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            overflow: hidden;
+        }
+        .protected-brand-vault canvas {
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+        }
+        .protected-brand-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            background: transparent;
+        }
+
+        /* Compact settings dropdown (overlay panel inside the slim result card) */
+        #settingsDropdown summary::-webkit-details-marker { display: none; }
+        #settingsDropdown .settings-panel {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            z-index: 45;
+            width: min(88vw, 22rem);
+            background: var(--result-bg);
+            border: 1.5px solid var(--result-border);
+            border-radius: 0.75rem;
+            padding: 8px;
+            box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.3);
+        }
+
+        #topHeader {
+            background-color: var(--header-bg);
+            border-color: var(--header-border);
+        }
+        #headerTitle { color: var(--text-main); }
+        .panel-surface {
+            background: var(--panel-bg);
+            border: 1.5px solid var(--panel-border);
+            box-shadow: 0 10px 24px -10px var(--panel-shadow);
+            transition: background-color 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+        }
+        .sub-box {
+            background-color: var(--sub-bg);
+            border-color: var(--sub-border);
+            transition: background-color 0.28s ease, border-color 0.28s ease;
+        }
+        .num-input {
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-color: var(--input-border);
+            transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+        }
+        .white-result-card {
+            background: var(--result-bg);
+            color: var(--result-text);
+            border: 1.5px solid var(--result-border);
+            box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(15, 23, 42, 0.08);
+            transition: background-color 0.32s ease, border-color 0.32s ease, color 0.32s ease;
+        }
+        .white-result-card .result-cell {
+            background: var(--result-cell-bg);
+            border-color: var(--result-cell-border);
+        }
+        .white-result-card .result-cell-val {
+            color: var(--result-text);
+        }
+
+        /* Quick profile preset chip buttons */
+        .profile-chip {
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+            border: 1.5px solid transparent;
+        }
+        .profile-chip:active {
+            transform: scale(0.96);
+        }
+        .profile-chip.is-active {
+            border-color: currentColor;
+            box-shadow: 0 0 0 1px currentColor;
+            opacity: 1 !important;
+        }
+
+        /* Mobile landscape split-screen */
+        @media (orientation: landscape) and (max-height: 560px) and (max-width: 960px) {
+            body {
+                height: 100dvh;
+                max-height: 100dvh;
+                overflow: hidden !important;
+                padding-bottom: 0 !important;
+            }
+            #appShell {
+                display: flex;
+                flex-direction: row;
+                width: 100vw;
+                height: 100dvh;
+                overflow: hidden;
+            }
+            #leftSummaryPane {
+                width: 42%;
+                min-width: 255px;
+                max-width: 380px;
+                height: 100dvh;
+                display: flex !important;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 6px;
+                gap: 6px;
+                border-right: 1px solid rgba(148, 163, 184, 0.28);
+                overflow-y: auto;
+                overflow-x: hidden;
+                overscroll-behavior: contain;
+                z-index: 30;
+                flex-shrink: 0;
+            }
+            #topHeader {
+                position: relative !important;
+                top: auto !important;
+                height: auto !important;
+                min-height: 62px !important;
+                border-bottom: none !important;
+                border-radius: 0.875rem;
+                padding: 3px 8px 3px 0 !important;
+                box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.16);
+                flex-shrink: 0;
+            }
+            #topHeader > div { max-width: none !important; gap: 4px !important; }
+            #brandLogoVault { height: 56px !important; width: 78px !important; }
+            #brandLogoCanvas { height: 54px !important; }
+            #headerTitle { font-size: 0.95rem !important; }
+            #resetAllBtn { padding: 3px 8px !important; font-size: 11px !important; border-radius: 0.6rem !important; }
+            #resultCardWrapper {
+                position: relative !important;
+                top: auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            #stickyResultCard {
+                position: relative !important;
+                top: auto !important;
+                width: 100%;
+                flex: 1 1 auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 7px 9px !important;
+                border-radius: 0.875rem !important;
+                overflow-y: auto;
+            }
+            #settingsDropdown { flex-basis: 100%; }
+            #settingsDropdown .settings-panel { position: static !important; width: auto !important; box-shadow: none !important; margin-top: 6px; }
+            #outAimAngle, #outPowerYards, #outGaugeValue {
+                font-size: clamp(0.95rem, 3vh, 1.3rem) !important;
+                line-height: 1.15 !important;
+            }
+            #rightControlsPane {
+                flex: 1 1 auto;
+                min-width: 0;
+                height: 100dvh;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                padding: 6px 8px 24px 8px !important;
+                max-width: none !important;
+                margin: 0 !important;
+            }
+            #workspaceGrid { grid-template-columns: 1fr !important; }
+            #workspaceGrid > section, #workspaceGrid > div { grid-column: span 1 / span 1 !important; }
+        }
+
+        /* Tactile 3D push-button system */
+        .btn-3d {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1.5px solid #cbd5e1;
+            color: #1e293b;
+            box-shadow: 0 3.5px 0 #94a3b8, 0 5px 10px rgba(15, 23, 42, 0.08);
+            transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.08s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.16s ease;
+        }
+        .btn-3d:active,
+        .btn-3d.is-pressing {
+            transform: translateY(3px) !important;
+            box-shadow: 0 0.5px 0 #94a3b8, 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+        }
+
+        /* Wind Kind toggle buttons */
+        .wind-kind-btn.is-active-tail {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+            border-color: #6ee7b7 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2.5px 0 #047857 !important;
+        }
+        .wind-kind-btn.is-active-head {
+            background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%) !important;
+            border-color: #fda4af !important;
+            color: #ffffff !important;
+            box-shadow: 0 2.5px 0 #be123c !important;
+        }
+
+        /* Shot button category colors */
+        .shot-btn.shot-tomahawk {
+            background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
+            border-color: #fca5a5 !important;
+            color: #ffffff !important;
+            box-shadow: 0 3.5px 0 #7f1d1d, 0 5px 10px rgba(185, 28, 28, 0.28) !important;
+        }
+        .shot-btn.shot-dunk {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+            border-color: #93c5fd !important;
+            color: #ffffff !important;
+            box-shadow: 0 3.5px 0 #1d4ed8, 0 5px 10px rgba(37, 99, 235, 0.28) !important;
+        }
+        .shot-btn.shot-backspin {
+            background: linear-gradient(180deg, #facc15 0%, #eab308 100%) !important;
+            border-color: #fef08a !important;
+            color: #0f172a !important;
+            box-shadow: 0 3.5px 0 #a16207, 0 5px 10px rgba(202, 138, 4, 0.28) !important;
+        }
+        .shot-btn.shot-spike {
+            background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%) !important;
+            border-color: #bae6fd !important;
+            color: #ffffff !important;
+            box-shadow: 0 3.5px 0 #0369a1, 0 5px 10px rgba(14, 165, 233, 0.28) !important;
+        }
+        .shot-btn.shot-beam {
+            background: linear-gradient(180deg, #a855f7 0%, #9333ea 100%) !important;
+            border-color: #d8b4fe !important;
+            color: #ffffff !important;
+            box-shadow: 0 3.5px 0 #6b21a8, 0 5px 10px rgba(147, 51, 234, 0.28) !important;
+        }
+        .shot-btn.is-selected {
+            transform: translateY(2px) scale(1.03);
+            outline: 2.5px solid #ffffff;
+            outline-offset: -3px;
+            box-shadow: 0 0 0 2.5px rgba(15, 23, 42, 0.65), 0 0 18px rgba(255, 255, 255, 0.85) !important;
+            filter: brightness(1.08);
+        }
+
+        html.interaction-locked,
+        body.interaction-locked {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Wind Speed Slider (1m - 10m) */
+        #windSliderBox {
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+        }
+        #windSliderBox.is-armed {
+            touch-action: none;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.55) !important;
+        }
+        #windSliderBox.is-sliding {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.9), 0 0 24px rgba(56, 189, 248, 0.7) !important;
+        }
+        input[type=range].wind-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+        #windSliderBox.is-armed input[type=range].wind-slider { touch-action: none; }
+        input[type=range].wind-slider::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #10b981 52%, #f59e0b 80%, #f43f5e 100%);
+        }
+        input[type=range].wind-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 3px solid #0284c7;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+            margin-top: -8px;
+            transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+        #windSliderBox.is-sliding input[type=range].wind-slider::-webkit-slider-thumb,
+        input[type=range].wind-slider:active::-webkit-slider-thumb {
+            transform: scale(1.26);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.3), 0 0 20px rgba(56, 189, 248, 0.98);
+        }
+        input[type=range].wind-slider::-moz-range-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8 0%, #10b981 52%, #f59e0b 80%, #f43f5e 100%);
+        }
+        input[type=range].wind-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 3px solid #0284c7;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+        }
+        #windSliderBox:not(.is-armed) input[type=range].wind-slider { pointer-events: none; }
+
+        /* 360° Wind Compass */
+        #windDialWrapper {
+            border: 2px solid transparent;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        #windDialWrapper.is-armed {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.8), 0 0 22px rgba(56, 189, 248, 0.6) !important;
+        }
+        #windDialCanvas {
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            cursor: pointer;
+        }
+        #windDialCanvas.is-armed {
+            touch-action: none;
+            cursor: grab;
+        }
+        #windDialCanvas.is-armed:active { cursor: grabbing; }
+    </style>
+</head>
+<body data-theme="fairway" class="min-h-screen pb-12 selection:bg-sky-400 selection:text-slate-950">
+    <!-- Full-screen weather animation synced with ball lie status -->
+    <canvas id="fullWeatherCanvas" aria-hidden="true"></canvas>
+
+    <div id="appShell">
+        <!-- LEFT PANE IN MOBILE LANDSCAPE / TOP STICKY HEADER + RESULT IN PORTRAIT & DESKTOP -->
+        <div id="leftSummaryPane" class="contents">
+            <!-- TOP HEADER BAR -->
+            <header id="topHeader" class="sticky top-0 z-30 h-[60px] min-h-[60px] backdrop-blur-md border-b pl-0 pr-3.5 py-1 flex items-stretch transition-colors duration-200">
+                <div class="w-full max-w-4xl mx-auto h-full flex items-center justify-between gap-2.5 sm:gap-4">
+                    <!-- Protected Brand Logo Container -->
+                    <div id="brandLogoVault"
+                         oncontextmenu="return false;"
+                         ondragstart="return false;"
+                         onselectstart="return false;"
+                         class="protected-brand-vault h-[50px] w-[78px] shrink-0 rounded-r-2xl flex items-center justify-start pl-0.5 pr-1">
+                        <canvas id="brandLogoCanvas" class="h-[48px] w-full object-contain block" aria-label="X-Lab maid Logo"></canvas>
+                        <div class="protected-brand-shield" oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;"></div>
+                    </div>
+
+                    <!-- Right Area: Title & Quick Action Button -->
+                    <div class="flex-1 h-full flex flex-row items-center justify-between min-w-0 gap-2">
+                        <div class="flex flex-col min-w-0">
+                            <h1 id="headerTitle" class="text-xl sm:text-2xl font-black tracking-tight leading-none truncate">X-Lab maid</h1>
+                            <div id="headerProfileName" class="text-[11px] font-semibold opacity-80 leading-tight truncate mt-0.5">เบส &amp; Vindicc</div>
+                        </div>
+                        <button id="resetAllBtn" type="button" class="btn-3d shrink-0 px-3 py-1 rounded-xl text-xs font-bold">
+                            รีเซ็ต
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1. STICKY RESULT CARD (3 MAIN BOXES: องศาการหมุนตัว+ไลน์ / เกจ / แรงตี) -->
+            <div class="max-w-4xl mx-auto px-3 pt-2 sticky top-[60px] z-20" id="resultCardWrapper">
+                <section id="stickyResultCard" class="white-result-card rounded-2xl p-1 sm:p-1.5">
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                        <!-- Box 1: องศาการหมุนตัว (หลัก) + ไลน์ (รอง) -->
+                        <div class="result-cell text-center rounded-xl border py-0.5 px-1 flex flex-col items-center justify-center">
+                            <div class="text-[10px] sm:text-[11px] font-bold opacity-75 tracking-wide leading-tight">องศาการหมุนตัว</div>
+                            <div class="flex items-center justify-center gap-0.5 sm:gap-1">
+                                <span id="outAimArrow" class="text-sm sm:text-xl font-black text-sky-500"></span>
+                                <span id="outAimAngle" class="result-cell-val text-base sm:text-xl font-mono font-black tracking-tight leading-tight">
+                                    0.00°
+                                </span>
+                            </div>
+                            <div id="outAimLine" class="mt-0.5 px-1.5 py-0 rounded-md bg-sky-500/10 border border-sky-400/30 text-[9px] sm:text-[10px] font-mono font-bold text-sky-600 leading-tight whitespace-nowrap">
+                                ไลน์ 0.00 ช่อง
+                            </div>
+                        </div>
+
+                        <!-- Box 2: เกจ (%) -->
+                        <div class="result-cell text-center rounded-xl border py-0.5 px-1 flex flex-col items-center justify-center">
+                            <div class="text-[10px] sm:text-[11px] font-bold opacity-75 tracking-wide leading-tight">เกจ</div>
+                            <div id="outGaugeValue" class="text-base sm:text-xl font-mono font-black text-sky-500 tracking-tight leading-tight">
+                                0.00%
+                            </div>
+                        </div>
+
+                        <!-- Box 3: แรงตี (หลา) - คำนวณจากเกจเท่านั้น -->
+                        <div class="result-cell text-center rounded-xl border py-0.5 px-1 flex flex-col items-center justify-center">
+                            <div class="text-[10px] sm:text-[11px] font-bold opacity-75 tracking-wide leading-tight">แรงตี</div>
+                            <div id="outPowerYards" class="text-base sm:text-xl font-mono font-black text-emerald-500 tracking-tight leading-tight">
+                                0.00 หลา
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Meta row with Shot Badge, PB Line Check, and Club Distance + Active Profile -->
+                    <div id="resultMetaRow" class="mt-1 pt-1 border-t border-slate-300/40 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px]">
+                        <span id="outActiveShotLabel" class="font-bold px-2 py-0.5 rounded-md bg-blue-600 text-white border border-blue-300/60">
+                            Dunk 1W
+                        </span>
+                        <span id="outPbLineCheck" class="font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-600">
+                            ลาย PB: 0.00
+                        </span>
+                        <span id="outClubBadge" class="font-mono font-bold text-sky-500">1W · 264y [264]</span>
+                        <!-- Settings Dropdown ("ตั้งค่า") for PB & View Angle Constants — inline in meta row, panel overlays -->
+                        <details id="settingsDropdown" class="relative group">
+                            <summary class="cursor-pointer select-none list-none px-1.5 py-0.5 rounded-md sub-box border text-[10px] sm:text-[11px] font-bold hover:border-sky-400 transition whitespace-nowrap">
+                                <span aria-hidden="true">⚙️</span> ตั้งค่า
+                            </summary>
+                            <div class="settings-panel grid grid-cols-1 gap-2">
+                                <div class="sub-box rounded-xl p-2 border">
+                                    <div class="flex items-center justify-between mb-1 gap-1">
+                                        <label for="inputPbConst" class="text-[11px] font-semibold opacity-85">ค่าคงที่การหมุน (PB)</label>
+                                        <span id="outPbDefaultHint" class="text-[10px] font-mono text-emerald-500 font-bold">0.217</span>
+                                    </div>
+                                    <input id="inputPbConst" type="text" inputmode="decimal" value="0.217" placeholder="0.217"
+                                        class="num-input w-full px-2.5 py-1.5 rounded-lg border font-mono text-base sm:text-lg font-black focus:outline-none focus:border-emerald-400">
+                                </div>
+
+                                <div class="sub-box rounded-xl p-2 border">
+                                    <div class="flex items-center justify-between mb-1 gap-1">
+                                        <label for="inputViewAngleConst" class="text-[11px] font-semibold opacity-85">ค่าคงที่องศามุมมอง</label>
+                                        <span class="text-[10px] font-mono text-violet-500 font-bold">6.8</span>
+                                    </div>
+                                    <input id="inputViewAngleConst" type="text" inputmode="decimal" value="6.8" placeholder="6.8"
+                                        class="num-input w-full px-2.5 py-1.5 rounded-lg border font-mono text-base sm:text-lg font-black focus:outline-none focus:border-violet-400">
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- RIGHT PANE IN MOBILE LANDSCAPE / MAIN SCROLLABLE CONTROLS -->
+        <main id="rightControlsPane" class="max-w-4xl mx-auto px-3 pt-3 space-y-3">
+            <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+                <!-- LEFT COLUMN: 360° WIND WHEEL + SPEED SLIDER -->
+                <section class="lg:col-span-5 panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs sm:text-sm font-bold">ลม</h2>
+                            <span id="windSliderStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-400/40 bg-slate-500/10 opacity-80 transition-colors">
+                                🔒 แตะแถบเพื่อปลดล็อก
+                            </span>
+                        </div>
+                        <span id="outWindSpeedPill" class="text-xs font-mono font-black text-sky-500">1 m</span>
+                    </div>
+
+                    <!-- Wind Speed Range Slider (1m - 10m) -->
+                    <div id="windSliderBox" class="sub-box rounded-xl px-3 py-3 border-2">
+                        <input id="windSpeedSlider" type="range" min="1" max="10" step="1" value="1" class="w-full wind-slider">
+                        <div class="flex justify-between text-[9px] font-mono font-semibold opacity-70 mt-1.5 px-0.5 pointer-events-none">
+                            <span>1m</span><span>2m</span><span>3m</span><span>4m</span><span>5m</span>
+                            <span>6m</span><span>7m</span><span>8m</span><span>9m</span><span>10m</span>
+                        </div>
+                    </div>
+
+                    <!-- Wind Kind Selector (ลมส่ง VF / ลมต้าน VB) synced with 360° wheel -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnWindTail" class="wind-kind-btn is-active-tail btn-3d py-2 px-2 rounded-xl text-xs font-bold">
+                            ลมส่ง (VF)
+                        </button>
+                        <button type="button" id="btnWindHead" class="wind-kind-btn btn-3d py-2 px-2 rounded-xl text-xs font-bold">
+                            ลมต้าน (VB)
+                        </button>
+                    </div>
+
+                    <!-- 360° Wind Compass Wheel -->
+                    <div class="flex flex-col items-center">
+                        <div id="windDialWrapper" class="relative w-60 h-60 sm:w-64 sm:h-64 flex items-center justify-center shrink-0 rounded-full">
+                            <canvas id="windDialCanvas" class="w-full h-full rounded-full block"></canvas>
+                        </div>
+                        <div id="windDialReadout" class="mt-2 text-sm font-black text-sky-500">ลมส่งตรง</div>
+                        <div id="windDialStatusBadge" class="mt-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold border border-slate-400/40 bg-slate-500/10 opacity-80 transition-colors">
+                            🔒 แตะวงล้อเพื่อปลดล็อก (คลิกทุก 15°)
+                        </div>
+
+                        <div class="w-full mt-2">
+                            <div class="sub-box flex items-center justify-center gap-1 p-2 rounded-xl border">
+                                <input id="inputWindDeg" type="text" inputmode="decimal" value="0.0"
+                                    aria-label="องศาลม"
+                                    class="num-input w-full max-w-[140px] h-10 px-2 rounded-xl border font-mono text-base sm:text-lg font-black text-center text-sky-500 focus:outline-none focus:border-sky-400">
+                                <span class="text-sm font-mono font-black text-sky-500">°</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RIGHT COLUMN -->
+                <div class="lg:col-span-7 space-y-3">
+
+                    <!-- ระยะหลุม & ความสูงหลุม -->
+                    <section class="panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="sub-box rounded-xl p-3 border focus-within:border-sky-400 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="inputHoleDist" class="text-xs sm:text-sm font-semibold">ระยะหลุม (หลา)</label>
+                                <span id="outHoleDistBadge" class="text-xs font-mono font-bold text-sky-500">-- หลา</span>
+                            </div>
+                            <input id="inputHoleDist" type="text" inputmode="decimal" value="" placeholder="กรอกระยะหลุม..."
+                                class="num-input w-full px-3.5 py-2.5 rounded-xl border font-mono text-2xl sm:text-3xl font-black focus:outline-none focus:border-sky-400">
+                        </div>
+
+                        <div class="sub-box rounded-xl p-3 border focus-within:border-emerald-400 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="inputElevation" class="text-xs sm:text-sm font-semibold">ความสูงหลุม (m)</label>
+                                <span id="outElevBadge" class="text-xs font-mono font-bold text-emerald-500">-- m</span>
+                            </div>
+                            <input id="inputElevation" type="text" inputmode="text" value="" placeholder="เช่น -5.5 หรือ 4.2"
+                                class="num-input w-full px-3.5 py-2.5 rounded-xl border font-mono text-2xl sm:text-3xl font-black text-right focus:outline-none focus:border-emerald-400">
+                        </div>
+                    </section>
+
+                    <!-- ระยะหน้าไม้ 1W + ท่าตี 10 โหมด -->
+                    <section class="panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="sub-box rounded-xl p-2.5 border">
+                            <div class="flex flex-wrap items-center justify-between mb-1.5 gap-1.5">
+                                <div class="flex items-center gap-1.5">
+                                    <label for="inputBaseClubDist" class="text-xs font-semibold opacity-85">ระยะหน้าไม้ 1W (หลา)</label>
+                                    <span id="outProfileBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/60 text-emerald-700 transition-colors">
+                                        โปรไฟล์ 264
+                                    </span>
+                                </div>
+                                <span class="text-[11px] font-mono text-sky-500 font-bold">2W: -20y · 3W: -40y</span>
+                            </div>
+                            <input id="inputBaseClubDist" type="text" inputmode="numeric" value="264"
+                                class="num-input w-full px-3 py-1.5 rounded-lg border font-mono text-xl font-black focus:outline-none focus:border-sky-400">
+                            <!-- Out-of-range warning message -->
+                            <div id="outProfileWarning" class="hidden mt-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/50 text-[11px] font-semibold text-amber-700"></div>
+                            <!-- Clickable quick profile preset buttons -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2 px-0.5 text-center">
+                                <button type="button" data-preset-dist="264" data-preset-id="264" class="profile-chip px-1.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 text-[10px] font-semibold opacity-85 hover:opacity-100">
+                                    250–269 → 264
+                                </button>
+                                <button type="button" data-preset-dist="274" data-preset-id="274" class="profile-chip px-1.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-700 text-[10px] font-semibold opacity-85 hover:opacity-100">
+                                    270–279 → 274
+                                </button>
+                                <button type="button" data-preset-dist="280" data-preset-id="280" class="profile-chip px-1.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 text-[10px] font-semibold opacity-85 hover:opacity-100">
+                                    280–289 → 280
+                                </button>
+                                <button type="button" data-preset-dist="290" data-preset-id="290" class="profile-chip px-1.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 text-[10px] font-semibold opacity-85 hover:opacity-100">
+                                    290–299 → 290
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 10 Color-Coded Shot Modes -->
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-0.5">
+                            <button type="button" data-shot="tomahawk-1w" class="shot-btn shot-tomahawk btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Tomahawk 1W
+                            </button>
+                            <button type="button" data-shot="tomahawk-2w" class="shot-btn shot-tomahawk btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Tomahawk 2W
+                            </button>
+                            <button type="button" data-shot="tomahawk-3w" class="shot-btn shot-tomahawk btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Tomahawk 3W
+                            </button>
+                            <button type="button" data-shot="tomahawk-1ps" class="shot-btn shot-tomahawk btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Tomahawk 1PS
+                            </button>
+                            <button type="button" data-shot="dunk-1w" class="shot-btn shot-dunk is-selected btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Dunk 1W
+                            </button>
+                            <button type="button" data-shot="dunk-2w" class="shot-btn shot-dunk btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Dunk 2W
+                            </button>
+                            <button type="button" data-shot="dunk-3w" class="shot-btn shot-dunk btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Dunk 3W
+                            </button>
+                            <button type="button" data-shot="back-spin-1w" class="shot-btn shot-backspin btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Back Spin 1W
+                            </button>
+                            <button type="button" data-shot="spike-1w" class="shot-btn shot-spike btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Spike 1W
+                            </button>
+                            <button type="button" data-shot="beam-6i" class="shot-btn shot-beam btn-3d py-2.5 px-2 rounded-xl text-xs font-bold leading-tight">
+                                Beam 6i
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- พื้นสนาม (%) & 3D Side-View Ball Lie Canvas -->
+                    <section class="panel-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="sub-box rounded-xl p-3 border focus-within:border-emerald-400 transition">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="inputSurfaceLie" class="text-xs sm:text-sm font-semibold">พื้นสนาม (%)</label>
+                                <span id="outLiePercent" class="text-xs font-mono font-bold text-emerald-500">100.00%</span>
+                            </div>
+                            <input id="inputSurfaceLie" type="text" inputmode="decimal" value="100" placeholder="กรอกเปอร์เซ็นต์พื้นสนาม..."
+                                class="num-input w-full px-3.5 py-2.5 rounded-xl border font-mono text-2xl sm:text-3xl font-black focus:outline-none focus:border-emerald-400">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <h2 class="text-xs sm:text-sm font-bold">ลูกกอล์ฟ (มุมมองด้านข้าง)</h2>
+                            <span id="outLieStateBadge" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-xs font-bold text-emerald-600">แฟร์เวย์</span>
+                        </div>
+                        <div id="ballLieWrapper" class="w-full relative rounded-2xl overflow-hidden border-2 border-slate-700/60 bg-slate-950">
+                            <canvas id="ballLieCanvas" class="w-full h-52 block"></canvas>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const state = {
+                windDeg: 0,
+                kind: 'tail', // 'tail' = ลมส่ง (VF), 'head' = ลมต้าน (VB)
+                side: 'right',
+                armed: null,
+                activeShot: 'dunk-1w',
+                pbManualOverride: false
+            };
+            const interactionLock = { scrollLocked: false };
+            let lastClickSector15 = 0;
+
+            const $ = (id) => document.getElementById(id);
+            const el = {
+                fullWeatherCanvas: $('fullWeatherCanvas'),
+                brandLogoCanvas: $('brandLogoCanvas'),
+                brandLogoVault: $('brandLogoVault'),
+                headerProfileName: $('headerProfileName'),
+                windDialCanvas: $('windDialCanvas'),
+                windDialWrapper: $('windDialWrapper'),
+                windDialStatusBadge: $('windDialStatusBadge'),
+                windDialReadout: $('windDialReadout'),
+                btnWindTail: $('btnWindTail'),
+                btnWindHead: $('btnWindHead'),
+                inputWindDeg: $('inputWindDeg'),
+                windSliderBox: $('windSliderBox'),
+                windSpeedSlider: $('windSpeedSlider'),
+                windSliderStatusBadge: $('windSliderStatusBadge'),
+                outWindSpeedPill: $('outWindSpeedPill'),
+                inputHoleDist: $('inputHoleDist'),
+                outHoleDistBadge: $('outHoleDistBadge'),
+                inputElevation: $('inputElevation'),
+                outElevBadge: $('outElevBadge'),
+                inputBaseClubDist: $('inputBaseClubDist'),
+                outProfileBadge: $('outProfileBadge'),
+                outProfileWarning: $('outProfileWarning'),
+                inputPbConst: $('inputPbConst'),
+                outPbDefaultHint: $('outPbDefaultHint'),
+                inputViewAngleConst: $('inputViewAngleConst'),
+                outClubBadge: $('outClubBadge'),
+                outPbLineCheck: $('outPbLineCheck'),
+                outActiveShotLabel: $('outActiveShotLabel'),
+                inputSurfaceLie: $('inputSurfaceLie'),
+                outLiePercent: $('outLiePercent'),
+                outAimArrow: $('outAimArrow'),
+                outAimAngle: $('outAimAngle'),
+                outAimLine: $('outAimLine'),
+                outGaugeValue: $('outGaugeValue'),
+                outPowerYards: $('outPowerYards'),
+                resetAllBtn: $('resetAllBtn')
+            };
+
+            /* ==================== 1. PROTECTED BRAND LOGO CANVAS ==================== */
+            function initProtectedBrandLogo() {
+                const canvas = el.brandLogoCanvas;
+                if (!canvas) return;
+                const dpr = window.devicePixelRatio || 1;
+                const logicalW = 168;
+                const logicalH = 108;
+                canvas.width = logicalW * dpr;
+                canvas.height = logicalH * dpr;
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const cx = logicalW / 2;
+                ctx.clearRect(0, 0, logicalW, logicalH);
+
+                const aura = ctx.createRadialGradient(cx, 52, 10, cx, 54, 62);
+                aura.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+                aura.addColorStop(0.65, 'rgba(16, 185, 129, 0.18)');
+                aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath();
+                ctx.arc(cx, 54, 62, 0, Math.PI * 2);
+                ctx.fill();
+
+                const skyDome = ctx.createLinearGradient(0, 6, 0, 72);
+                skyDome.addColorStop(0, '#38bdf8');
+                skyDome.addColorStop(1, '#bae6fd');
+                ctx.fillStyle = skyDome;
+                ctx.beginPath();
+                ctx.arc(cx + 2, 48, 39, Math.PI, 0, false);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.save();
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.ellipse(cx - 44, 24, 10, 13.5, -0.45, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffe4e6';
+                ctx.beginPath();
+                ctx.arc(cx - 28, 27, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(cx - 28, 24, 12, Math.PI * 1.05, Math.PI * 1.98);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(cx - 21, 20.5, 10.5, 3.6, -0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#881337';
+                ctx.beginPath();
+                ctx.arc(cx - 31, 28, 1.7, 0, Math.PI * 2);
+                ctx.arc(cx - 23.5, 28, 1.7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                const trailGrad = ctx.createLinearGradient(cx - 26, 36, cx + 48, 28);
+                trailGrad.addColorStop(0, 'rgba(14, 165, 233, 0.25)');
+                trailGrad.addColorStop(1, '#0284c7');
+                ctx.strokeStyle = trailGrad;
+                ctx.lineWidth = 5.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx - 24, 39);
+                ctx.quadraticCurveTo(cx + 12, 28, cx + 46, 29);
+                ctx.stroke();
+
+                const ballGrad = ctx.createRadialGradient(cx + 44, 26, 2, cx + 48, 29, 11);
+                ballGrad.addColorStop(0, '#ffffff');
+                ballGrad.addColorStop(0.75, '#e2e8f0');
+                ballGrad.addColorStop(1, '#94a3b8');
+                ctx.fillStyle = ballGrad;
+                ctx.beginPath();
+                ctx.arc(cx + 48, 29, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                const greenGrad = ctx.createLinearGradient(0, 76, 0, 102);
+                greenGrad.addColorStop(0, '#84cc16');
+                greenGrad.addColorStop(1, '#15803d');
+                ctx.fillStyle = greenGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, 91, 56, 13.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.font = '900 25px Inter, Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#0c4a6e';
+                ctx.strokeText('PANGYA', cx, 53);
+                const textGrad = ctx.createLinearGradient(0, 41, 0, 64);
+                textGrad.addColorStop(0, '#ffffff');
+                textGrad.addColorStop(0.55, '#e0f2fe');
+                textGrad.addColorStop(1, '#7dd3fc');
+                ctx.fillStyle = textGrad;
+                ctx.fillText('PANGYA', cx, 53);
+                ctx.restore();
+
+                ctx.save();
+                ctx.font = '900 21px Inter, Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 4.5;
+                ctx.strokeStyle = '#1e1b4b';
+                ctx.strokeText('X', cx - 30, 75);
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillText('X', cx - 30, 75);
+
+                ctx.strokeStyle = '#0c4a6e';
+                ctx.strokeText('LAB', cx + 10, 75);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('LAB', cx + 10, 75);
+                ctx.restore();
+            }
+
+            /* ==================== 2. 360° WIND COMPASS DIAL ==================== */
+            function drawWindDial() {
+                const canvas = el.windDialCanvas;
+                if (!canvas) return;
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                const size = rect.width > 0 ? rect.width : 256;
+                canvas.width = size * dpr;
+                canvas.height = size * dpr;
+
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const cx = size / 2;
+                const cy = size / 2;
+                const r = size / 2 - 32;
+                ctx.clearRect(0, 0, size, size);
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(2, 132, 199, 0.22)';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+
+                const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, r);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(1, '#e0f2fe');
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(2, 132, 199, 0.5)';
+                ctx.stroke();
+
+                [0.36, 0.68].forEach(scale => {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
+                    ctx.stroke();
+                });
+
+                for (let d = 0; d < 360; d += 15) {
+                    const rad = (d * Math.PI) / 180;
+                    const ux = Math.sin(rad);
+                    const uy = -Math.cos(rad);
+                    const isMajor = d % 45 === 0;
+                    const inner = isMajor ? r - 10 : r - 6;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + ux * inner, cy + uy * inner);
+                    ctx.lineTo(cx + ux * r, cy + uy * r);
+                    ctx.lineWidth = isMajor ? 2.2 : 1.3;
+                    ctx.strokeStyle = d % 90 === 0 ? '#0284c7' : (isMajor ? '#10b981' : 'rgba(15, 23, 42, 0.32)');
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(cx - r, cy);
+                ctx.lineTo(cx + r, cy);
+                ctx.moveTo(cx, cy - r);
+                ctx.lineTo(cx, cy + r);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(2, 132, 199, 0.2)';
+                ctx.stroke();
+
+                ctx.font = '700 10px Prompt, Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#059669';
+                ctx.fillText('ส่งตรง 0°', cx, cy - r - 13);
+                ctx.fillStyle = '#e11d48';
+                ctx.fillText('ต้านตรง 0°', cx, cy + r + 13);
+                ctx.font = '700 9.5px Prompt, Inter, sans-serif';
+                ctx.fillStyle = '#0284c7';
+                [[1, 'ขวา'], [-1, 'ซ้าย']].forEach(([sgn, side]) => {
+                    const tx = cx + sgn * (r + 16);
+                    ctx.fillText('ขวาง', tx, cy - 11);
+                    ctx.fillText(side, tx, cy + 1);
+                    ctx.fillText('90°', tx, cy + 13);
+                });
+
+                const activeRad = (state.windDeg * Math.PI) / 180;
+                const canvasRot = Math.atan2(-Math.cos(activeRad), Math.sin(activeRad));
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(canvasRot);
+
+                const tipX = r - 6;
+                const tailX = -r * 0.45;
+                const headLen = 26;
+                const headW = 16;
+                const shaftW = 6;
+
+                ctx.shadowColor = 'rgba(2, 132, 199, 0.55)';
+                ctx.shadowBlur = 10;
+
+                ctx.beginPath();
+                ctx.moveTo(tipX, 0);
+                ctx.lineTo(tipX - headLen, -headW);
+                ctx.lineTo(tipX - headLen + 4, -shaftW);
+                ctx.lineTo(tailX, -shaftW * 0.8);
+                ctx.lineTo(tailX + 5, 0);
+                ctx.lineTo(tailX, shaftW * 0.8);
+                ctx.lineTo(tipX - headLen + 4, shaftW);
+                ctx.lineTo(tipX - headLen, headW);
+                ctx.closePath();
+
+                const arrowGrad = ctx.createLinearGradient(tailX, 0, tipX, 0);
+                arrowGrad.addColorStop(0, '#0284c7');
+                arrowGrad.addColorStop(0.6, '#38bdf8');
+                arrowGrad.addColorStop(1, '#bae6fd');
+                ctx.fillStyle = arrowGrad;
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0f172a';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(tipX - 7, 0, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#0284c7';
+                ctx.fill();
+            }
+
+            /* ==================== 3. FULL-SCREEN WEATHER OVERLAY ==================== */
+            const FullWeather = (() => {
+                const canvas = el.fullWeatherCanvas;
+                if (!canvas) return { sync: () => {}, step: () => {} };
+                const ctx = canvas.getContext('2d');
+                let vw = window.innerWidth || 390;
+                let vh = window.innerHeight || 844;
+                let rainAlpha = 0;
+                let snowAlpha = 0;
+                let timeSec = 0;
+
+                const drops = Array.from({ length: 130 }, (_, i) => ({
+                    x: ((i * 73) % 1000) / 1000,
+                    y: ((i * 137) % 1000) / 1000,
+                    speed: 680 + (i % 4) * 190,
+                    len: 12 + (i % 3) * 6,
+                    alpha: 0.22 + (i % 3) * 0.12
+                }));
+
+                const snows = Array.from({ length: 95 }, (_, i) => ({
+                    x: ((i * 89) % 1000) / 1000,
+                    y: ((i * 151) % 1000) / 1000,
+                    speed: 36 + (i % 4) * 16,
+                    r: 1.5 + (i % 3) * 1.1,
+                    drift: (i % 5) * 1.3
+                }));
+
+                function resize() {
+                    vw = window.innerWidth || 390;
+                    vh = window.innerHeight || 844;
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    canvas.width = Math.round(vw * dpr);
+                    canvas.height = Math.round(vh * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                function sync(zone, phase) {
+                    const targetRain = (zone === 'wet' && phase === 0) ? 1 : 0;
+                    const targetSnow = (zone === 'wet' && phase === 1) ? 1 : 0;
+                    rainAlpha += (targetRain - rainAlpha) * 0.14;
+                    snowAlpha += (targetSnow - snowAlpha) * 0.14;
+                }
+
+                function step(dt) {
+                    timeSec += dt;
+                    ctx.clearRect(0, 0, vw, vh);
+
+                    if (rainAlpha > 0.01) {
+                        ctx.fillStyle = `rgba(15, 23, 42, ${0.06 * rainAlpha})`;
+                        ctx.fillRect(0, 0, vw, vh);
+                        ctx.lineWidth = 1.35;
+                        for (let i = 0; i < drops.length; i++) {
+                            const d = drops[i];
+                            d.y += (d.speed * dt) / vh;
+                            d.x -= (d.speed * 0.16 * dt) / vw;
+                            if (d.y > 1.05) { d.y = -0.05; d.x = (d.x + 1.15) % 1; }
+                            if (d.x < -0.05) d.x += 1.05;
+                            const px = d.x * vw;
+                            const py = d.y * vh;
+                            ctx.strokeStyle = `rgba(186, 230, 253, ${d.alpha * rainAlpha})`;
+                            ctx.beginPath();
+                            ctx.moveTo(px, py);
+                            ctx.lineTo(px - d.len * 0.16, py + d.len);
+                            ctx.stroke();
+                        }
+                    }
+
+                    if (snowAlpha > 0.01) {
+                        ctx.fillStyle = `rgba(226, 232, 240, ${0.08 * snowAlpha})`;
+                        ctx.fillRect(0, 0, vw, vh);
+                        for (let i = 0; i < snows.length; i++) {
+                            const s = snows[i];
+                            s.y += (s.speed * dt) / vh;
+                            s.x += (Math.sin(timeSec * 1.6 + s.drift) * 14 * dt) / vw;
+                            if (s.y > 1.05) s.y = -0.04;
+                            if (s.x > 1.05) s.x = -0.04;
+                            if (s.x < -0.05) s.x = 1.05;
+                            ctx.fillStyle = `rgba(255, 255, 255, ${0.78 * snowAlpha})`;
+                            ctx.beginPath();
+                            ctx.arc(s.x * vw, s.y * vh, s.r, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                resize();
+                window.addEventListener('resize', resize);
+                return { sync, step };
+            })();
+
+            /* ==================== 4. 3D SIDE-VIEW GOLF BALL + THEME SYNC ==================== */
+            const BallScene = (() => {
+                const canvas = $('ballLieCanvas');
+                const badge = $('outLieStateBadge');
+                const ctx = canvas.getContext('2d');
+                let W = 340, H = 208;
+                const L = { R: 34, gy: 141, hy: 124, cx: 170 };
+
+                const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+                const approach = (cur, target, step) => cur < target ? Math.min(target, cur + step) : Math.max(target, cur - step);
+                const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+                const rgba = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
+
+                function makeRng(seed) {
+                    let a = seed >>> 0;
+                    return function () {
+                        a = (a + 0x6D2B79F5) | 0;
+                        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                    };
+                }
+                const rnd = makeRng(20260);
+
+                const blades = Array.from({ length: 300 }, () => ({ x: rnd(), h: 0.35 + rnd() * 0.65, lean: (rnd() - 0.5) * 2, s: rnd(), ph: rnd() * 6.28, w: 1.1 + rnd() * 1.5 }));
+                const backBlades = Array.from({ length: 220 }, () => ({ x: rnd(), d: rnd(), h: 0.4 + rnd() * 0.6, lean: (rnd() - 0.5) * 1.4, s: rnd(), ph: rnd() * 6.28 }));
+                const grains = Array.from({ length: 700 }, () => ({ x: rnd(), y: rnd(), s: 0.7 + rnd() * 1.5, t: rnd() }));
+                const specks = Array.from({ length: 260 }, () => ({ x: rnd(), y: rnd(), s: 0.8 + rnd() * 1.6, t: rnd() }));
+                const rain = Array.from({ length: 120 }, (_, i) => ({ x: rnd(), y: rnd() * 220, layer: i % 3 }));
+                const flakes = Array.from({ length: 100 }, (_, i) => ({ x: rnd(), y: rnd() * 220, layer: i % 3, ph: rnd() * 6.28 }));
+
+                const dimples = [];
+                (function () {
+                    const N = 230, ga = Math.PI * (3 - Math.sqrt(5));
+                    for (let i = 0; i < N; i++) {
+                        const y = 1 - (i / (N - 1)) * 2;
+                        const r = Math.sqrt(1 - y * y);
+                        const th = ga * i;
+                        const x = Math.cos(th) * r, z = Math.sin(th) * r;
+                        if (z > 0.12) dimples.push({ x, y, z });
+                    }
+                })();
+
+                const GROUND = {
+                    fairway: { top: [96, 218, 134], bot: [32, 148, 86], turfA: '#58d68d', turfB: '#1b8f4e' },
+                    wet:     { top: [96, 218, 134], bot: [32, 148, 86], turfA: '#58d68d', turfB: '#1b8f4e' },
+                    rough:   { top: [58, 146, 78],  bot: [24, 96, 52],  turfA: '#2f8f4a', turfB: '#14532d' },
+                    sand:    { top: [242, 216, 162], bot: [214, 176, 110], turfA: '', turfB: '' }
+                };
+                const FRONT_PAL = ['#14532d', '#166534', '#15803d', '#1fa14b', '#3ec465', '#6ddc87'];
+                const BACK_PAL  = ['#0f3d22', '#124a28', '#14532d', '#176a35', '#1c7d3d'];
+
+                const S = {
+                    value: 100, zone: 'fairway',
+                    sinkCur: 0.08, sinkTarget: 0.08,
+                    drop: 0, vy: 0, dropping: false, rest: 0.25,
+                    t: 0, wetT: 0, phase: 0,
+                    rainA: 0, snowA: 0, snowCover: 0,
+                    parts: [], splashes: []
+                };
+
+                function zoneOf(v) { return v >= 99 ? 'fairway' : v >= 96.5 ? 'wet' : v >= 87.5 ? 'rough' : 'sand'; }
+                function sinkFor(zone, v) {
+                    if (zone === 'fairway') return 0.08;
+                    if (zone === 'wet') return 0.12;
+                    if (zone === 'rough') return clamp(0.42 + (95 - v) * 0.07, 0.3, 0.85);
+                    return clamp(0.7 + (85 - v) * 0.032, 0.55, 1.2);
+                }
+                const NAMES = { fairway: 'แฟร์เวย์', rough: 'รัฟ', sand: 'ทราย' };
+                let lastLabel = '';
+                let lastTheme = '';
+
+                function syncBodyTheme() {
+                    const theme = S.zone === 'wet' ? (S.phase === 0 ? 'rain' : 'snow') : S.zone;
+                    if (theme !== lastTheme) {
+                        lastTheme = theme;
+                        document.body.dataset.theme = theme;
+                    }
+                }
+                function updateLabel() {
+                    const name = S.zone === 'wet' ? (S.phase === 0 ? 'ฝนตก' : 'หิมะตก') : NAMES[S.zone];
+                    if (name !== lastLabel) { lastLabel = name; badge.textContent = name; }
+                    syncBodyTheme();
+                }
+
+                function setValue(v) {
+                    S.value = v;
+                    const zone = zoneOf(v);
+                    S.sinkTarget = sinkFor(zone, v);
+                    if (zone !== S.zone) {
+                        S.zone = zone;
+                        S.wetT = 0;
+                        S.phase = 0;
+                        S.drop = -1.8;
+                        S.vy = 0;
+                        S.dropping = true;
+                        S.rest = zone === 'sand' ? 0 : zone === 'rough' ? 0.1 : 0.28;
+                        S.sinkCur = Math.min(S.sinkCur, 0.08);
+                    }
+                    updateLabel();
+                }
+
+                function impact(speedR) {
+                    const R = L.R, spd = Math.min(14, Math.abs(speedR));
+                    let n, col, size;
+                    if (S.zone === 'sand') { n = 26; col = [232, 196, 128]; size = 1.6; }
+                    else if (S.zone === 'rough') { n = 14; col = [60, 160, 84]; size = 1.8; }
+                    else { n = 8; col = [110, 220, 140]; size = 1.5; }
+                    for (let i = 0; i < n; i++) {
+                        const dir = Math.random() < 0.5 ? -1 : 1;
+                        S.parts.push({
+                            x: L.cx + (Math.random() - 0.5) * R * 1.5, y: L.gy - 1,
+                            vx: dir * (20 + Math.random() * (30 + spd * 9)),
+                            vy: -(40 + Math.random() * (60 + spd * 14)),
+                            life: 0, max: 0.5 + Math.random() * 0.5,
+                            r: size * (0.6 + Math.random() * 0.9), c: col
+                        });
+                    }
+                }
+
+                function resize() {
+                    const r = canvas.getBoundingClientRect();
+                    W = r.width || 340; H = r.height || 208;
+                    const dpr = window.devicePixelRatio || 1;
+                    canvas.width = Math.round(W * dpr);
+                    canvas.height = Math.round(H * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    L.R = Math.min(34, H * 0.165);
+                    L.gy = H * 0.68;
+                    L.hy = L.gy - H * 0.085;
+                    L.cx = W / 2;
+                }
+
+                function update(dt) {
+                    S.t += dt;
+                    if (S.dropping) {
+                        S.vy += 40 * dt;
+                        S.drop += S.vy * dt;
+                        if (S.drop >= 0) {
+                            S.drop = 0;
+                            impact(S.vy);
+                            if (S.rest > 0 && S.vy > 5) S.vy = -S.vy * S.rest;
+                            else { S.vy = 0; S.dropping = false; }
+                        }
+                    } else {
+                        const k = S.zone === 'sand' ? 5 : 7;
+                        S.sinkCur += (S.sinkTarget - S.sinkCur) * (1 - Math.exp(-k * dt));
+                    }
+
+                    let tr = 0, ts = 0;
+                    if (S.zone === 'wet') {
+                        S.wetT += dt;
+                        S.phase = Math.floor(S.wetT / 5) % 2;
+                        if (S.phase === 0) tr = 1; else ts = 1;
+                        updateLabel();
+                    }
+                    S.rainA = approach(S.rainA, tr, dt * 1.6);
+                    S.snowA = approach(S.snowA, ts, dt * 1.6);
+                    S.snowCover = approach(S.snowCover, (S.zone === 'wet' && S.phase === 1 && S.snowA > 0.5) ? 1 : 0, dt * 0.33);
+                    FullWeather.sync(S.zone, S.phase);
+
+                    const ends = [L.hy, (L.hy + L.gy) / 2, L.gy + 6];
+                    if (S.rainA > 0.01) {
+                        const sp = [520, 720, 940];
+                        rain.forEach(d => {
+                            d.y += sp[d.layer] * dt;
+                            if (d.y > ends[d.layer]) {
+                                if (d.layer > 0 && S.rainA > 0.3 && Math.random() < 0.45)
+                                    S.splashes.push({ x: d.x * W, y: ends[d.layer], t: 0, big: d.layer === 2 });
+                                d.y = -Math.random() * 50;
+                                d.x = Math.random();
+                            }
+                        });
+                    }
+                    if (S.snowA > 0.01) {
+                        const sp = [22, 34, 50];
+                        flakes.forEach(f => {
+                            f.y += sp[f.layer] * dt;
+                            f.x += (Math.sin(S.t * 0.9 + f.ph) * 12 + 7) * dt / W;
+                            if (f.x > 1) f.x -= 1;
+                            if (f.y > ends[f.layer]) { f.y = -Math.random() * 40; f.x = Math.random(); }
+                        });
+                    }
+
+                    for (let i = S.splashes.length - 1; i >= 0; i--) {
+                        S.splashes[i].t += dt;
+                        if (S.splashes[i].t > 0.35) S.splashes.splice(i, 1);
+                    }
+                    for (let i = S.parts.length - 1; i >= 0; i--) {
+                        const p = S.parts[i];
+                        p.life += dt;
+                        p.vy += 650 * dt;
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        if (p.life > p.max || (p.vy > 0 && p.y > L.gy + 1)) S.parts.splice(i, 1);
+                    }
+                }
+
+                function blade(x, base, hgt, lean, w, sway, color) {
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.moveTo(x - w, base);
+                    ctx.quadraticCurveTo(x - w * 0.4 + lean * hgt * 0.15, base - hgt * 0.6, x + lean * hgt * 0.5 + sway, base - hgt);
+                    ctx.quadraticCurveTo(x + w * 0.4 + lean * hgt * 0.2, base - hgt * 0.55, x + w, base);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                function sandY(x) {
+                    const R = L.R, dx = x - L.cx;
+                    const dip = R * (0.12 + 0.12 * S.sinkCur);
+                    const lip = R * (0.10 + 0.08 * S.sinkCur);
+                    const q = (Math.abs(dx) - 2.3 * R) / (0.6 * R);
+                    return L.gy + dip * Math.exp(-(dx * dx) / (4.5 * R * R)) - lip * Math.exp(-q * q);
+                }
+
+                function wmix(sun, rainC, snowC) { return mix(mix(sun, rainC, S.rainA), snowC, S.snowA); }
+
+                function draw() {
+                    const { R, gy, cx } = L;
+                    const cy = gy - R + S.sinkCur * R + S.drop * R;
+                    const wx = Math.max(S.rainA, S.snowA);
+                    ctx.clearRect(0, 0, W, H);
+
+                    const top = wmix([92, 188, 250], [56, 68, 86], [168, 180, 196]);
+                    const bot = wmix([214, 238, 252], [120, 134, 150], [228, 234, 242]);
+                    const sg = ctx.createLinearGradient(0, 0, 0, L.hy);
+                    sg.addColorStop(0, rgba(top, 1));
+                    sg.addColorStop(1, rgba(bot, 1));
+                    ctx.fillStyle = sg;
+                    ctx.fillRect(0, 0, W, L.hy + 2);
+
+                    const sunA = 1 - Math.min(1, wx * 1.3);
+                    if (sunA > 0.02) {
+                        const sx = W * 0.17, sy = H * 0.17;
+                        const sunG = ctx.createRadialGradient(sx, sy, 2, sx, sy, 70);
+                        sunG.addColorStop(0, 'rgba(255,248,200,' + (0.95 * sunA) + ')');
+                        sunG.addColorStop(1, 'rgba(255,236,160,0)');
+                        ctx.fillStyle = sunG;
+                        ctx.fillRect(0, 0, W * 0.6, H * 0.6);
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 11, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255,252,225,' + sunA + ')';
+                        ctx.fill();
+                    }
+
+                    const snowW = S.snowCover * 0.8;
+                    const far = mix(wmix([150, 204, 184], [96, 116, 116], [190, 204, 210]), [232, 238, 244], snowW);
+                    const near = mix(wmix([96, 168, 116], [62, 98, 78], [170, 186, 190]), [226, 234, 240], snowW);
+                    [[far, 22, 0.012, 1.0, 0.8], [near, 12, 0.02, 2.4, 0.95]].forEach(h => {
+                        ctx.fillStyle = rgba(h[0], h[4]);
+                        ctx.beginPath();
+                        ctx.moveTo(0, L.hy + 2);
+                        for (let x = 0; x <= W; x += 6)
+                            ctx.lineTo(x, L.hy - h[1] * (0.55 + 0.35 * Math.sin(x * h[2] + h[3])));
+                        ctx.lineTo(W, L.hy + 2);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
+
+                    const G = GROUND[S.zone];
+                    let c0 = mix(G.top, [18, 38, 28], S.rainA * (S.zone === 'sand' ? 0 : 0.28));
+                    let c1 = mix(G.bot, [18, 38, 28], S.rainA * (S.zone === 'sand' ? 0 : 0.28));
+                    c0 = mix(c0, [246, 249, 252], S.snowCover * 0.9);
+                    c1 = mix(c1, [232, 238, 246], S.snowCover * 0.9);
+                    const fg = ctx.createLinearGradient(0, L.hy, 0, L.gy);
+                    fg.addColorStop(0, rgba(c0, 1));
+                    fg.addColorStop(1, rgba(c1, 1));
+                    ctx.fillStyle = fg;
+                    ctx.fillRect(0, L.hy, W, L.gy - L.hy + 1);
+
+                    if (S.zone === 'rough') {
+                        backBlades.forEach(b => {
+                            const base = L.hy + 4 + b.d * (L.gy - L.hy - 4);
+                            blade(b.x * W, base, (3 + 10 * b.d) * b.h, b.lean, 1 + b.d * 0.6, Math.sin(S.t * 1.4 + b.ph) * 1.2 * b.d, BACK_PAL[Math.floor(b.s * BACK_PAL.length)]);
+                        });
+                    }
+
+                    const air = Math.max(0, -S.drop);
+                    const shScale = 1 / (1 + air * 0.6);
+                    ctx.fillStyle = 'rgba(0,0,0,' + (0.34 * (1 - wx * 0.7) * shScale) + ')';
+                    ctx.beginPath();
+                    ctx.ellipse(cx + R * 0.38, gy + 1, R * 1.15 * shScale, R * 0.22 * shScale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.save();
+                    const bg = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.4, R * 0.08, cx, cy, R);
+                    bg.addColorStop(0, '#ffffff');
+                    bg.addColorStop(0.7, '#d3dbe6');
+                    bg.addColorStop(1, '#6b7a90');
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctx.fillStyle = bg;
+                    ctx.fill();
+                    ctx.clip();
+                    dimples.forEach(d => {
+                        const px = cx + d.x * R * 0.97, py = cy + d.y * R * 0.97, rr = R * 0.092;
+                        ctx.beginPath();
+                        ctx.ellipse(px, py, rr, rr * d.z, Math.atan2(d.y, d.x) + Math.PI / 2, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(100,116,139,' + (0.12 + 0.24 * (1 - d.z)) + ')';
+                        ctx.fill();
+                    });
+                    ctx.restore();
+
+                    if (S.zone === 'sand') {
+                        const sandG = ctx.createLinearGradient(0, gy - R * 0.2, 0, H);
+                        sandG.addColorStop(0, '#f6dc9e');
+                        sandG.addColorStop(0.5, '#c99747');
+                        sandG.addColorStop(1, '#6e4a1f');
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(0, H);
+                        for (let x = 0; x <= W + 3; x += 3) ctx.lineTo(x, sandY(x));
+                        ctx.lineTo(W, H);
+                        ctx.closePath();
+                        ctx.fillStyle = sandG;
+                        ctx.fill();
+                        ctx.clip();
+                        grains.forEach(p => {
+                            ctx.fillStyle = p.t > 0.55 ? 'rgba(255,240,200,0.45)' : 'rgba(80,52,20,0.3)';
+                            ctx.fillRect(p.x * W, gy + 2 + p.y * (H - gy - 2), p.s, p.s);
+                        });
+                        ctx.restore();
+                    } else {
+                        const soilG = ctx.createLinearGradient(0, gy, 0, H);
+                        soilG.addColorStop(0, '#5a3d25');
+                        soilG.addColorStop(1, '#1c120a');
+                        ctx.fillStyle = soilG;
+                        ctx.fillRect(0, gy, W, H - gy);
+                        specks.forEach(p => {
+                            ctx.fillStyle = p.t > 0.5 ? 'rgba(255,230,190,0.10)' : 'rgba(0,0,0,0.25)';
+                            ctx.fillRect(p.x * W, gy + 8 + p.y * (H - gy - 8), p.s, p.s);
+                        });
+                        const tg = ctx.createLinearGradient(0, gy - 1, 0, gy + 9);
+                        tg.addColorStop(0, G.turfA);
+                        tg.addColorStop(1, G.turfB);
+                        ctx.fillStyle = tg;
+                        ctx.fillRect(0, gy - 1, W, 9);
+                    }
+
+                    if (S.zone === 'rough') {
+                        const grow = 0.7 + 0.5 * S.sinkCur;
+                        blades.forEach(b => {
+                            const x = b.x * W, dx = x - cx;
+                            const near = Math.exp(-(dx * dx) / (1.7 * R * R));
+                            blade(x, gy + 3, R * (0.28 + 0.55 * b.h) * grow * (1 + 0.45 * near), b.lean * 0.6, b.w, Math.sin(S.t * 1.5 + b.ph) * 1.8, FRONT_PAL[Math.floor(b.s * FRONT_PAL.length)]);
+                        });
+                    } else if (S.zone === 'fairway' || S.zone === 'wet') {
+                        blades.forEach(b => {
+                            if (b.x * 5 % 1 > 0.7) return;
+                            blade(b.x * W, gy, 3 + 5 * b.h, b.lean * 0.5, 1.1, Math.sin(S.t * 1.8 + b.ph) * 0.6, FRONT_PAL[2 + Math.floor(b.s * 4)]);
+                        });
+                    }
+
+                    if (S.snowCover > 0.02) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, gy + 5);
+                        for (let x = 0; x <= W; x += 4) ctx.lineTo(x, gy - 6 * S.snowCover * (0.55 + 0.35 * Math.sin(x * 0.09)));
+                        ctx.lineTo(W, gy + 5);
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(248,250,252,' + (0.97 * S.snowCover) + ')';
+                        ctx.fill();
+                    }
+
+                    if (S.rainA > 0.01) {
+                        ctx.strokeStyle = 'rgba(214,228,246,' + (0.55 * S.rainA) + ')';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        rain.forEach(d => { const x = d.x * W; ctx.moveTo(x, d.y); ctx.lineTo(x - 3, d.y - 12); });
+                        ctx.stroke();
+                    }
+                    if (S.snowA > 0.01) {
+                        flakes.forEach(f => {
+                            ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * S.snowA) + ')';
+                            ctx.beginPath();
+                            ctx.arc(f.x * W, f.y, 1.6, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    }
+
+                    S.parts.forEach(p => {
+                        ctx.fillStyle = rgba(p.c, 1 - p.life / p.max);
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    S.splashes.forEach(s => {
+                        const k = s.t / 0.35;
+                        ctx.strokeStyle = 'rgba(220,235,250,' + (0.6 * (1 - k)) + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.ellipse(s.x, s.y, (s.big ? 7 : 4.5) * k + 1, 1.8 * k + 0.4, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    });
+                }
+
+                let last = performance.now();
+                function frame(now) {
+                    const dt = Math.min(0.05, (now - last) / 1000);
+                    last = now;
+                    update(dt);
+                    draw();
+                    FullWeather.step(dt);
+                    requestAnimationFrame(frame);
+                }
+
+                resize();
+                if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+                else window.addEventListener('resize', resize);
+                updateLabel();
+                requestAnimationFrame(frame);
+                return { setValue };
+            })();
+
+            /* ==================== 5. MATH ENGINE (264 / EXCEL 274 / 280 / EXCEL 290 EXACT) ==================== */
+            function lagrange3(x, x0, x1, x2, y0, y1, y2) {
+                const l0 = ((x - x1) * (x - x2)) / ((x0 - x1) * (x0 - x2));
+                const l1 = ((x - x0) * (x - x2)) / ((x1 - x0) * (x1 - x2));
+                const l2 = ((x - x0) * (x - x1)) / ((x2 - x0) * (x2 - x1));
+                return y0 * l0 + y1 * l1 + y2 * l2;
+            }
+
+            function forcaFromFormula(dEff, F, usePiecewise) {
+                if (usePiecewise) {
+                    return dEff <= F[1]
+                        ? 80 + (dEff - F[2]) / ((F[1] - F[2]) / 10)
+                        : 90 + (dEff - F[1]) / ((F[0] - F[1]) / 10);
+                }
+                return lagrange3(dEff, F[0], F[1], F[2], 100, 90, 80);
+            }
+
+
+            /* ===== Tomahawk 1W / 1PS : แรงตี (เกจ %) กำหนดเอง ใช้ร่วมกันทุกโปรไฟล์ =====
+               ระยะจริง = (เกจ% / 100) x ระยะหน้าไม้ 1W x (1 + adj(เกจ)/100)
+               จุดที่กำหนด: 100%=+1.5, 92%=+0.65, 90%=+0.25, 80%=-1.5, 70%=-2, 60%=-2.45
+               ต่ำกว่า 60% ใช้สมการโค้งอันดับ 2 ที่ผ่านจุด 60/70/80  */
+            const TOMA_GAUGE_ADJ_POINTS = [
+                [60, -2.45], [70, -2.0], [80, -1.5], [90, 0.25], [92, 0.65], [100, 1.5]
+            ];
+            const tomaGaugeAdjPchip = createPchipInterpolator(
+                TOMA_GAUGE_ADJ_POINTS.map(p => p[0]),
+                TOMA_GAUGE_ADJ_POINTS.map(p => p[1])
+            );
+            function tomaGaugeAdjPct(g) {
+                if (g >= 100) return 1.5;
+                if (g >= 60) return tomaGaugeAdjPchip(g);
+                return -4.1 + 0.0125 * g + 0.00025 * g * g;
+            }
+            function tomaRealYards(g, clubDist) {
+                return (g / 100) * clubDist * (1 + tomaGaugeAdjPct(g) / 100);
+            }
+            // หาเกจ % ที่ทำให้ได้ระยะจริงเท่ากับ realYards (แก้สมการย้อนกลับด้วย bisection)
+            function tomaForcaFromDist(realYards, clubDist) {
+                if (!(realYards > 0) || !(clubDist > 0)) return 0;
+                let lo = 0, hi = 130;
+                if (tomaRealYards(hi, clubDist) <= realYards) return hi;
+                for (let i = 0; i < 60; i++) {
+                    const mid = (lo + hi) / 2;
+                    if (tomaRealYards(mid, clubDist) < realYards) lo = mid; else hi = mid;
+                }
+                return (lo + hi) / 2;
+            }
+
+            // PCHIP (Piecewise Cubic Hermite Interpolating Polynomial) for monotonic, smooth force curve
+            // Prevents overshoot while keeping C1 continuity across near (140y) to far (260y+) distances.
+            function createPchipInterpolator(xs, ys) {
+                const n = xs.length;
+                const h = new Array(n - 1);
+                const delta = new Array(n - 1);
+                for (let i = 0; i < n - 1; i++) {
+                    h[i] = xs[i + 1] - xs[i];
+                    delta[i] = (ys[i + 1] - ys[i]) / h[i];
+                }
+
+                const m = new Array(n);
+                if (n === 2) {
+                    m[0] = delta[0];
+                    m[1] = delta[0];
+                } else {
+                    for (let i = 1; i < n - 1; i++) {
+                        if (delta[i - 1] * delta[i] <= 0) {
+                            m[i] = 0;
+                        } else {
+                            const w1 = 2 * h[i] + h[i - 1];
+                            const w2 = h[i] + 2 * h[i - 1];
+                            m[i] = (w1 + w2) / (w1 / delta[i - 1] + w2 / delta[i]);
+                        }
+                    }
+                    m[0] = ((2 * h[0] + h[1]) * delta[0] - h[0] * delta[1]) / (h[0] + h[1]);
+                    if (m[0] * delta[0] <= 0) m[0] = 0;
+                    else if (Math.abs(m[0]) > 3 * Math.abs(delta[0])) m[0] = 3 * delta[0];
+
+                    m[n - 1] = ((2 * h[n - 2] + h[n - 3]) * delta[n - 2] - h[n - 2] * delta[n - 3]) / (h[n - 2] + h[n - 3]);
+                    if (m[n - 1] * delta[n - 2] <= 0) m[n - 1] = 0;
+                    else if (Math.abs(m[n - 1]) > 3 * Math.abs(delta[n - 2])) m[n - 1] = 3 * delta[n - 2];
+                }
+
+                return function evalPchip(x) {
+                    if (x <= xs[0]) return ys[0] + m[0] * (x - xs[0]);
+                    if (x >= xs[n - 1]) return ys[n - 1] + m[n - 1] * (x - xs[n - 1]);
+
+                    let lo = 0;
+                    let hi = n - 2;
+                    while (lo <= hi) {
+                        const mid = (lo + hi) >> 1;
+                        if (x < xs[mid]) hi = mid - 1;
+                        else if (x > xs[mid + 1]) lo = mid + 1;
+                        else {
+                            const t = (x - xs[mid]) / h[mid];
+                            const t2 = t * t;
+                            const t3 = t2 * t;
+                            const h00 = 2 * t3 - 3 * t2 + 1;
+                            const h10 = t3 - 2 * t2 + t;
+                            const h01 = -2 * t3 + 3 * t2;
+                            const h11 = t3 - t2;
+                            return h00 * ys[mid] + h10 * h[mid] * m[mid] + h01 * ys[mid + 1] + h11 * h[mid] * m[mid + 1];
+                        }
+                    }
+                    return ys[0];
+                };
+            }
+
+            // Profile 290 Dunk 1W smooth force curve (140y -> 260y)
+            // Calibrated from test cases 1-9: lift 165y-193.5y (~+0.52%), trim 223.5y (~-0.33%), anchor 240y, lift 257.05y+ (~+0.14%)
+            const evalDunk1W290Forca = createPchipInterpolator(
+                [140.0, 165.0, 193.5, 223.5, 240.0, 257.05, 260.0],
+                [62.00, 70.77, 80.26, 89.52, 94.65, 100.29, 101.24]
+            );
+
+            const TERRENO_TOMA = [
+                [0.7, 24.75], [0.75, 21], [0.8, 15.6], [0.85, 12.75],
+                [0.9, 8], [0.92, 6.25], [0.95, 4], [0.97, 2.35],
+                [0.98, 2], [1.0, 0]
+            ];
+            const TERRENO_DUNK = [
+                [0.7, 24.75], [0.75, 20.75], [0.8, 16], [0.85, 11.75],
+                [0.9, 7.5], [0.92, 5.9], [0.95, 3.7], [0.97, 2.1],
+                [0.98, 1.5], [1.0, 0]
+            ];
+            const TERRENO_BS = [
+                [0.7, 24.75], [0.75, 21], [0.8, 16], [0.85, 12],
+                [0.9, 8], [0.92, 8.5], [0.95, 4], [0.97, 4.5],
+                [0.98, 3.75], [1.0, 0]
+            ];
+
+            function lookupTerreno(val, table) {
+                if (val <= table[0][0]) return table[0][1];
+                const last = table[table.length - 1];
+                if (val >= last[0]) return last[1];
+                for (let i = 0; i < table.length - 1; i++) {
+                    const [x0, y0] = table[i];
+                    const [x1, y1] = table[i + 1];
+                    if (val >= x0 && val <= x1) {
+                        return y0 + ((val - x0) / (x1 - x0)) * (y1 - y0);
+                    }
+                }
+                return 0;
+            }
+
+            // Profile 264 (For 1W: 250–269 yards)
+            const SHOT_SPECS_264 = {
+                'tomahawk-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false,
+                    F: [279.21, 246.8, 215.23], H: [0.965, 0.685, 0.497],
+                    INF: [2.225, -3.361], VRI: [1.013, 1.01], K: [0.71, 0.69],
+                    vPlusMult: 0.95, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'tomahawk-1ps': {
+                    club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false, is1PS: true,
+                    F: [279.21, 246.8, 215.23], H: [0.965, 0.685, 0.497],
+                    INF: [2.225, -3.361], VRI: [1.013, 1.01], K: [0.71, 0.69],
+                    vPlusMult: 0.95, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'dunk-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_DUNK, isBeam6i: false,
+                    F: [233.7, 200.73, 169.1], H: [0.9815, 0.659, 0.4482],
+                    INF: [2.554, 1.322], VRI: [1.013, 1.0123], K: [0.82, 0.725],
+                    vPlusMult: 1.0, vMinusMult: 1.3, vMinusAltCoef: 0.013,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'back-spin-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_BS, isBeam6i: false,
+                    F: [248.3, 216.08, 185.3], H: [1.21687, 0.8559, 0.601],
+                    INF: [9, 3.694], VRI: [1.0155, 1.014], K: [0.7971, 0.7486],
+                    vPlusMult: 0.95, vMinusMult: 1.27, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'tomahawk-2w': {
+                    club: '2W', delta: -20, terreno: TERRENO_TOMA, isBeam6i: false,
+                    F: [263, 234.18, 205.3], H: [1.015, 0.754, 0.595],
+                    INF: [3.6, 4], VRI: [1.008, 1.009], K: [0.85, 0.64],
+                    vPlusMult: 1.0, vMinusMult: 1.27, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: true
+                },
+                'dunk-2w': {
+                    club: '2W', delta: -20, terreno: TERRENO_DUNK, isBeam6i: false,
+                    F: [216.7, 186.39, 158.36], H: [1.011, 0.7085, 0.517],
+                    INF: [2.4, 3.5], VRI: [1.012, 1.0134], K: [0.83, 0.76],
+                    vPlusMult: 1.0, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: true
+                },
+                'dunk-3w': {
+                    club: '3W', delta: -40, terreno: TERRENO_DUNK, isBeam6i: false,
+                    F: [198.86, 172.22, 146.16], H: [1.031, 0.715, 0.516],
+                    INF: [2.45, 2], VRI: [1.0097, 1.012], K: [0.715, 0.664],
+                    vPlusMult: 1.0, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: true
+                },
+                'tomahawk-3w': {
+                    club: '3W', delta: -40, terreno: TERRENO_TOMA, isBeam6i: false,
+                    F: [245.68, 218.62, 191.93], H: [1.024, 0.792, 0.596],
+                    INF: [3, 2.75], VRI: [1.01, 1.006], K: [0.75, 0.62],
+                    vPlusMult: 1.0, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: true
+                },
+                'spike-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false,
+                    F: [258.0, 226.0, 195.0], H: [0.895, 0.635, 0.445],
+                    INF: [4.487, 2.581], VRI: [1.012, 1.011], K: [0.76, 0.72],
+                    vPlusMult: 1.0, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'beam-6i': {
+                    club: '6I', delta: 0, terreno: TERRENO_DUNK, isBeam6i: true,
+                    F: [140.0, 120.0, 100.0], H: [0.62, 0.44, 0.30],
+                    INF: [2.2, 2.0], VRI: [1.01, 1.01], K: [0.85, 0.80],
+                    vPlusMult: 0.90, vMinusMult: 1.10, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                }
+            };
+
+            const SCALE_280 = 280 / 264;
+            const SCALE_290 = 290 / 264;
+            const scaleArr = (arr, factor) => arr.map(v => Math.round(v * factor * 10000) / 10000);
+
+            // Profile 274 (For 1W: 270–279 yards) — club metadata; math uses calcExcel274Exact
+            const SHOT_SPECS_274 = {
+                'tomahawk-1w': { club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false },
+                'tomahawk-1ps': { club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false, is1PS: true },
+                'back-spin-1w': { club: '1W', delta: 0, terreno: TERRENO_BS, isBeam6i: false },
+                'tomahawk-2w': { club: '2W', delta: -20, terreno: TERRENO_TOMA, isBeam6i: false },
+                'dunk-1w': { club: '1W', delta: 0, terreno: TERRENO_DUNK, isBeam6i: false },
+                'dunk-2w': { club: '2W', delta: -20, terreno: TERRENO_DUNK, isBeam6i: false },
+                'dunk-3w': { club: '3W', delta: -40, terreno: TERRENO_DUNK, isBeam6i: false },
+                'tomahawk-3w': { club: '3W', delta: -40, terreno: TERRENO_TOMA, isBeam6i: false },
+                'spike-1w': { club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false },
+                'beam-6i': { club: '6I', delta: 0, terreno: TERRENO_DUNK, isBeam6i: true }
+            };
+
+            // Profile 280 (For 1W: 280–289 yards)
+            const SHOT_SPECS_280 = {
+                'tomahawk-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false,
+                    F: [295, 261.79, 229.91], H: [1.05, 0.73, 0.54],
+                    INF: [1.9869, -5.0973], VRI: [1.012, 1.012], K: [0.73, 0.62],
+                    vPlusMult: 0.95, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'tomahawk-1ps': {
+                    club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false, is1PS: true,
+                    F: [295, 261.79, 229.91], H: [1.05, 0.73, 0.54],
+                    INF: [1.9869, -5.0973], VRI: [1.012, 1.012], K: [0.73, 0.62],
+                    vPlusMult: 0.95, vMinusMult: 1.25, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'dunk-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_DUNK, isBeam6i: false,
+                    F: [249.4, 215.85, 183.9], H: [1.051, 0.703, 0.486],
+                    INF: [1.8078, 1.075], VRI: [1.0134, 1.0114], K: [0.73, 0.68],
+                    vPlusMult: 1.0, vMinusMult: 1.3, vMinusAltCoef: 0.013,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'back-spin-1w': {
+                    club: '1W', delta: 0, terreno: TERRENO_BS, isBeam6i: false,
+                    F: [265.25, 231.5, 199],
+                    H: scaleArr(SHOT_SPECS_264['back-spin-1w'].H, SCALE_280),
+                    INF: [9, 3.694], VRI: [1.0155, 1.014], K: [0.7971, 0.7486],
+                    vPlusMult: 0.95, vMinusMult: 1.27, vMinusAltCoef: 0.016,
+                    pctVentoPlusDenom: -4, vMinusNum: 4, vMinusDenom: -6.25,
+                    usePiecewise: false
+                },
+                'tomahawk-2w': {
+                    ...SHOT_SPECS_264['tomahawk-2w'],
+                    F: scaleArr(SHOT_SPECS_264['tomahawk-2w'].F, SCALE_280),
+                    H: scaleArr(SHOT_SPECS_264['tomahawk-2w'].H, SCALE_280)
+                },
+                'dunk-2w': {
+                    ...SHOT_SPECS_264['dunk-2w'],
+                    F: scaleArr(SHOT_SPECS_264['dunk-2w'].F, SCALE_280),
+                    H: scaleArr(SHOT_SPECS_264['dunk-2w'].H, SCALE_280)
+                },
+                'dunk-3w': {
+                    ...SHOT_SPECS_264['dunk-3w'],
+                    F: scaleArr(SHOT_SPECS_264['dunk-3w'].F, SCALE_280),
+                    H: scaleArr(SHOT_SPECS_264['dunk-3w'].H, SCALE_280)
+                },
+                'tomahawk-3w': {
+                    ...SHOT_SPECS_264['tomahawk-3w'],
+                    F: scaleArr(SHOT_SPECS_264['tomahawk-3w'].F, SCALE_280),
+                    H: scaleArr(SHOT_SPECS_264['tomahawk-3w'].H, SCALE_280)
+                },
+                'spike-1w': {
+                    ...SHOT_SPECS_264['spike-1w'],
+                    F: scaleArr(SHOT_SPECS_264['spike-1w'].F, SCALE_280),
+                    H: scaleArr(SHOT_SPECS_264['spike-1w'].H, SCALE_280)
+                },
+                'beam-6i': { ...SHOT_SPECS_264['beam-6i'] }
+            };
+
+            // Profile 290 (For 1W: 290–299 yards) — uses calcExcel290Exact except dunk-3w / beam-6i
+            const SHOT_SPECS_290 = {
+                'tomahawk-1w': { club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false },
+                'tomahawk-1ps': { club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false, is1PS: true },
+                'dunk-1w': { club: '1W', delta: 0, terreno: TERRENO_DUNK, isBeam6i: false },
+                'back-spin-1w': { club: '1W', delta: 0, terreno: TERRENO_BS, isBeam6i: false },
+                'tomahawk-2w': { club: '2W', delta: -20, terreno: TERRENO_TOMA, isBeam6i: false },
+                'dunk-2w': { club: '2W', delta: -20, terreno: TERRENO_DUNK, isBeam6i: false },
+                'dunk-3w': {
+                    ...SHOT_SPECS_264['dunk-3w'],
+                    F: scaleArr(SHOT_SPECS_264['dunk-3w'].F, SCALE_290),
+                    H: scaleArr(SHOT_SPECS_264['dunk-3w'].H, SCALE_290)
+                },
+                'tomahawk-3w': { club: '3W', delta: -40, terreno: TERRENO_TOMA, isBeam6i: false },
+                'spike-1w': { club: '1W', delta: 0, terreno: TERRENO_TOMA, isBeam6i: false },
+                'beam-6i': { ...SHOT_SPECS_264['beam-6i'] }
+            };
+
+            /* ==================== EXCEL 290 (290 0 lezon) EXACT ENGINE ==================== */
+            const TERRENO_290_TOMA = [
+                [0.7, 22], [0.75, 18], [0.8, 14], [0.85, 11],
+                [0.9, 8], [0.92, 7], [0.95, 3.5], [0.97, 2.7],
+                [0.98, 2], [1.0, 0]
+            ];
+            const TERRENO_290_DUNK = [
+                [0.7, 22], [0.75, 18], [0.8, 14], [0.85, 12],
+                [0.9, 8], [0.92, 5.5], [0.95, 3.65], [0.97, 2.5],
+                [0.98, 2], [1.0, 0]
+            ];
+
+            function lookupTerrenoExcel(val, table) {
+                if (val <= table[0][0]) return table[0][1];
+                for (let i = table.length - 1; i >= 0; i--) {
+                    if (val >= table[i][0]) return table[i][1];
+                }
+                return 0;
+            }
+
+            function calcExcel290Exact(dHole, elev, v, relDeg, isTail, liePct, shot) {
+                const rad = (relDeg * Math.PI) / 180;
+                const sinA = Math.sin(rad);
+                const cosA = Math.cos(rad);
+                const terrenoVal = liePct / 100;
+                const tToma = lookupTerrenoExcel(terrenoVal, TERRENO_290_TOMA);
+                const tDunk = lookupTerrenoExcel(terrenoVal, TERRENO_290_DUNK);
+
+                let desv = 0;
+                let forca = 0;
+                let dEffOut = null;
+
+                if (shot === 'tomahawk-1w' || shot === 'tomahawk-1ps') {
+                    const d = dHole + tToma;
+                    const K = 43.3 * Math.pow(1.00021115, 304 - d);
+                    const tempo = d / K;
+                    const hwi = 0.0201 * Math.pow(tempo, 2);
+                    const f6 = 0.55 * Math.pow(1.001, 306 - d);
+                    const f7 = 0.85 * Math.pow(1.029, 306 - d);
+                    const altReal = elev > 0 ? elev * f6 : elev * f7;
+                    const infH = v > 0 ? (100 + altReal / -3) / 100 : (100 + altReal / -5) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j7 = (infH - 1) * 5 + 1;
+                    const j8 = (infH - 1) * 4 + 0.5;
+                    const desvBase = (v * sinA) * hwi * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const vp = vRaw * j7;
+                        const j9 = (100 + vp / -2) / 100;
+                        desv = desvBase * j9;
+                        dEff = d + altReal - vp;
+                    } else {
+                        const vm = vRaw * j8 * 1.21;
+                        const j10 = (100 + vm / -2) / 100;
+                        desv = desvBase / j10;
+                        dEff = d + altReal + vm;
+                    }
+                    dEffOut = dEff;
+                    if (shot === 'tomahawk-1ps') {
+                        desv = desv * 0.936;
+                        forca = ((dEff - 237.75) / 315 + 0.8) * 100 / 1.015;
+                    } else {
+                        forca = ((dEff - 235) / 330 + 0.8) * 100;
+                    }
+                } else if (shot === 'dunk-1w') {
+                    const d = dHole + tDunk;
+                    const K = 41.75 * Math.pow(1.00129, 256.4 - d);
+                    const tempo = d / K;
+                    const hwi = 0.02755 * Math.pow(tempo, 2);
+                    const f32 = 0.75 * Math.pow(1.011, 256 - d);
+                    const f33 = 0.85 * Math.pow(1.0051, 256 - d);
+                    const altReal = elev > 0 ? elev * f32 : elev * f33;
+                    const infH = (100 + altReal / -3) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j33 = (infH - 1) * 7 + 1;
+                    const desvBase = (v * sinA) * hwi * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const vp = vRaw * j33 * 1.28;
+                        const j35 = (100 + vp / -2) / 100;
+                        desv = desvBase * j35;
+                        dEff = d + altReal - vp;
+                    } else {
+                        const vm = vRaw * j33 * 1.24;
+                        const j36 = (100 + vm / -2) / 100;
+                        desv = desvBase / j36;
+                        dEff = d + altReal + vm;
+                    }
+                    forca = evalDunk1W290Forca(dEff);
+                } else if (shot === 'back-spin-1w') {
+                    const d = dHole + tToma;
+                    const K = 39.6345 * Math.pow(1.00104, 274 - d);
+                    const tempo = d / K;
+                    const hwi = 0.02731 * Math.pow(tempo, 2);
+                    const f58 = 0.82 * Math.pow(1.0146, 274 - d);
+                    const f59 = 0.8 * Math.pow(1.006, 274 - d);
+                    const altReal = elev > 0 ? elev * f58 : elev * f59;
+                    const infH = (100 + altReal / -3) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j59 = (infH - 1) * 6 + 1;
+                    const j60 = (infH - 1) * 9 + 1;
+                    const desvBase = (v * sinA) * hwi * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const vp = vRaw * j59;
+                        const j61 = (100 + vp * (-3) / 4) / 100;
+                        desv = desvBase * j61;
+                        dEff = d + altReal - vp;
+                    } else {
+                        const vm = vRaw * j60 * 1.25;
+                        const j62 = (100 + vm * (-3) / 4) / 100;
+                        desv = desvBase / j62;
+                        dEff = d + altReal + vm;
+                    }
+                    forca = ((dEff - 210.5) / 312 + 0.8) * 100;
+                } else if (shot === 'tomahawk-2w') {
+                    const d = dHole + tToma;
+                    const K = 41 * Math.pow(1.00098, 289.25 - d);
+                    const tempo = d / K;
+                    const hwi = 0.0226 * Math.pow(tempo, 2);
+                    const f84 = 0.85 * Math.pow(1.001, 289.25 - d);
+                    const f85 = 0.7 * Math.pow(1.001, 289.25 - d);
+                    const altReal = elev > 0 ? elev * f84 : elev * f85;
+                    const infH = (100 + altReal / -4) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j85 = (infH - 1) * 4 + 1;
+                    const j86 = (infH - 1) * 9 + 1;
+                    const desvBase = (v * sinA) * hwi * infH;
+                    const vp = vRaw * j85;
+                    const vm = vRaw * j86;
+                    const j87 = (100 + vp / -2) / 100;
+                    if (isTail) {
+                        desv = desvBase * j87;
+                        forca = ((d + altReal - vp - 228) / 290 + 0.8) * 100;
+                    } else {
+                        desv = desvBase / j87;
+                        forca = ((d + altReal + vm - 228) / 290 + 0.8) * 100;
+                    }
+                } else if (shot === 'dunk-2w') {
+                    const d = dHole + tDunk;
+                    const K = 41 * Math.pow(1.0010385373, 248 - d);
+                    const tempo = dHole / K;
+                    const hwi = 0.03225 * Math.pow(tempo, 2);
+                    const f110 = 0.75 * Math.pow(1.017, 248 - d);
+                    const f111 = 0.6 * Math.pow(1.001, 248 - d);
+                    const altReal = elev > 0 ? elev * f110 : elev * f111;
+                    const infH = (100 + altReal / -3) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j111 = (infH - 1) * 6 + 1;
+                    const j112 = (infH - 1) * 7 + 1;
+                    const desvBase = (v * sinA) * hwi * infH;
+                    const vp = vRaw * j111 * 0.96;
+                    const vm = vRaw * j112 * 1.24;
+                    if (isTail) {
+                        const j113 = (100 + vp / -1) / 100;
+                        desv = desvBase * j113;
+                        forca = ((d + altReal - vp - 182) / 307 + 0.8) * 100;
+                    } else {
+                        const j114 = (100 + vm / -2) / 100;
+                        desv = desvBase / j114;
+                        forca = ((d + altReal + vm - 182) / 307 + 0.8) * 100;
+                    }
+                } else if (shot === 'tomahawk-3w') {
+                    const d = dHole + tToma;
+                    const K = 40.90909091 * Math.pow(1.000878, 264 - d);
+                    const tempo = dHole / K;
+                    const hwi = 0.028 * Math.pow(tempo, 2);
+                    const f162 = 0.75 * Math.pow(1.001, 264 - d);
+                    const f163 = 0.55 * Math.pow(1.007, 264 - d);
+                    const altReal = elev > 0 ? elev * f162 : elev * f163;
+                    const infH = (100 + altReal / -3) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j163 = (infH - 1) * 6 + 1;
+                    const desvBase = (v * sinA) * hwi * infH;
+                    const vp = vRaw * j163;
+                    if (isTail) {
+                        const j165 = (100 + vp / -2) / 100;
+                        desv = desvBase * j165;
+                        forca = ((d + altReal - vp - 201) / 300 + 0.8) * 100;
+                    } else {
+                        const j164 = (infH - 1) * 9 + 1;
+                        const vm = vRaw * j164 * 1.2;
+                        const j166 = (99.5 + vm / -2) / 100;
+                        desv = desvBase / j166;
+                        forca = ((d + altReal + vp - 201) / 300 + 0.8) * 100; // Excel C173 ใช้ J161 (vp) ไม่ใช่ J162 (vm)
+                    }
+                } else if (shot === 'spike-1w') {
+                    const d = dHole + tDunk;
+                    const K = 41.22 * Math.pow(0.99724, 320 - d);
+                    const tempo = d / K;
+                    const hwi = 0.025 * Math.pow(tempo, 2);
+                    const f215 = 1.9 * Math.pow(1.01, 330 - d);
+                    const f216 = 1.21 * Math.pow(1.011, Math.max(0, 315 - d));
+                    const altReal = elev > 0 ? elev * f215 : elev * f216;
+                    const infH = (100 + altReal / -3) / 100;
+                    const vRaw = v * cosA * hwi;
+                    const j216 = (infH - 1) + 1;
+                    const desvBase = (v * sinA) * hwi * infH;
+                    desv = desvBase;
+                    const dEff = isTail ? (d + altReal - vRaw * j216) : (d + altReal + vRaw * j216);
+                    forca = ((dEff - 249) / 290 + 0.8) * 100;
+                }
+
+                if (!Number.isFinite(desv)) desv = 0;
+                if (!Number.isFinite(forca)) forca = 0;
+                return { desv, forca, dEff: dEffOut };
+            }
+
+            /* ==================== EXCEL 274 (274 By Vindictus V 3.0) EXACT ENGINE ==================== */
+            const TERRENO_274_DUNK = [
+                [0.7, 24.75], [0.75, 20.75], [0.8, 16], [0.85, 11.75],
+                [0.9, 7.5], [0.92, 5.9], [0.95, 3.75], [0.97, 2.1],
+                [0.98, 1.5], [1.0, 0]
+            ];
+            const TERRENO_274_BS = [
+                [0.7, 24.75], [0.75, 21], [0.8, 16], [0.85, 12],
+                [0.9, 8], [0.92, 8.5], [0.95, 4], [0.97, 4.5],
+                [0.98, 3.75], [1.0, 0]
+            ];
+
+            function calcExcel274Exact(dHole, elev, v, relDeg, isTail, liePct, shot) {
+                const rad = (relDeg * Math.PI) / 180;
+                const sinA = Math.sin(rad);
+                const cosA = Math.cos(rad);
+                const terrenoVal = liePct / 100;
+                const p16 = dHole + lookupTerrenoExcel(terrenoVal, TERRENO_274_DUNK);
+                const r16 = dHole + lookupTerrenoExcel(terrenoVal, TERRENO_274_BS);
+
+                let desv = 0;
+                let forca = 0;
+                let dEffOut = null;
+
+                if (shot === 'tomahawk-1w' || shot === 'tomahawk-1ps') {
+                    const d = p16;
+                    const F = [290, 256.3, 224.75];
+                    const H = [1.0268, 0.7215, 0.545];
+                    const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 0.68 * Math.pow(1.0122, F[0] - d);
+                    const hMinus = 0.62 * Math.pow(1.0115, F[0] - d);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const e9 = d + altReal;
+                    const infPlus = lagrange3(e9, F[0], F[1], F[2], 2.8, 3, 3);
+                    const infMinus = lagrange3(e9, F[0], F[1], F[2], 4, 4, 3);
+                    const infH = d > 0 ? (100 + altReal / -(elev > 0 ? infPlus : infMinus)) / 100 : 1;
+                    const desvBase = hwi * sinA * v * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const k7 = cosA * v * hwi * 1 * (1 - altReal * 0.016);
+                        const k9 = (100 + (k7 * 2.75) / -4) / 100;
+                        desv = desvBase * k9;
+                        dEff = d + altReal - k7;
+                    } else {
+                        const k8 = cosA * v * hwi * 1.25 * (1 - altReal * 0.016);
+                        const k10 = (100 + (k8 * 4) / -6.25) / 100;
+                        desv = desvBase / k10;
+                        dEff = d + altReal + k8;
+                    }
+                    forca = lagrange3(dEff, F[0], F[1], F[2], 100, 90, 80) + 0.2;
+                    dEffOut = dEff;
+                    if (shot === 'tomahawk-1ps') {
+                        desv = desv * 0.92;
+                        forca = forca - 2.24;
+                    }
+                } else if (shot === 'back-spin-1w') {
+                    const d = r16;
+                    const F = [258.15, 226.25, 194.02];
+                    const H = [1.295, 0.87, 0.633];
+                    const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 0.84 * Math.pow(1.0138, F[0] - d);
+                    const hMinus = 0.63 * Math.pow(1.013, F[0] - d);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const cc2E5 = lagrange3(0, F[0], F[1], F[2], 1.02, 1.45, 2.15);
+                    const infH = d > 0 ? (100 + altReal / -(elev > 0 ? 9 : cc2E5)) / 100 : 1;
+                    const desvBase = hwi * sinA * v * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const k26 = cosA * v * hwi * 1.18 * (1 - altReal * 0.021);
+                        const k28 = (100 + (k26 * 2.75) / -3.6) / 100;
+                        desv = desvBase * k28;
+                        dEff = d + altReal - k26;
+                    } else {
+                        const k27 = cosA * v * hwi * 1.15 * (1 - altReal * 0.018);
+                        const k29 = (100 + (k27 * 4) / -7.25) / 100;
+                        desv = desvBase / k29;
+                        dEff = d + altReal + k27;
+                    }
+                    forca = forcaFromFormula(dEff, F, true);
+                } else if (shot === 'tomahawk-2w') {
+                    const d = p16;
+                    const F = [274, 244.1, 214.5];
+                    const H = [1.094, 0.789, 0.587];
+                    const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 0.65 * Math.pow(1.0135, F[0] - d);
+                    const hMinus = 0.55 * Math.pow(1.01, F[0] - d);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const infH = d > 0 ? (100 + altReal / -(elev > 0 ? 3.6 : 4)) / 100 : 1;
+                    const desvBase = hwi * sinA * v * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const m52 = cosA * v * hwi * 1 * (1 - altReal * 0.016);
+                        const m54 = (100 + (m52 * 2.75) / -4) / 100;
+                        desv = desvBase * m54;
+                        dEff = d + altReal - m52;
+                    } else {
+                        const m53 = cosA * v * hwi * 1.27 * (1 - altReal * 0.016);
+                        const m55 = (100 + (m53 * 4) / -6.25) / 100;
+                        desv = desvBase / m55;
+                        dEff = d + altReal + m53;
+                    }
+                    forca = forcaFromFormula(dEff, F, true);
+                } else if (shot === 'tomahawk-3w') {
+                    const d = p16;
+                    const F = [256.7, 229.75, 202.5];
+                    const H = [1.132, 0.847, 0.621];
+                    const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 0.62 * Math.pow(1.0109, F[0] - d);
+                    const hMinus = 0.51 * Math.pow(1.013, F[0] - d);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const infH = d > 0 ? (100 + altReal / -(elev > 0 ? 3 : 2.75)) / 100 : 1;
+                    const desvBase = hwi * sinA * v * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const p60 = cosA * v * hwi * 1 * (1 - altReal * 0.016);
+                        const p62 = (100 + (p60 * 2.75) / -4) / 100;
+                        desv = desvBase * p62;
+                        dEff = d + altReal - p60;
+                    } else {
+                        const p61 = cosA * v * hwi * 1.25 * (1 - altReal * 0.016);
+                        const p63 = (100 + (p61 * 4) / -6.25) / 100;
+                        desv = desvBase / p63;
+                        dEff = d + altReal + p61;
+                    }
+                    forca = forcaFromFormula(dEff, F, true);
+                } else if (shot === 'dunk-1w') {
+                    const d = p16;
+                    const F = [243.4, 209.9, 177.6];
+                    const H = [1.016, 0.687, 0.46];
+                    const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 0.775 * Math.pow(1.012, F[0] - d);
+                    const hMinus = 0.69 * Math.pow(1.0125, F[0] - d);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const infH = d > 0 ? (100 + altReal / -3.6) / 100 : 1;
+                    const desvBase = hwi * sinA * v * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const g125 = cosA * v * hwi * 1.18 * (1 - altReal * 0.021);
+                        const g127 = (100 + (g125 * 2.75) / -3.6) / 100;
+                        desv = desvBase * g127;
+                        dEff = d + altReal - g125;
+                    } else {
+                        const g126 = cosA * v * hwi * 1.15 * (1 - altReal * 0.018);
+                        const g128 = (100 + (g126 * 4) / -7.25) / 100;
+                        desv = desvBase / g128;
+                        dEff = d + altReal + g126;
+                    }
+                    forca = forcaFromFormula(dEff, F, true);
+                } else if (shot === 'dunk-2w') {
+                    const d83 = p16;
+                    const d72 = 38.8547008547008 * Math.pow(1.0010385373, 227.3 - d83);
+                    const d73 = dHole / d72;
+                    const d76 = 0.0318490978157644 * Math.pow(d73, 2);
+                    const g73 = 0.75 * Math.pow(1.011, 226.7 - d83);
+                    const g74 = 0.62 * Math.pow(1.0124, 226.7 - d83);
+                    const g72 = elev > 0 ? elev * g73 : elev * g74;
+                    const g75 = (100 + g72 / -3) / 100;
+                    const k72 = v * cosA * d76;
+                    const k74 = (g75 - 1) * 4 + 1;
+                    const k73 = k72 * k74;
+                    const k75 = (100 + k73 / -2) / 100;
+                    const d78 = v * sinA * d76 * g75;
+                    if (isTail) {
+                        desv = d78 * k75;
+                        forca = ((d83 + g72 - k73 - 166.75) / 307 + 0.8) * 100;
+                    } else {
+                        desv = d78 / k75;
+                        forca = ((d83 + g72 + k73 - 166.75) / 307 + 0.8) * 100;
+                    }
+                } else if (shot === 'dunk-3w') {
+                    const d = p16;
+                    const F = [209.5, 181.75, 158];
+                    const H = [1.089, 0.776, 0.568];
+                    const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 0.72 * Math.pow(1.0125, F[0] - d);
+                    const hMinus = 0.6 * Math.pow(1.0103, F[0] - d);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const infH = d > 0 ? (100 + altReal / -(elev > 0 ? 2.45 : 2)) / 100 : 1;
+                    const desvBase = hwi * sinA * v * infH;
+
+                    let dEff;
+                    if (isTail) {
+                        const i101 = cosA * v * hwi * 1 * (1 - altReal * 0.016);
+                        const i103 = (100 + (i101 * 2.75) / -4) / 100;
+                        desv = desvBase * i103;
+                        dEff = d + altReal - i101;
+                    } else {
+                        const i102 = cosA * v * hwi * 1.25 * (1 - altReal * 0.016);
+                        const i104 = (100 + (i102 * 4) / -6.25) / 100;
+                        desv = desvBase / i104;
+                        dEff = d + altReal + i102;
+                    }
+                    forca = forcaFromFormula(dEff, F, true);
+                } else if (shot === 'spike-1w') {
+                    const F = [287.89, 264.9, 241.2];
+                    const H = [1.344, 1.251, 1.179];
+                    const hwi = lagrange3(dHole, F[0], F[1], F[2], H[0], H[1], H[2]);
+                    const hPlus = 1.84 * Math.pow(1.015, F[0] - dHole);
+                    const hMinus = 1.25 * Math.pow(1.002, 302.5 - dHole);
+                    const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+                    const infH = dHole > 0 ? (100 + altReal / -(elev > 0 ? 3.6 : 2.85)) / 100 : 1;
+                    desv = hwi * sinA * v * infH;
+                    const m85 = v * cosA * hwi;
+                    const dEff = isTail ? (dHole + altReal - m85) : (dHole + altReal + m85 * 1.1);
+                    forca = lagrange3(dEff, F[0], F[1], F[2], 100, 90, 80);
+                } else if (shot === 'beam-6i') {
+                    desv = Math.abs(v * sinA) * (dHole - elev) * 0.0063;
+                    const c15 = v * cosA * dHole * 0.0085;
+                    forca = (dHole + elev) - c15;
+                }
+
+                if (!Number.isFinite(desv)) desv = 0;
+                if (!Number.isFinite(forca)) forca = 0;
+                return { desv, forca, dEff: dEffOut };
+            }
+
+            function getActiveProfile(baseDistRaw) {
+                const baseDist = Number.isNaN(baseDistRaw) ? 264 : baseDistRaw;
+                let id = 264;
+                let baseRef = 264.0;
+                let defaultPb = '0.217';
+                let specs = SHOT_SPECS_264;
+                let displayName = 'เบส & Vindicc';
+
+                if (baseDist >= 290) {
+                    id = 290;
+                    baseRef = 290.0;
+                    defaultPb = '0.217';
+                    specs = SHOT_SPECS_290;
+                    displayName = 'เบส จะเล่นแค่ช้าง (290 Excel)';
+                } else if (baseDist >= 280) {
+                    id = 280;
+                    baseRef = 280.0;
+                    defaultPb = '0.217';
+                    specs = SHOT_SPECS_280;
+                    displayName = 'Winn Editada';
+                } else if (baseDist >= 270) {
+                    id = 274;
+                    baseRef = 274.0;
+                    defaultPb = '0.217';
+                    specs = SHOT_SPECS_274;
+                    displayName = '274 by Vindicc';
+                }
+
+                const outOfRange = baseDist < 250 || baseDist > 299;
+                return {
+                    id,
+                    baseRef,
+                    defaultPb,
+                    specs,
+                    displayName,
+                    outOfRange,
+                    warningText: outOfRange
+                        ? `⚠️ ระยะ ${baseDist} หลา อยู่นอกช่วงมาตรฐาน 250–299 หลา (ใช้โปรไฟล์ ${id} อัตโนมัติ)`
+                        : ''
+                };
+            }
+
+            function getRelativeAngleDeg(theta) {
+                if (theta <= 90) return theta;
+                if (theta <= 180) return 180 - theta;
+                if (theta <= 270) return theta - 180;
+                return 360 - theta;
+            }
+
+            function calcCC01Exact(d, elev, v, relDeg, isTail, spec) {
+                const { F, H, INF, VRI, K, vPlusMult, vMinusMult, vMinusAltCoef, pctVentoPlusDenom, vMinusNum, vMinusDenom, usePiecewise, is1PS } = spec;
+                const relRad = (relDeg * Math.PI) / 180;
+                const cosA = Math.cos(relRad);
+                const sinA = Math.sin(relRad);
+
+                const hwi = lagrange3(d, F[0], F[1], F[2], H[0], H[1], H[2]);
+                const hPlus = K[0] * Math.pow(VRI[0], F[0] - d);
+                const hMinus = K[1] * Math.pow(VRI[1], F[0] - d);
+                const altReal = elev > 0 ? elev * hPlus : elev * hMinus;
+
+                const infDenom = elev > 0 ? INF[0] : INF[1];
+                const infH = d > 0 ? (100 + (altReal / (-infDenom))) / 100 : 1;
+                const desvBase = hwi * sinA * v * infH;
+
+                let desv = 0;
+                let dEff = d;
+                if (isTail) {
+                    const ventoPlus = cosA * v * hwi * vPlusMult * (1 - altReal * 0.016);
+                    const pctVentoPlus = (100 + (ventoPlus * 2.75 / pctVentoPlusDenom)) / 100;
+                    desv = desvBase * pctVentoPlus;
+                    dEff = d + altReal - ventoPlus;
+                } else {
+                    const ventoMinus = cosA * v * hwi * vMinusMult * (1 - altReal * vMinusAltCoef);
+                    const pctVentoMinus = (100 + (ventoMinus * vMinusNum / vMinusDenom)) / 100;
+                    desv = desvBase / pctVentoMinus;
+                    dEff = d + altReal + ventoMinus;
+                }
+
+                let forca = forcaFromFormula(dEff, F, usePiecewise);
+                if (is1PS) {
+                    desv = desv * 0.92;
+                    forca = Math.max(0, forca - 2.24);
+                }
+
+                if (!Number.isFinite(desv)) desv = 0;
+                if (!Number.isFinite(forca)) forca = 0;
+                return { desv, forca, dEff };
+            }
+
+            let lastProfileId = 264;
+            function syncProfileUI(profile) {
+                if (profile.id !== lastProfileId) {
+                    lastProfileId = profile.id;
+                    if (!state.pbManualOverride && document.activeElement !== el.inputPbConst) {
+                        el.inputPbConst.value = profile.defaultPb;
+                    }
+                }
+                if (el.outPbDefaultHint) {
+                    el.outPbDefaultHint.textContent = profile.defaultPb;
+                }
+                if (el.headerProfileName) {
+                    el.headerProfileName.textContent = profile.displayName;
+                }
+                if (el.outProfileBadge) {
+                    el.outProfileBadge.textContent = `โปรไฟล์ ${profile.id}`;
+                    if (profile.id === 290) {
+                        el.outProfileBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 border border-rose-400/60 text-rose-700 transition-colors';
+                    } else if (profile.id === 280) {
+                        el.outProfileBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 border border-amber-400/60 text-amber-700 transition-colors';
+                    } else if (profile.id === 274) {
+                        el.outProfileBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 border border-indigo-400/60 text-indigo-700 transition-colors';
+                    } else {
+                        el.outProfileBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/60 text-emerald-700 transition-colors';
+                    }
+                }
+                document.querySelectorAll('.profile-chip').forEach(chip => {
+                    chip.classList.toggle('is-active', Number(chip.dataset.presetId) === profile.id);
+                });
+                if (el.outProfileWarning) {
+                    if (profile.outOfRange) {
+                        el.outProfileWarning.textContent = profile.warningText;
+                        el.outProfileWarning.classList.remove('hidden');
+                    } else {
+                        el.outProfileWarning.textContent = '';
+                        el.outProfileWarning.classList.add('hidden');
+                    }
+                }
+            }
+
+            function recalculateSummary() {
+                const shot = state.activeShot || 'dunk-1w';
+                const parsedBase = parseFloat(el.inputBaseClubDist.value);
+                const baseDist = Math.max(50, Number.isNaN(parsedBase) ? 264 : parsedBase);
+                const profile = getActiveProfile(baseDist);
+                syncProfileUI(profile);
+
+                const spec = profile.specs[shot] || profile.specs['dunk-1w'];
+                const activeClubDist = spec.isBeam6i ? 140 : Math.max(30, baseDist + spec.delta);
+                const ratio = spec.isBeam6i ? 1.0 : (baseDist / profile.baseRef);
+
+                const holeDistRaw = parseFloat(el.inputHoleDist.value);
+                const elevRaw = parseFloat(el.inputElevation.value);
+                const lieRaw = parseFloat(el.inputSurfaceLie.value);
+                const windSpeed = Math.max(1, Math.min(10, parseFloat(el.windSpeedSlider.value) || 1));
+
+                const holeDist = Number.isNaN(holeDistRaw) ? 0 : Math.max(0, holeDistRaw);
+                const elev = Number.isNaN(elevRaw) ? 0 : elevRaw;
+                const liePct = Number.isNaN(lieRaw) ? 100 : Math.min(100, Math.max(50, lieRaw));
+
+                if (holeDist <= 0) {
+                    el.outAimArrow.textContent = '';
+                    el.outAimAngle.textContent = '0.00°';
+                    el.outAimLine.textContent = 'ไลน์ 0.00 ช่อง';
+                    el.outGaugeValue.textContent = '0.00%';
+                    el.outPowerYards.textContent = '0.00 หลา';
+                    el.outPbLineCheck.textContent = 'ลาย PB: 0.00';
+                    return;
+                }
+
+                const terrenoVal = liePct / 100;
+                const terrenoAdd = lookupTerreno(terrenoVal, spec.terreno || TERRENO_DUNK);
+                const distScaled = (holeDist + terrenoAdd) / ratio;
+                const elevScaled = elev / ratio;
+
+                const relDeg = getRelativeAngleDeg(state.windDeg);
+                const isTail = state.kind === 'tail';
+                const useExcel290 = (profile.id === 290 && !spec.isBeam6i && shot !== 'dunk-3w');
+                const useExcel274 = (profile.id === 274);
+
+                let res = useExcel290
+                    ? calcExcel290Exact(holeDist / ratio, elev / ratio, windSpeed, relDeg, isTail, liePct, shot)
+                    : useExcel274
+                        ? calcExcel274Exact(holeDist / ratio, elev / ratio, windSpeed, relDeg, isTail, liePct, shot)
+                        : calcCC01Exact(distScaled, elevScaled, windSpeed, relDeg, isTail, spec);
+
+                // Profile 280 Tomahawk: force % is referenced from profile 290
+                if (profile.id === 280 && shot.startsWith('tomahawk-')) {
+                    const ratio290 = baseDist / 290;
+                    const ref290 = calcExcel290Exact(holeDist / ratio290, elev / ratio290, windSpeed, relDeg, isTail, liePct, shot);
+                    res = { desv: res.desv, forca: ref290.forca, dEff: res.dEff };
+                }
+
+                // Tomahawk 1W / 1PS: แรงตีใช้ตารางเกจ -> ระยะจริง (กำหนดเอง) ทุกโปรไฟล์
+                if ((shot === 'tomahawk-1w' || shot === 'tomahawk-1ps') && Number.isFinite(res.dEff)) {
+                    res = { desv: res.desv, forca: tomaForcaFromDist(res.dEff * ratio, activeClubDist) };
+                }
+
+                // Sign direction: wind from right (0 < theta < 180) aims left (◀)
+                const dirSign = (state.windDeg === 0 || state.windDeg === 180) ? 0 : (state.side === 'right' ? 1 : -1);
+                const absLine = Math.abs(res.desv * ratio);
+                const pbConstRaw = parseFloat(el.inputPbConst.value);
+                const pbConst = (Number.isNaN(pbConstRaw) || pbConstRaw <= 0)
+                    ? parseFloat(profile.defaultPb)
+                    : pbConstRaw;
+                const viewAngleRaw = parseFloat(el.inputViewAngleConst.value);
+                const viewAngleConst = (Number.isNaN(viewAngleRaw) || viewAngleRaw <= 0) ? 6.8 : viewAngleRaw;
+                const aimDeg = (holeDist > 0 && absLine >= 0.01)
+                    ? Math.atan((absLine * pbConst) / holeDist) * (180 / Math.PI) * viewAngleConst
+                    : 0;
+                const pbLine = pbConst > 0 ? (absLine / pbConst) : 0;
+
+                el.outAimAngle.textContent = aimDeg.toFixed(2) + '°';
+                el.outAimLine.textContent = `ไลน์ ${absLine.toFixed(2)} ช่อง`;
+                el.outAimArrow.textContent = (absLine < 0.01 || dirSign === 0) ? '' : (dirSign > 0 ? '◀' : '▶');
+                el.outPbLineCheck.textContent = `ลาย PB: ${pbLine.toFixed(2)}`;
+
+                // Power yards strictly calculated from gauge (%) only
+                const gaugePct = Math.max(0, Math.min(130, res.forca));
+                const powerYards = (gaugePct / 100) * activeClubDist;
+                el.outGaugeValue.textContent = gaugePct.toFixed(2) + '%';
+                el.outPowerYards.textContent = powerYards.toFixed(2) + ' หลา';
+            }
+
+            /* ==================== 6. AUDIO, STORAGE & INTERACTIONS ==================== */
+            let audioCtx = null;
+            function ensureAudio() {
+                try {
+                    if (!audioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (!AC) return null;
+                        audioCtx = new AC();
+                    }
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    return audioCtx;
+                } catch (e) { return null; }
+            }
+            function playClick(isMajor) {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+                const t = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(isMajor ? 2100 : 1500, t);
+                osc.frequency.exponentialRampToValueAtTime(isMajor ? 950 : 700, t + 0.025);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(isMajor ? 0.16 : 0.11, t + 0.002);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.045);
+            }
+            function playWindSliderClick(speed) {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+                const s = Math.max(1, Math.min(10, parseInt(speed, 10) || 1));
+                const baseFreq = 700 + ((s - 1) / 9) * 1100;
+                const t = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(baseFreq, t);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, t + 0.035);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.14 + (s * 0.005), t + 0.003);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.05);
+            }
+            function vibrate(isMajor) {
+                try { if (navigator.vibrate) navigator.vibrate(isMajor ? 14 : 5); } catch (e) {}
+            }
+            function round1(v) { return Math.round(v * 10) / 10; }
+
+            const STORAGE_KEY = 'xlab_maid_state_v3';
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        windSpeed: el.windSpeedSlider.value,
+                        windDeg: state.windDeg,
+                        kind: state.kind,
+                        side: state.side,
+                        holeDist: el.inputHoleDist.value,
+                        elevation: el.inputElevation.value,
+                        baseClubDist: el.inputBaseClubDist.value,
+                        pbConst: el.inputPbConst.value,
+                        pbManualOverride: state.pbManualOverride,
+                        viewAngleConst: el.inputViewAngleConst.value,
+                        activeShot: state.activeShot,
+                        surfaceLie: el.inputSurfaceLie.value
+                    }));
+                } catch (e) {}
+            }
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+                    if (data.windSpeed) {
+                        el.windSpeedSlider.value = String(Math.max(1, Math.min(10, parseInt(data.windSpeed, 10) || 1)));
+                        el.outWindSpeedPill.textContent = el.windSpeedSlider.value + ' m';
+                    }
+                    if (typeof data.kind === 'string') state.kind = data.kind;
+                    if (typeof data.side === 'string') state.side = data.side;
+                    syncWindKindButtons();
+                    if (typeof data.windDeg === 'number' && !Number.isNaN(data.windDeg)) {
+                        setWindAngleDeg(data.windDeg, true, false);
+                    }
+                    if (typeof data.holeDist === 'string') el.inputHoleDist.value = data.holeDist;
+                    if (typeof data.elevation === 'string') el.inputElevation.value = data.elevation;
+                    if (typeof data.baseClubDist === 'string' && data.baseClubDist.trim() !== '') el.inputBaseClubDist.value = data.baseClubDist;
+                    state.pbManualOverride = Boolean(data.pbManualOverride);
+                    if (typeof data.pbConst === 'string' && data.pbConst.trim() !== '') el.inputPbConst.value = data.pbConst;
+                    if (typeof data.viewAngleConst === 'string' && data.viewAngleConst.trim() !== '') el.inputViewAngleConst.value = data.viewAngleConst;
+                    if (typeof data.activeShot === 'string') {
+                        const btn = document.querySelector(`.shot-btn[data-shot="${data.activeShot}"]`);
+                        if (btn) selectShot(btn, true);
+                    }
+                    if (typeof data.surfaceLie === 'string') {
+                        const lieNum = parseFloat(data.surfaceLie);
+                        if (!Number.isNaN(lieNum) && lieNum >= 50 && lieNum <= 100) el.__setLie(lieNum, true);
+                    }
+                    updateHoleBadge(true);
+                    updateElevBadge(true);
+                    updateClubBadge(true);
+                    return true;
+                } catch (e) { return false; }
+            }
+            function clearSavedState() {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            }
+
+            function lockPageScroll() {
+                if (interactionLock.scrollLocked) return;
+                interactionLock.scrollLocked = true;
+                document.documentElement.classList.add('interaction-locked');
+                document.body.classList.add('interaction-locked');
+            }
+            function unlockPageScroll() {
+                if (!interactionLock.scrollLocked) return;
+                interactionLock.scrollLocked = false;
+                document.documentElement.classList.remove('interaction-locked');
+                document.body.classList.remove('interaction-locked');
+            }
+            function syncArmedUI() {
+                if (state.armed === 'dial') {
+                    el.windDialWrapper.classList.add('is-armed');
+                    el.windDialCanvas.classList.add('is-armed');
+                    el.windDialStatusBadge.textContent = '🔓 หมุนอิสระ (คลิกทุก 15°)';
+                    el.windDialStatusBadge.className = 'mt-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold border border-sky-400 bg-sky-500/20 text-sky-400 transition-colors';
+                } else {
+                    el.windDialWrapper.classList.remove('is-armed');
+                    el.windDialCanvas.classList.remove('is-armed');
+                    el.windDialStatusBadge.textContent = '🔒 แตะวงล้อเพื่อปลดล็อก (คลิกทุก 15°)';
+                    el.windDialStatusBadge.className = 'mt-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold border border-slate-400/40 bg-slate-500/10 opacity-80 transition-colors';
+                }
+                if (state.armed === 'slider') {
+                    el.windSliderBox.classList.add('is-armed');
+                    el.windSliderStatusBadge.textContent = '🔓 พร้อมปรับแรงลม';
+                    el.windSliderStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border border-sky-400 bg-sky-500/20 text-sky-400 transition-colors';
+                } else {
+                    el.windSliderBox.classList.remove('is-armed', 'is-sliding');
+                    el.windSliderStatusBadge.textContent = '🔒 แตะแถบเพื่อปลดล็อก';
+                    el.windSliderStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-400/40 bg-slate-500/10 opacity-80 transition-colors';
+                }
+            }
+            function setArmed(target) { state.armed = target; syncArmedUI(); }
+
+            function syncWindKindButtons() {
+                el.btnWindTail.classList.toggle('is-active-tail', state.kind === 'tail');
+                el.btnWindHead.classList.toggle('is-active-head', state.kind === 'head');
+            }
+
+            function describeWind(theta) {
+                if (theta > 0 && theta < 180) state.side = 'right';
+                else if (theta > 180 && theta < 360) state.side = 'left';
+                if (theta < 90 || theta > 270) state.kind = 'tail';
+                else if (theta > 90 && theta < 270) state.kind = 'head';
+                syncWindKindButtons();
+
+                const rel = getRelativeAngleDeg(theta);
+                const sideTxt = state.side === 'right' ? 'ขวา' : 'ซ้าย';
+                let text;
+                if (theta === 0) text = 'ลมส่งตรง';
+                else if (theta === 180) text = 'ลมต้านตรง';
+                else if (theta === 90 || theta === 270) text = 'ลมขวาง ' + sideTxt + ' (' + (state.kind === 'tail' ? 'ลมส่ง' : 'ลมต้าน') + ')';
+                else text = (state.kind === 'tail' ? 'ลมส่ง ' : 'ลมต้าน ') + sideTxt + ' ' + rel.toFixed(1) + '°';
+                return { rel, text };
+            }
+
+            function setWindAngleDeg(rawDeg, syncInput, audible) {
+                const norm = round1(((rawDeg % 360) + 360) % 360);
+                const finalDeg = norm >= 360 ? 0 : norm;
+                const sector = Math.floor(finalDeg / 15);
+                if (sector !== lastClickSector15) {
+                    lastClickSector15 = sector;
+                    if (audible) {
+                        const major = Math.abs(finalDeg % 90) < 15;
+                        playClick(major);
+                        vibrate(major);
+                    }
+                }
+                state.windDeg = finalDeg;
+                const info = describeWind(finalDeg);
+                if (syncInput && document.activeElement !== el.inputWindDeg) el.inputWindDeg.value = info.rel.toFixed(1);
+                el.windDialReadout.textContent = info.text;
+                drawWindDial();
+                recalculateSummary();
+                saveState();
+            }
+
+            function setFromRelativeDeg(rel) {
+                const r = Math.min(90, Math.max(0, rel));
+                const theta = state.kind === 'tail'
+                    ? (state.side === 'right' ? r : 360 - r)
+                    : (state.side === 'right' ? 180 - r : 180 + r);
+                setWindAngleDeg(theta, true, false);
+            }
+
+            function setupWindDialEvents() {
+                const canvas = el.windDialCanvas;
+                let dragging = false;
+                const updateFromPointer = (clientX, clientY) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const deg = (Math.atan2(clientX - (rect.left + rect.width / 2), -(clientY - (rect.top + rect.height / 2))) * 180) / Math.PI;
+                    setWindAngleDeg(deg, true, true);
+                };
+                canvas.addEventListener('pointerdown', (e) => {
+                    ensureAudio();
+                    if (state.armed !== 'dial') { setArmed('dial'); vibrate(true); return; }
+                    e.preventDefault();
+                    dragging = true;
+                    lockPageScroll();
+                    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+                    updateFromPointer(e.clientX, e.clientY);
+                });
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!dragging || state.armed !== 'dial') return;
+                    e.preventDefault();
+                    updateFromPointer(e.clientX, e.clientY);
+                });
+                const endDrag = (e) => {
+                    if (!dragging) return;
+                    dragging = false;
+                    unlockPageScroll();
+                    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+                };
+                canvas.addEventListener('pointerup', endDrag);
+                canvas.addEventListener('pointercancel', endDrag);
+
+                el.btnWindTail.addEventListener('click', () => {
+                    state.kind = 'tail';
+                    syncWindKindButtons();
+                    const rel = getRelativeAngleDeg(state.windDeg);
+                    if (rel === 90) {
+                        const info = describeWind(state.windDeg);
+                        el.windDialReadout.textContent = info.text;
+                        recalculateSummary();
+                        saveState();
+                    } else {
+                        setFromRelativeDeg(rel);
+                    }
+                    vibrate(false);
+                });
+                el.btnWindHead.addEventListener('click', () => {
+                    state.kind = 'head';
+                    syncWindKindButtons();
+                    const rel = getRelativeAngleDeg(state.windDeg);
+                    if (rel === 90) {
+                        const info = describeWind(state.windDeg);
+                        el.windDialReadout.textContent = info.text;
+                        recalculateSummary();
+                        saveState();
+                    } else {
+                        setFromRelativeDeg(rel);
+                    }
+                    vibrate(false);
+                });
+            }
+
+            function setupSlider() {
+                const box = el.windSliderBox;
+                const input = el.windSpeedSlider;
+                let lastVal = input.value;
+                box.addEventListener('pointerdown', (e) => {
+                    ensureAudio();
+                    if (state.armed !== 'slider') {
+                        e.preventDefault();
+                        setArmed('slider');
+                        vibrate(true);
+                        return;
+                    }
+                    box.classList.add('is-sliding');
+                });
+                input.addEventListener('input', () => {
+                    el.outWindSpeedPill.textContent = input.value + ' m';
+                    if (input.value !== lastVal) {
+                        lastVal = input.value;
+                        playWindSliderClick(input.value);
+                        vibrate(false);
+                    }
+                    recalculateSummary();
+                    saveState();
+                });
+            }
+
+            function setupGuards() {
+                document.addEventListener('pointerdown', (e) => {
+                    if (!state.armed) return;
+                    const holder = state.armed === 'dial' ? el.windDialWrapper : el.windSliderBox;
+                    if (!holder.contains(e.target)) setArmed(null);
+                }, true);
+                window.addEventListener('scroll', () => {
+                    if (!interactionLock.scrollLocked && state.armed) setArmed(null);
+                }, { passive: true });
+                document.addEventListener('touchmove', (e) => {
+                    if (interactionLock.scrollLocked) e.preventDefault();
+                }, { passive: false });
+                const releaseAll = () => {
+                    unlockPageScroll();
+                    el.windSliderBox.classList.remove('is-sliding');
+                };
+                window.addEventListener('pointerup', releaseAll);
+                window.addEventListener('pointercancel', releaseAll);
+                window.addEventListener('touchend', releaseAll);
+                window.addEventListener('touchcancel', releaseAll);
+                window.addEventListener('blur', () => { unlockPageScroll(); setArmed(null); });
+            }
+
+            function sanitizeNumber(input, allowNeg) {
+                let v = input.value.replace(',', '.');
+                const neg = allowNeg && v.trim().startsWith('-');
+                v = v.replace(/[^0-9.]/g, '');
+                const i = v.indexOf('.');
+                if (i !== -1) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
+                const out = (neg ? '-' : '') + v;
+                if (input.value !== out) input.value = out;
+            }
+
+            function updateHoleBadge(skipSave) {
+                const v = parseFloat(el.inputHoleDist.value);
+                el.outHoleDistBadge.textContent = Number.isNaN(v) ? '-- หลา' : v.toFixed(2) + ' หลา';
+                recalculateSummary();
+                if (!skipSave) saveState();
+            }
+            function updateElevBadge(skipSave) {
+                const v = parseFloat(el.inputElevation.value);
+                el.outElevBadge.textContent = Number.isNaN(v) ? '-- m' : v.toFixed(2) + ' m';
+                recalculateSummary();
+                if (!skipSave) saveState();
+            }
+            function updateClubBadge(skipSave) {
+                const base = parseInt(el.inputBaseClubDist.value, 10);
+                const profile = getActiveProfile(base);
+                const spec = profile.specs[state.activeShot] || profile.specs['dunk-1w'];
+                if (spec.isBeam6i) {
+                    el.outClubBadge.textContent = `6I · 140y [${profile.id}]`;
+                } else {
+                    el.outClubBadge.textContent = Number.isNaN(base)
+                        ? `${spec.club} [${profile.id}]`
+                        : `${spec.club} · ${Math.max(30, base + spec.delta)}y [${profile.id}]`;
+                }
+                syncProfileUI(profile);
+                recalculateSummary();
+                if (!skipSave) saveState();
+            }
+            function selectShot(btn, skipSave) {
+                document.querySelectorAll('.shot-btn').forEach(b => b.classList.toggle('is-selected', b === btn));
+                state.activeShot = btn.dataset.shot || 'dunk-1w';
+                el.outActiveShotLabel.textContent = btn.textContent.trim();
+                updateClubBadge(skipSave);
+                if (!skipSave) vibrate(false);
+            }
+            function applyLieValue(v, skipSave) {
+                el.outLiePercent.textContent = v.toFixed(2) + '%';
+                BallScene.setValue(v);
+                recalculateSummary();
+                if (!skipSave) saveState();
+            }
+
+            function setupInputs() {
+                el.inputHoleDist.addEventListener('input', () => { sanitizeNumber(el.inputHoleDist, false); updateHoleBadge(); });
+                el.inputElevation.addEventListener('input', () => { sanitizeNumber(el.inputElevation, true); updateElevBadge(); });
+                el.inputBaseClubDist.addEventListener('input', () => {
+                    el.inputBaseClubDist.value = el.inputBaseClubDist.value.replace(/[^0-9]/g, '');
+                    updateClubBadge();
+                });
+
+                document.querySelectorAll('.profile-chip').forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        const dist = chip.dataset.presetDist;
+                        if (!dist) return;
+                        state.pbManualOverride = false;
+                        el.inputBaseClubDist.value = dist;
+                        updateClubBadge();
+                        playClick(true);
+                        vibrate(true);
+                    });
+                });
+
+                el.inputPbConst.addEventListener('input', () => {
+                    sanitizeNumber(el.inputPbConst, false);
+                    state.pbManualOverride = true;
+                    recalculateSummary();
+                    saveState();
+                });
+                el.inputPbConst.addEventListener('blur', () => {
+                    const v = parseFloat(el.inputPbConst.value);
+                    const profile = getActiveProfile(parseFloat(el.inputBaseClubDist.value));
+                    if (Number.isNaN(v) || v <= 0) {
+                        state.pbManualOverride = false;
+                        el.inputPbConst.value = profile.defaultPb;
+                    }
+                    recalculateSummary();
+                    saveState();
+                });
+
+                el.inputViewAngleConst.addEventListener('input', () => {
+                    sanitizeNumber(el.inputViewAngleConst, false);
+                    recalculateSummary();
+                    saveState();
+                });
+                el.inputViewAngleConst.addEventListener('blur', () => {
+                    const v = parseFloat(el.inputViewAngleConst.value);
+                    if (Number.isNaN(v) || v <= 0) el.inputViewAngleConst.value = '6.8';
+                    recalculateSummary();
+                    saveState();
+                });
+
+                const wd = el.inputWindDeg;
+                const commitWind = () => {
+                    sanitizeNumber(wd, false);
+                    const raw = parseFloat(wd.value);
+                    if (Number.isNaN(raw)) setWindAngleDeg(state.windDeg, false, false);
+                    else setFromRelativeDeg(raw);
+                    wd.value = describeWind(state.windDeg).rel.toFixed(1);
+                };
+                wd.addEventListener('focus', () => wd.select());
+                wd.addEventListener('change', commitWind);
+                wd.addEventListener('blur', commitWind);
+
+                const lie = el.inputSurfaceLie;
+                let lieValue = 100;
+                lie.addEventListener('focus', () => lie.select());
+                lie.addEventListener('input', () => {
+                    sanitizeNumber(lie, false);
+                    const v = parseFloat(lie.value);
+                    if (!Number.isNaN(v) && v >= 50 && v <= 100) { lieValue = v; applyLieValue(v); }
+                });
+                const commitLie = () => {
+                    const v = parseFloat(lie.value);
+                    lieValue = Number.isNaN(v) ? lieValue : Math.min(100, Math.max(50, v));
+                    lie.value = String(lieValue);
+                    applyLieValue(lieValue);
+                };
+                lie.addEventListener('change', commitLie);
+                lie.addEventListener('blur', commitLie);
+                el.__setLie = (v, skipSave) => { lieValue = v; lie.value = String(v); applyLieValue(v, skipSave); };
+
+                document.querySelectorAll('.shot-btn').forEach(btn => btn.addEventListener('click', () => selectShot(btn)));
+                el.resetAllBtn.addEventListener('click', resetAll);
+            }
+
+            function resetAll() {
+                clearSavedState();
+                state.pbManualOverride = false;
+                lastProfileId = 264;
+                el.inputHoleDist.value = '';
+                updateHoleBadge(true);
+                el.inputElevation.value = '';
+                updateElevBadge(true);
+                el.inputBaseClubDist.value = '264';
+                el.inputPbConst.value = '0.217';
+                el.inputViewAngleConst.value = '6.8';
+                el.windSpeedSlider.value = '1';
+                el.outWindSpeedPill.textContent = '1 m';
+                state.kind = 'tail';
+                state.side = 'right';
+                syncWindKindButtons();
+                setWindAngleDeg(0, true, false);
+                el.inputWindDeg.value = '0.0';
+                const dunk = document.querySelector('.shot-btn[data-shot="dunk-1w"]');
+                if (dunk) selectShot(dunk, true);
+                el.__setLie(100, true);
+                updateClubBadge(true);
+                setArmed(null);
+                clearSavedState();
+                vibrate(true);
+            }
+
+            initProtectedBrandLogo();
+            drawWindDial();
+            setupWindDialEvents();
+            setupSlider();
+            setupInputs();
+            setupGuards();
+            syncArmedUI();
+            if (!loadState()) {
+                updateClubBadge(true);
+                recalculateSummary();
+            }
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWindDial);
+        })();
+
+        // Close the settings dropdown when tapping outside it
+        document.addEventListener('click', function (e) {
+            const d = document.getElementById('settingsDropdown');
+            if (d && d.open && !d.contains(e.target)) d.open = false;
+        });
+    </script>
+</body>
+</html>
