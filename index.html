@@ -1433,6 +1433,7 @@
                                         <button type="button" class="weather-opt" data-weather-opt="night" aria-pressed="false">🌙 กลางคืน</button>
                                     </div>
                                 </details>
+                                <button type="button" id="openChangelogBtn" class="sub-box rounded-xl border w-full text-left px-2.5 py-2 text-xs font-bold">สิ่งที่เปลี่ยน</button>
                                 <div class="sub-box rounded-xl p-2 border flex items-center justify-between gap-2 text-[11px]">
                                     <span class="font-semibold opacity-85">ระบบออฟไลน์ (PWA)</span>
                                     <span id="offlineDetailLabel" class="font-bold text-emerald-600">พร้อมใช้งาน 100%</span>
@@ -2269,6 +2270,21 @@
                     if (!canScroll) e.preventDefault();
                 }, { passive: false });
                 if (closeBtn) closeBtn.addEventListener('click', closeWelcome);
+                const reopenBtn = $('openChangelogBtn');
+                if (reopenBtn) reopenBtn.addEventListener('click', () => {
+                    const y = window.scrollY;
+                    $('settingsDropdown').open = false;
+                    modal.classList.remove('is-hidden');
+                    setLock(true);
+                    if (box) box.scrollTop = 0;
+                    // คืนตำแหน่งเลื่อนหน้าหลังปิดป้าย
+                    const watch = new MutationObserver(() => {
+                        if (!modal.classList.contains('is-hidden')) return;
+                        watch.disconnect();
+                        requestAnimationFrame(() => window.scrollTo(0, y));
+                    });
+                    watch.observe(modal, { attributes: true, attributeFilter: ['class'] });
+                });
                 modal.addEventListener('click', (e) => {
                     if (e.target === modal) closeWelcome();
                 });
