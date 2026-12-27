@@ -1654,7 +1654,7 @@
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">4</span>
-                        <span>รอบต่อไปจะปรับแต่งลายไว้สู้กับไอ้ห่า Chronicle 1 Chaos หลุม2 ลมแรงๆ ครับ  ตอนนี้ ข้อ 1-3 ใช้ได้แล้ว</span>
+                        <span>ปรับลายสำหรับ Dunk 1W ลมแรง สนาม Chronicle 1 Chaos หลุม2 270-279</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -3735,6 +3735,11 @@
 
                 if (xl) {
                     if (Math.abs(xl.lineC) < 1e-9) xl.lineC = 0; // กันเศษทศนิยมทำให้ PB/คลิกเพี้ยนตอนลมตรง
+                    // จูนลาย Dunk 1W โปร 274 หลุมต่ำมาก (Chronicle หลุม 2 ผลยิงจริง 3 เคส): ลดลาย C 4.2%
+                    // เต็มค่าที่ -79 m ลงไป จางเป็น 0 ที่ -65 m / ไม่แตะแรงตี
+                    if (profile.id === '274' && state.activeShot === 'dunk-1w' && elev < -65) {
+                        xl.lineC *= 1 - 0.042 * Math.min(1, (-65 - elev) / (79 - 65));
+                    }
                     forca = xl.forca;
                     distFinal = xl.distFinal;
                 } else if (profile.id === '300') {
@@ -3756,9 +3761,9 @@
                     distFinal = res.distFinal;
                 }
 
-                // Toma 1W และดับเบิ้ลเกจ (ยกเว้น 300+8): แรงตี % ใช้ตาราง % เกจ/ระยะทางของ 290
+                // Toma 1W และดับเบิ้ลเกจ (Toma 1W รวม 300+8 ด้วย): แรงตี % ใช้ตาราง % เกจ/ระยะทางของ 290
                 // clubDist = ระยะหน้าไม้ที่กรอก (ดับเบิ้ลเกจ +20)
-                if (profile.id !== '300' && (state.activeShot === 'tomahawk-1w' || state.activeShot === 'tomahawk-1ps')) {
+                if (state.activeShot === 'tomahawk-1w' || (profile.id !== '300' && state.activeShot === 'tomahawk-1ps')) {
                     forca = tomaForcaFromDist(distFinal, clubDist, TOMA_ADJ_1W);
                 }
 
@@ -3863,6 +3868,18 @@
                     forca += (add + down) * Math.min(1, Math.max(0, (elev + 15) / 10)) / clubDist * 100;
                 }
 
+                // Toma ดับเบิ้ลเกจ ทุกโปรไฟล์ บวกแรงตี 2 หลาทุกระยะ / Toma 1W โปร 300+8 ลดแรงตีเกจ 7 หลาทุกระยะ
+                if (forca > 0 && state.activeShot === 'tomahawk-1ps') forca += 2 / clubDist * 100;
+                if (forca > 0 && profile.id === '300' && state.activeShot === 'tomahawk-1w') forca -= 7 / clubDist * 100;
+
+                // จูนแรง Dunk 1W โปร 274 หลุมต่ำมาก ลมส่งแรง (Chronicle หลุม 2): ลม 8 m ส่งเฉียงขวา 28.2° บวก 4.6 หลา
+                // เริ่มบวกเมื่อแรงลมส่วนส่งเกิน 2 m / หลุมต่ำเต็มค่าที่ -79 m จางเป็น 0 ที่ -65 m
+                if (profile.id === '274' && state.activeShot === 'dunk-1w' && elev < -65) {
+                    const tailK = Math.min(1, Math.max(0, (wVert - 2) / (7.05 - 2)));
+                    const deepK = Math.min(1, (-65 - elev) / (79 - 65));
+                    forca += 4.6 * tailK * deepK / clubDist * 100;
+                }
+
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
                 const pbOffset = wLat * hwi;
                 // 264 และ 274 ตาม Excel: ลาย C = ค่าเบี่ยง, ลาย PB = ลาย C / ค่าคงที่ PB
@@ -3901,7 +3918,7 @@
                 el.outAimLine.textContent = 'ลาย C: ' + outLine.toFixed(2);
                 el.outGaugeValue.textContent = safeForca.toFixed(2) + '%';
                 // หลา = %แรงตี x ระยะหน้าไม้ของลูกนั้น (โปร 290: Toma 1W, ดับเบิ้ลเกจ, Beam 6i ใช้แบบเดิม)
-                const powerYards = (profile.id === '290' && !(xl && xl.port290)) ? distFinal : clubDist * safeForca / 100;
+                const powerYards = (profile.id === '290' && !(xl && xl.port290)) ? distFinal + (state.activeShot === 'tomahawk-1ps' ? 2 : 0) : clubDist * safeForca / 100;
                 el.outPowerYards.textContent = powerYards.toFixed(2) + ' หลา';
             }
 
