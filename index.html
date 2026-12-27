@@ -3720,9 +3720,9 @@ html body #btnElevMinus#btnElevMinus.is-active{background:#e11d48!important;colo
                 return { lineC: line, forca, distFinal: d, port290: true };
             }
 
-            /* จูน Dunk 1W โปร 290 จากผลยิงจริงหน้าไม้ 291 (12 เคส) ใช้กับหน้าไม้ 290-299
+            /* จูน Dunk 1W โปร 290 จากผลยิงจริงหน้าไม้ 291 (12 เคส) และ 293 (5 เคส จุด 70.26-89.25) ใช้กับหน้าไม้ 290-299
                [เกจก่อนจูน %, ค่าปรับ %] ระหว่างจุดไล่เส้นโค้ง PCHIP นอกช่วงคงค่าปลายไว้ */
-            const TUNE_290_DUNK1W = [[64.7, -3.28], [65.9, -2.49], [69.3, -1.27], [71, -1.18], [78.7, -0.45], [83.2, 0], [96.6, 0], [99.7, -0.3]];
+            const TUNE_290_DUNK1W = [[64.7, -3.28], [65.9, -2.49], [70.26, -1.77], [79.51, -0.19], [83.01, 0], [83.19, 0], [89.25, 0.19], [96.6, 0], [99.7, -0.3]];
             const _tune290Curve = createPchipInterpolator(TUNE_290_DUNK1W.map(p => p[0]), TUNE_290_DUNK1W.map(p => p[1]));
             // นอกช่วงคงค่าปลายไว้
             const tune290Dunk1W = (g) => _tune290Curve(Math.min(99.7, Math.max(64.7, g)));
@@ -3741,8 +3741,8 @@ html body #btnElevMinus#btnElevMinus.is-active{background:#e11d48!important;colo
             // เกจต่ำ: ผลยิงจริง 281 เกจก่อนจูน 62.68% บวก 0.25% ค่อย ๆ ลดเป็น 0 ที่ 66.95%
             const add280Low = (g) => 0.25 * Math.min(1, Math.max(0, (66.95 - g) / (66.95 - 62.68)));
 
-            const TILT_YARD_PER_DEG = 0.32;
-            const TILT_REF_DIST = 210; // ระยะเกณฑ์ของลูกเอียง
+            const TILT_YARD_PER_DEG = 0.3;
+            const TILT_REF_DIST = 220; // ระยะเกณฑ์ของลูกเอียง
             // ลอฟต์สมมุติ (องศา) ใช้เทียบ 2W กับ 1W ปรับได้หลังลองตีจริง
             const TILT_LOFT_1W = 11;
             const TILT_LOFT_2W = 13;
@@ -3999,13 +3999,13 @@ if (profile.id === '290' && state.activeShot === 'dunk-1w') {
                     arrow = (normDeg > 0 && normDeg < 180) ? '◀' : '▶';
                 }
 
-                // ลูกเอียง 0.32 หลา/1° ใช้ทุกท่าตีและทุกหน้าไม้ (ช่วงทดสอบ)
+                // ลูกเอียง 0.3 หลา/1° ใช้ทุกท่าตีและทุกหน้าไม้ (ช่วงทดสอบ)
                 // มุมบวก (ด้านขวาต่ำ) = เล็งแก้ซ้าย ◀ , มุมลบ = เล็งแก้ขวา ▶
                 let outLine = aimLineC;
                 let outDeg = aimDeg;
                 if (tiltAngle !== 0) {
                     const sign = arrow === '◀' ? -1 : arrow === '▶' ? 1 : 0;
-                    // ฟิสิกส์: ระยะเบี่ยง ∝ ระยะทาง × sin(มุมเอียง) ส่วนองศาเล็งชดเชยคงที่ทุกระยะ (เกณฑ์ 210 หลา)
+                    // ฟิสิกส์: ระยะเบี่ยง ∝ ระยะทาง × sin(มุมเอียง) ส่วนองศาเล็งชดเชยคงที่ทุกระยะ (เกณฑ์ 220 หลา)
                     const tiltLine = -Math.sin(tiltAngle * Math.PI / 180) * (180 / Math.PI) * TILT_YARD_PER_DEG * (holeDist / TILT_REF_DIST)
                         * (Math.tan((spec.club === '2W' ? TILT_LOFT_2W : spec.club === '6I' ? TILT_LOFT_6I : TILT_LOFT_1W) * Math.PI / 180)
                             / Math.tan(TILT_LOFT_1W * Math.PI / 180));
