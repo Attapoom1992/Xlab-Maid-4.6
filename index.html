@@ -4592,7 +4592,23 @@
         else snapshot();
         ready = true;
     }
-    window.addEventListener('resize', place, { passive: true });
+    // มือถือบางรุ่นส่งค่าขนาดจอช้าหลังพลิกเครื่อง จึงฟังหลายเหตุการณ์และตรวจซ้ำ
+    let timers = [];
+    const sync = () => { if (isWide() !== split.matches) place(); else fit(); };
+    function recheck() {
+        sync();
+        timers.forEach(clearTimeout);
+        timers = [100, 300, 700, 1200].map(ms => setTimeout(sync, ms));
+    }
+    window.addEventListener('resize', recheck, { passive: true });
+    window.addEventListener('orientationchange', recheck);
+    window.addEventListener('pageshow', recheck);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); });
+    if (screen.orientation) screen.orientation.addEventListener('change', recheck);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', recheck);
+    if (viewportWide.addEventListener) viewportWide.addEventListener('change', recheck);
+    else viewportWide.addListener(recheck);
+    setInterval(() => { if (!document.hidden && isWide() !== split.matches) place(); }, 500);
     if (window.ResizeObserver) {
         const ro = new ResizeObserver(() => requestAnimationFrame(fit));
         ro.observe(wrap); ro.observe(aimBox);
