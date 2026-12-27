@@ -889,14 +889,14 @@
         #windDialWrapper {
             border: 2px solid transparent;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-            touch-action: none; /* หมุนวงล้อแล้วหน้าไม่เลื่อน */
+            touch-action: pan-y; /* ยังล็อกอยู่: ปัดผ่านเพื่อเลื่อนหน้าได้ */
         }
         #windDialWrapper.is-armed {
             border-color: #38bdf8 !important;
             box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.8), 0 0 22px rgba(56, 189, 248, 0.6) !important;
         }
         #windDialCanvas {
-            touch-action: none; /* หมุนวงล้อแล้วหน้าแอปไม่เลื่อนตาม */
+            touch-action: pan-y; /* ยังล็อกอยู่: ปัดผ่านเพื่อเลื่อนหน้าได้ */
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
@@ -4100,16 +4100,40 @@
                 return (Math.round(((deg % 360) + 360) * 10) % 3600) / 10;
             }
 
+            // แตะจริง = นิ้วแทบไม่ขยับและหน้าไม่ได้เลื่อน
+            function onTap(target, handler) {
+                let start = null, swiped = false;
+                const pane = $('rightControlsPane');
+                target.addEventListener('pointerdown', (e) => {
+                    start = { x: e.clientX, y: e.clientY, s: window.scrollY + pane.scrollTop };
+                    swiped = false;
+                });
+                const check = (e) => {
+                    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) swiped = true;
+                };
+                target.addEventListener('pointermove', check);
+                target.addEventListener('pointercancel', () => { swiped = true; });
+                target.addEventListener('click', (e) => {
+                    check(e.detail ? e : { clientX: start ? start.x : 0, clientY: start ? start.y : 0 });
+                    const scrolled = start && Math.abs(window.scrollY + pane.scrollTop - start.s) > 2;
+                    start = null;
+                    if (!swiped && !scrolled) handler(e);
+                    swiped = false;
+                });
+            }
+
             if (el.windDialCanvas) {
+                onTap(el.windDialCanvas, () => {
+                    ensureAudio();
+                    if (state.armed === 'dial') return;
+                    state.armed = 'dial';
+                    syncArmedUI();
+                    playClick(true);
+                    vibrate(true);
+                });
                 el.windDialCanvas.addEventListener('pointerdown', (e) => {
                     ensureAudio();
-                    if (state.armed !== 'dial') {
-                        state.armed = 'dial';
-                        syncArmedUI();
-                        playClick(true);
-                        vibrate(true);
-                        return;
-                    }
+                    if (state.armed !== 'dial') return;
                     dialDragging = true;
                     dialPointerId = e.pointerId;
                     try { el.windDialCanvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -4134,7 +4158,7 @@
 
             // Wind Slider Interaction
             if (el.windSliderBox && el.windSpeedSlider) {
-                el.windSliderBox.addEventListener('click', (e) => {
+                onTap(el.windSliderBox, () => {
                     ensureAudio();
                     if (state.armed !== 'slider') {
                         state.armed = 'slider';
