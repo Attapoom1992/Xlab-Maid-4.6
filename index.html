@@ -4508,6 +4508,38 @@
         #leftSummaryPane { max-width: 360px !important; }
         #workspaceGrid { max-width: 640px; margin-left: auto; margin-right: auto; }
     }
+
+    /* แนวนอน: หัวสูงขึ้นไม่ทับกัน + สรุปผลพอดีความสูงและยืดตามหน้าต่าง */
+    @media (min-aspect-ratio: 16/9), (orientation: landscape) and (max-height: 560px) and (max-width: 960px) and (pointer: coarse) {
+        html #leftSummaryPane { width: clamp(270px, 34vw, 520px) !important; max-width: 45vw !important; height: 100vh; height: 100dvh; box-sizing: border-box; overflow-y: auto; }
+        html #topHeader { height: auto !important; min-height: 84px !important; padding: 6px 8px 6px 0 !important; flex: 0 0 auto; }
+        html #topHeader > div { height: auto !important; align-items: center; }
+        html #topHeader > div > div:last-child { flex-direction: column !important; align-items: stretch !important; height: auto !important; gap: 6px !important; }
+        html #topHeader > div > div:last-child > div:first-child { width: 100%; }
+        html #topHeader > div > div:last-child > div:last-child { flex-direction: row !important; flex-wrap: wrap; justify-content: space-between !important; align-items: center !important; height: auto !important; width: 100%; gap: 4px 6px !important; }
+        html #headerTitle { line-height: 1.3 !important; }
+        html #headerProfileName { line-height: 1.4 !important; }
+        html #resultCardWrapper { flex: 1 0 auto; min-height: 0; }
+        html #stickyResultCard { flex: 1 0 auto; overflow: visible !important; }
+        html #stickyResultCard > .grid { flex: 1 1 8rem !important; min-height: 8rem; grid-template-rows: minmax(4rem, 1.5fr) minmax(2.5rem, 1fr) !important; }
+        html #stickyResultCard .result-cell { container-type: size; height: 100%; min-height: 0 !important; justify-content: center !important; gap: 2px; }
+        html #stickyResultCard .result-cell > div:first-child { font-size: clamp(10px, min(10cqw, 16cqh), 18px) !important; }
+        html #outAimAngle, html #outGaugeValue { font-size: clamp(0.9rem, min(19cqw, 30cqh), 3rem) !important; }
+        html #outAimArrow { font-size: clamp(0.9rem, min(14cqw, 20cqh), 2rem) !important; }
+        html #outAimLine { font-size: clamp(9px, min(8cqw, 12cqh), 15px) !important; }
+        html #outPowerYards { font-size: clamp(1rem, min(11cqw, 55cqh), 3rem) !important; }
+    }
+
+    /* แนวนอน: ส่วนหัว 4 บรรทัด ซ้าย/ขวาสลับกัน */
+    @media (min-aspect-ratio: 16/9), (orientation: landscape) and (max-height: 560px) and (max-width: 960px) and (pointer: coarse) {
+        html #topHeader > div > div:last-child > div:first-child { align-items: stretch; }
+        html #headerTitle { align-self: flex-start; max-width: 100%; }
+        html #headerTitle + div { justify-content: flex-end; min-width: 0; }
+        html #headerProfileName { text-align: right; }
+        html #topHeader > div > div:last-child > div:last-child { flex-direction: column !important; flex-wrap: nowrap; align-items: stretch !important; }
+        html #offlineStatusBadge { align-self: flex-start; }
+        html #topHeader > div > div:last-child > div:last-child > div { align-self: flex-end; justify-content: flex-end; flex-wrap: wrap; }
+    }
 </style>
 <script>
 (() => {
