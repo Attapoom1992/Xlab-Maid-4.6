@@ -3720,12 +3720,22 @@ html body #btnElevMinus#btnElevMinus.is-active{background:#e11d48!important;colo
                 return { lineC: line, forca, distFinal: d, port290: true };
             }
 
-            /* จูน Dunk 1W โปร 290 จากผลยิงจริงหน้าไม้ 291 (12 เคส) และ 293 (5 เคส จุด 70.26-89.25) ใช้กับหน้าไม้ 290-299
+            /* จูน Dunk 1W โปร 290 จากผลยิงจริงหน้าไม้ 291 (12 เคส) และ 293 (7 เคส จุด 68.9-89.25) ใช้กับหน้าไม้ 290-299
                [เกจก่อนจูน %, ค่าปรับ %] ระหว่างจุดไล่เส้นโค้ง PCHIP นอกช่วงคงค่าปลายไว้ */
-            const TUNE_290_DUNK1W = [[64.7, -3.28], [65.9, -2.49], [70.26, -1.77], [79.51, -0.19], [83.01, 0], [83.19, 0], [89.25, 0.19], [96.6, 0], [99.7, -0.3]];
+            const TUNE_290_DUNK1W = [[64.7, -3.28], [65.9, -2.49], [68.9, -2.28], [70.26, -1.77], [76.34, -0.51], [79.51, -0.19], [83.01, 0], [83.19, 0], [89.25, 0.19], [96.6, 0], [99.7, -0.3]];
             const _tune290Curve = createPchipInterpolator(TUNE_290_DUNK1W.map(p => p[0]), TUNE_290_DUNK1W.map(p => p[1]));
             // นอกช่วงคงค่าปลายไว้
             const tune290Dunk1W = (g) => _tune290Curve(Math.min(99.7, Math.max(64.7, g)));
+            // ค่าปรับเพิ่มเฉพาะหลุมลงเนิน (ไม้ 293 เคส #8-#10) หน่วยเป็น % เกจ
+            const tune290Dunk1WDownhill = (g, elev) => {
+                const ramp = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+                const down = -elev;
+                // เกจต่ำ: เริ่มหลังลง 5.58 m, ลง 8.4 m และ 20.59 m ตามผลยิง / จางหายช่วงเกจ 71-76.34
+                const low = ((-0.54) * ramp(down, 5.58, 8.4) + (-0.94 - (-0.54)) * ramp(down, 8.4, 20.59)) * (1 - ramp(g, 70.96, 76.34));
+                // เกจสูง หลุมลงลึก: เริ่มหลังลง 14.26 m เต็มที่ 19.71 m / เต็มค่าที่เกจ 91.15 จางหายที่ 83.19 และ 99.7
+                const high = (1.0) * ramp(down, 14.26, 19.71) * ramp(g, 83.19, 91.15) * (1 - ramp(g, 91.15, 99.7));
+                return low + high;
+            };
             // จูน Dunk 1W โปร 274 จากผลยิงจริงหน้าไม้ 274 (8 เคส) [เกจก่อนจูน %, ค่าปรับ %] ใช้กับหน้าไม้ 270-279
             const TUNE_274_DUNK1W = [[67.78, -1.17], [73.51, -0.89], [85.81, -0.58], [91.17, 0.0], [93.25, 0.25], [94.41, 0.32], [96.23, 0.16], [99.19, 0.0]];
             const _tune274Curve = createPchipInterpolator(TUNE_274_DUNK1W.map(p => p[0]), TUNE_274_DUNK1W.map(p => p[1]));
@@ -3945,8 +3955,18 @@ const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
 forca += curve(Math.min(92.95, Math.max(69.44, forca)));
 }
 
-if (profile.id === '290' && state.activeShot === 'dunk-1w') {
-                    forca += tune290Dunk1W(forca); // เส้นโค้ง PCHIP
+// จูน Back Spin 1W โปร 290 เฉพาะหลุมลงเนิน จากผลยิงจริงหน้าไม้ 293 (6 เคส) [เกจก่อนจูน %, ค่าปรับ %]
+                // หลุมราบ/ขึ้นเนินไม่เปลี่ยน / เต็มค่าเมื่อลงตั้งแต่ 2.89 m / จางหายช่วงเกจ 76.16-86.22
+                if (profile.id === '290' && state.activeShot === 'back-spin-1w') {
+                    const pts = [[67.09, -0.83], [71.91, -0.97], [76.16, -1.02]];
+                    const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
+                    const down = Math.min(1, Math.max(0, -elev / 2.89));
+                    const fade = Math.min(1, Math.max(0, (86.22 - forca) / (86.22 - 76.16)));
+                    forca += curve(Math.min(76.16, Math.max(67.09, forca))) * down * fade;
+                }
+
+                if (profile.id === '290' && state.activeShot === 'dunk-1w') {
+                    forca += tune290Dunk1W(forca) + tune290Dunk1WDownhill(forca, elev); // เส้นโค้ง PCHIP + ลงเนิน
                 }
 
                 // จูน Dunk 2W โปร 274 จากผลยิงจริงหน้าไม้ 274 (7 เคส) [เกจก่อนจูน %, ค่าปรับ %]
