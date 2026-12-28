@@ -1392,6 +1392,25 @@ html body #ageGate #ageForm label{font-size:clamp(1.5rem,7vmin,2.4rem)}
 #ageFoot{padding:12px 0 env(safe-area-inset-bottom,0px);font-size:clamp(.9rem,4vmin,1.2rem);font-weight:700;opacity:.85}
 html body #ageGate input#ageInput.too-old{border:4px solid #dc2626!important;outline:none!important;box-shadow:0 0 0 2px #dc2626!important}
 html body #ageGate input#ageInput.too-old::placeholder{color:#dc2626;opacity:1;font-size:clamp(1rem,4.6vmin,1.5rem);font-weight:900}
+/* พื้นดำเต็มจอทุกแนว และปรับขนาดตามความสูงจอ */
+html:has(#ageGate[open]:not(.is-msg)),html:has(#ageGate[open]:not(.is-msg)) body{background:#000!important}
+html body #ageGate{box-sizing:border-box;width:100%;height:100%;min-width:100vw;min-height:100dvh;box-shadow:0 0 0 100vmax #000;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
+#ageGate *{box-sizing:border-box;overflow-wrap:break-word}
+#ageFoot{margin-top:12px;line-height:1.5}
+#ageTitle,#ageSub,#ageFoot{text-wrap:balance}
+@media (max-height:560px){
+  #ageTitle{font-size:clamp(1.1rem,6vh,1.7rem)}
+  #ageSub{font-size:clamp(.85rem,4vh,1.1rem);margin:2px 0 2vh}
+  html body #ageGate #ageForm label{font-size:clamp(1.1rem,6vh,1.6rem);margin-bottom:1.5vh}
+  html body #ageGate input#ageInput{height:clamp(44px,14vh,70px);font-size:clamp(1.6rem,8vh,2.6rem)}
+  #ageGate p{margin:2px 0;min-height:1.2em}
+  html body #ageGate button#ageOk{padding:clamp(6px,2vh,12px);font-size:clamp(1.1rem,5vh,1.4rem)}
+  #ageFoot{margin-top:4px;padding-top:4px;font-size:clamp(.8rem,3.8vh,1rem)}
+  #ageText{font-size:clamp(1.4rem,9vh,2.4rem)}
+  #ageEmoji{font-size:clamp(2.5rem,18vh,5rem)}
+}
 </style>
 <dialog id="ageGate" aria-label="ระบุอายุของคุณ">
   <form id="ageForm" novalidate autocomplete="off">
