@@ -1449,7 +1449,7 @@ html body #resultMetaRow{gap:3px 6px}
 <span id="outActiveShotLabel" class="font-bold px-2 py-0.5 rounded-md bg-blue-600 text-white border border-blue-300/60">
                             Dunk 1W
                         </span>
-                        <span id="outMetaProfile">274 Vindictus &amp; ลม 1 จะพาร์ไป</span>
+                        <span id="outMetaProfile">1W · 293y [290 ลม 1 จะพาร์ไป]</span>
 <span id="outClubBadge" hidden></span>
 </div>
 <div id="metaToolRow">
@@ -4090,7 +4090,7 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                 if (el.headerProfileName) el.headerProfileName.textContent = profile.name;
                 const metaName = document.getElementById('outMetaProfile');
                 if (metaName) {
-                    metaName.textContent = profile.name;
+                    metaName.textContent = `${spec.club} · ${Math.round(effDist)}y [${profile.name}]`;
                     metaName.style.setProperty('--pf', profile.wmColor.replace(/,\s*[\d.]+\)$/, ', 1)'));
                 }
                 if (el.outPbDefaultHint) el.outPbDefaultHint.textContent = profile.pbDefault.toFixed(3);
@@ -5023,7 +5023,7 @@ html body #resultMetaRow#resultMetaRow{display:block!important;padding-left:0!im
 html body #metaInfo#metaInfo{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;width:100%}
 html body #metaClubRow#metaClubRow{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;width:100%}
 html body #metaClubRow #outActiveShotLabel#outActiveShotLabel{flex:0 0 36%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px!important;line-height:1.25;white-space:normal;padding:5px 6px;border-radius:.6rem}
-#outMetaProfile{--pf:rgb(99,102,241);flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 4px;font-size:15px;font-weight:900;line-height:1.3;color:color-mix(in srgb,var(--pf) 80%,#000)}
+#outMetaProfile{--pf:rgb(99,102,241);flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 4px;font-size:13px;font-weight:800;line-height:1.3;color:color-mix(in srgb,var(--pf) 80%,#000)}
 html[data-weather="night"] body[data-theme="fairway"] #outMetaProfile{color:color-mix(in srgb,var(--pf) 70%,#fff)}
 #metaToolRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%}
 html body #metaToolRow #tiltBox#tiltBox{grid-column:auto;grid-row:auto;width:auto!important;margin:0;padding:4px 8px;min-height:2.6rem;gap:4px}
@@ -5032,6 +5032,26 @@ html body #metaToolRow #settingsDropdown#settingsDropdown{width:100%!important;f
 html body #metaToolRow #settingsDropdown[open]{grid-column:1/-1}
 html body #metaToolRow #settingsSummaryBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:2.6rem;font-size:13px;list-style:none;border-radius:.75rem}
 #settingsSummaryBtn::-webkit-details-marker{display:none}
+</style>
+<style>
+/* หัวแนวนอนแบบกระชับ: ชื่อแอป (ซ้าย) + โปรไฟล์ (ขวา) บรรทัดเดียว แล้วตามด้วยสถานะ/ผู้ใช้/รีเซ็ต */
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader{min-height:0!important;height:auto!important;padding:2px 6px 2px 0!important}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div{height:auto!important;gap:4px!important;align-items:center}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #brandLogoVault{margin-top:6px;width:64px!important;height:46px!important}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #brandLogoCanvas{height:44px!important}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div>div:last-child{gap:3px!important}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div>div:last-child>div:first-child{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:6px;width:100%}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #headerTitle{flex:0 0 auto;align-self:center;font-size:16px!important;text-align:left}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #headerTitle+div{flex:1;min-width:0;margin:0;justify-content:flex-end}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #headerProfileName{font-size:10px!important;line-height:1.3!important;text-align:right;white-space:normal;overflow:visible;text-wrap:balance}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div>div:last-child>div:last-child{flex-direction:row!important;flex-wrap:wrap;justify-content:space-between!important;align-items:center!important;gap:3px!important;padding:0!important}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #offlineStatusBadge{align-self:center}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div>div:last-child>div:last-child>div{align-self:center;margin-left:auto}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div>div:last-child>div:last-child{flex-wrap:nowrap!important;gap:2px!important}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #offlineStatusBadge{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:8px!important;padding-left:4px;padding-right:4px}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader>div>div:last-child>div:last-child>div{flex:0 0 auto;flex-wrap:nowrap!important;gap:2px}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #onlineUsersBox{padding:0 3px;gap:2px}
+html.ball-in-card:not(.layout-portrait) body #topHeader#topHeader #resetAllBtn{padding:1px 6px}
 </style>
 </body>
 </html>
