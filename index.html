@@ -4418,21 +4418,24 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
             const portraitQuery = window.matchMedia('(orientation: portrait)');
             // กลับจากแอปอื่น: iOS จำตำแหน่งแตะเก่าจนกดไม่ได้ สั่งจัดหน้าใหม่แทนการพลิกจอ
             let wakeTimers = [];
+            let refreshing = false;
             function refreshTouchLayer() {
                 resetTouchState();
+                if (refreshing) return;
+                refreshing = true;
                 const panes = [$('rightControlsPane'), $('leftSummaryPane')].filter(Boolean);
-                panes.forEach((p) => {
-                    const top = p.scrollTop;
-                    p.style.setProperty('overflow-y', 'hidden', 'important');
-                    void p.offsetHeight;
-                    p.style.removeProperty('overflow-y');
-                    p.scrollTop = top + 1;
-                    p.scrollTop = top;
-                });
-                document.body.style.height = (window.innerHeight - 1) + 'px';
-                void document.body.offsetHeight;
-                document.body.style.height = '';
-                window.scrollTo(0, 0);
+                const tops = panes.map((p) => p.scrollTop);
+                // ปิดการเลื่อนค้างไว้ 2 เฟรมให้ iOS สร้างพื้นที่แตะใหม่ โดยเนื้อหายังแสดงอยู่ จอจึงไม่กระพริบ
+                panes.forEach((p) => p.style.setProperty('overflow-y', 'hidden', 'important'));
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    panes.forEach((p, i) => {
+                        p.style.removeProperty('overflow-y');
+                        p.scrollTop = tops[i] + 1;
+                        p.scrollTop = tops[i];
+                    });
+                    window.scrollTo(0, 0);
+                    refreshing = false;
+                }));
             }
             function onWake() {
                 if (document.hidden) return;
