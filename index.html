@@ -1703,30 +1703,25 @@ html body #resultMetaRow{gap:3px 6px}
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>โปรไฟล์ 274(270-279) สมบูรณ์แบบ (ยกเว้น Spike)</span>
+                        <span>ปรับปรุงแรง Dunk 1W และ 2W โปรไฟล์ 290(290-299)</span>
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">2</span>
-                        <span>เพิ่มธีม หมอกยามเช้า มืดครึ้ม และกลางคืน</span>
+                        <span>ปรับปรุงแรง Tomahawk 2W โปรไฟล์ 290(290-299)</span>
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">3</span>
-                        <span>ลูกเอียงแม่นยำราวๆ 80% (ปรับภาพ HD ก่อนนะ)</span>
+                        <span>โปรไฟล์ 274 และ 290 ใช้ได้อย่างสมบูรณ์แบบ ยกเว้นท่า Spike</span>
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">4</span>
-                        <span>ปรับจูนแรงตี Dunk 2W 290-299 บางส่วน</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">5</span>
                         <span>ส่วนที่ยังปรับจูนไม่เสร็จ มีดังนี้
                             <span style="display:block;">1) Dunk 2W โปรไฟล์ 264(260-269)</span>
                             <span style="display:block;">2) Tomahawk 2W โปรไฟล์ 264(260-269)</span>
                             <span style="display:block;">3) Spike โปรไฟล์ 264(260-269)</span>
                             <span style="display:block;">4) Spike โปรไฟล์ 274(270-279)</span>
                             <span style="display:block;">5) ทุกท่าตี โปรไฟล์ 280(280-289)</span>
-                            <span style="display:block;">6) Tomahawk 2W โปรไฟล์ 290(290-299)</span>
-                            <span style="display:block;">7) โปรไฟล์ 300+8(300-309) ทุกท่าตี (จูนยากสุดๆ)</span>
+                            <span style="display:block;">6) โปรไฟล์ 300+8(300-309) ทุกท่าตี (จูนยากสุดๆ)</span>
                         </span>
                     </li>
                 </ol>
@@ -3974,13 +3969,18 @@ const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
 forca += curve(Math.min(92.95, Math.max(69.44, forca)));
 }
 
-                // จูน Dunk 2W โปร 290 เฉพาะหลุมขึ้นเนิน จากผลยิงจริง 2 เคส (+4.16 และ +15.63 m)
-                // ลดค่าความสูงของสูตรเดิมลง: +4.16 m ลด 27% / +15.63 m ขึ้นไป ลด 46% / ลงเนินไม่แตะ
+                // จูน Dunk 2W โปร 290 เฉพาะหลุมขึ้นเนิน จากผลยิงจริง (ปรับเป็นเส้นโค้งตามระยะ)
                 if (profile.id === '290' && state.activeShot === 'dunk-2w' && elev > 0) {
                     const X = holeDist + stepLookup(lieFactor, TERRENO_290_A);
                     const h = elev * 0.75 * Math.pow(1.017, 248 - X);
-                    const cut = elev <= 4.16 ? 0.27 * elev / 4.16
+                    const oldCut = elev <= 4.16 ? 0.27 * elev / 4.16
                         : 0.27 + 0.19 * Math.min(1, (elev - 4.16) / (15.63 - 4.16));
+                    // สัดส่วนหักตามระยะ เป็นเส้นโค้งสมูท [ระยะหลุม (รวมพื้น), สัดส่วนหัก]
+                    const byDist = createPchipInterpolator([142, 154, 186, 215, 237], [0.60, 0.385, -0.22, 0.07, 0.07]);
+                    const smooth = v => { const s = Math.min(1, Math.max(0, v)); return s * s * (3 - 2 * s); };
+                    const near = smooth((X - 110) / 32); // ใกล้กว่าช่วงที่ทดสอบ ค่อยๆ กลับไปค่าเดิม
+                    const target = byDist(Math.min(237, Math.max(142, X)));
+                    const cut = oldCut + (target * smooth(elev / 4.2) - oldCut) * near;
                     forca -= cut * h * clubScale / 307 * 100;
                 }
 
