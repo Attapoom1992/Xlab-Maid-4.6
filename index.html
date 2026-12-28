@@ -3994,6 +3994,12 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     forca -= up * (A160 * Math.exp(-(((X - 160) / 22) ** 2)) + A185 * Math.exp(-(((X - 185) / 22) ** 2)) + A209 * Math.exp(-(((X - 209) / 22) ** 2)));
                 }
 
+                // จูน 29-12 รอบ 3: Dunk 2W ขาด 0.5 หลา 2 เคส (198.42 ขึ้น 2.15 / 180.49 ลง 1.18)
+                if (profile.id === '290' && state.activeShot === 'dunk-2w') {
+                    const bump = (x0, e0) => Math.exp(-(((holeDist - x0) / 10) ** 2) - (((elev - e0) / 1.5) ** 2));
+                    forca += 0.183 * Math.exp(-(((lieFactor - 1) / 0.025) ** 2)) * (bump(198.42, 2.15) + bump(180.49, -1.18));
+                }
+
                 // จูน Tomahawk 2W โปร 290 จากผลยิงจริงหน้าไม้ 293 [เกจก่อนจูน %, ค่าบวกเพิ่ม %]
                 if (profile.id === '290' && state.activeShot === 'tomahawk-2w') {
                     const pts = [[36.63, 0], [49.62, 1.10], [61.66, 1.76], [67.69, 2.75], [81.32, 3.48], [90.11, 3.66], [93.04, 3.37]];
@@ -4020,7 +4026,10 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     const crossR = 1 - Math.exp(-((Math.max(0, wLat) / 1.5) ** 2));
                     const fix2 = -0.39 * rough * crossR * Math.exp(-(((forca - 89.3) / 8) ** 2))
                         + 0.16 * fw * Math.exp(-(((elev + 0.22) / 1.5) ** 2) - (((forca - 86) / 5) ** 2));
-                    forca += tune290Dunk1W(forca) + tune290Dunk1WDownhill(forca, elev) + fix + fix2; // เส้นโค้ง PCHIP + ลงเนิน
+                    // จูน 29-12 รอบ 3: ขาด 0.5 หลา 2 เคส (197.71 ขึ้น 2.05 / 214.57 ลง 2.20) เส้นโค้งเรียบ
+                    const bump = (g0, e0) => Math.exp(-(((forca - g0) / 3) ** 2) - (((elev - e0) / 1.8) ** 2));
+                    const fix3 = 0.171 * fw * (bump(82.47, 2.05) + bump(85.26, -2.2));
+                    forca += tune290Dunk1W(forca) + tune290Dunk1WDownhill(forca, elev) + fix + fix2 + fix3; // เส้นโค้ง PCHIP + ลงเนิน
                 }
 
                 // จูน Dunk 2W โปร 274 จากผลยิงจริงหน้าไม้ 274 (7 เคส) [เกจก่อนจูน %, ค่าปรับ %]
@@ -4368,6 +4377,33 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                 if (state.armed) { state.armed = null; syncArmedUI(); }
             }
             const portraitQuery = window.matchMedia('(orientation: portrait)');
+            // กลับจากแอปอื่น: iOS จำตำแหน่งแตะเก่าจนกดไม่ได้ สั่งจัดหน้าใหม่แทนการพลิกจอ
+            let wakeTimers = [];
+            function refreshTouchLayer() {
+                resetTouchState();
+                const panes = [$('rightControlsPane'), $('leftSummaryPane')].filter(Boolean);
+                panes.forEach((p) => {
+                    const top = p.scrollTop;
+                    p.style.setProperty('overflow-y', 'hidden', 'important');
+                    void p.offsetHeight;
+                    p.style.removeProperty('overflow-y');
+                    p.scrollTop = top + 1;
+                    p.scrollTop = top;
+                });
+                document.body.style.height = (window.innerHeight - 1) + 'px';
+                void document.body.offsetHeight;
+                document.body.style.height = '';
+                window.scrollTo(0, 0);
+            }
+            function onWake() {
+                if (document.hidden) return;
+                const a = document.activeElement;
+                if (a && a.tagName === 'INPUT') a.blur();
+                wakeTimers.forEach(clearTimeout);
+                wakeTimers = [60, 400].map((ms) => setTimeout(refreshTouchLayer, ms));
+            }
+            document.addEventListener('visibilitychange', onWake);
+            window.addEventListener('pageshow', onWake);
             let wasPortrait = portraitQuery.matches, rotateTimer = null;
             function onRotate() {
                 resetTouchState();
