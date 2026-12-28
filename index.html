@@ -1366,132 +1366,7 @@ html body #resultMetaRow{gap:3px 6px}
 </style>
 </head>
 <body data-theme="fairway" class="min-h-screen pb-12 selection:bg-sky-400 selection:text-slate-950">
-<!-- หน้าถามอายุชั้นนอกสุด -->
-<script>
-// กลับมาจากเว็บอื่นด้วยปุ่มย้อนกลับ ให้เริ่มแอปใหม่ (การพับหรือสลับแอปไม่เข้าเงื่อนไขนี้)
-addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
-</script>
-<style>
-#ageGate{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:#000;color:#fff;overflow:auto;text-align:center;font-family:'Prompt','Inter',system-ui,sans-serif}
-#ageGate[open]{display:flex}
-#ageGate::backdrop{background:#000}
-#ageGate>*{margin:auto;width:100%;max-width:560px}
-#ageGate [hidden]{display:none!important}
-#ageGate label{display:block;font-size:clamp(2rem,9vmin,3.2rem);font-weight:900;margin-bottom:3vmin}
-html body #ageGate input#ageInput{display:block;width:min(100%,320px);margin:0 auto;height:clamp(64px,18vmin,110px);font-size:clamp(2.4rem,11vmin,4rem);font-weight:900;text-align:center;background:#fff;color:#000;border:4px solid #38bdf8;border-radius:20px}
-#ageGate p{margin:8px 0;min-height:1.5em;color:#fca5a5;font-weight:700}
-html body #ageGate button#ageOk{width:min(100%,320px);padding:14px;font-size:1.5rem;font-weight:900;background:#2563eb;color:#fff;border:0;border-radius:16px}
-#ageGate.is-msg,#ageGate.is-msg::backdrop{background:#fff;color:#000}
-#ageText{font-size:clamp(1.8rem,8vmin,3.2rem);font-weight:900;line-height:1.35}
-#ageEmoji{font-size:clamp(4rem,20vmin,8rem);line-height:1.3;margin-top:3vmin}
-#ageGate>#ageForm{display:flex;flex-direction:column;margin:0 auto;min-height:100%}
-#ageMid{margin:auto 0;width:100%}
-#ageTitle{font-size:clamp(1.4rem,6.5vmin,2.4rem);font-weight:900;line-height:1.3}
-#ageSub{font-size:clamp(1rem,4.5vmin,1.5rem);margin:6px 0 5vmin;opacity:.85}
-html body #ageGate #ageForm label{font-size:clamp(1.5rem,7vmin,2.4rem)}
-#ageFoot{padding:12px 0 env(safe-area-inset-bottom,0px);font-size:clamp(.9rem,4vmin,1.2rem);font-weight:700;opacity:.85}
-html body #ageGate input#ageInput.too-old{border:4px solid #dc2626!important;outline:none!important;box-shadow:0 0 0 2px #dc2626!important}
-html body #ageGate input#ageInput.too-old::placeholder{color:#dc2626;opacity:1;font-size:clamp(1rem,4.6vmin,1.5rem);font-weight:900}
-/* พื้นดำเต็มจอทุกแนว และปรับขนาดตามความสูงจอ */
-html:has(#ageGate[open]:not(.is-msg)),html:has(#ageGate[open]:not(.is-msg)) body{background:#000!important}
-html body #ageGate{box-sizing:border-box;width:100%;height:100%;min-width:100vw;min-height:100dvh;box-shadow:0 0 0 100vmax #000;
-  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
-#ageGate *{box-sizing:border-box;overflow-wrap:break-word}
-#ageFoot{margin-top:12px;line-height:1.5}
-#ageTitle,#ageSub,#ageFoot{text-wrap:balance}
-@media (max-height:560px){
-  #ageTitle{font-size:clamp(1.1rem,6vh,1.7rem)}
-  #ageSub{font-size:clamp(.85rem,4vh,1.1rem);margin:2px 0 2vh}
-  html body #ageGate #ageForm label{font-size:clamp(1.1rem,6vh,1.6rem);margin-bottom:1.5vh}
-  html body #ageGate input#ageInput{height:clamp(44px,14vh,70px);font-size:clamp(1.6rem,8vh,2.6rem)}
-  #ageGate p{margin:2px 0;min-height:1.2em}
-  html body #ageGate button#ageOk{padding:clamp(6px,2vh,12px);font-size:clamp(1.1rem,5vh,1.4rem)}
-  #ageFoot{margin-top:4px;padding-top:4px;font-size:clamp(.8rem,3.8vh,1rem)}
-  #ageText{font-size:clamp(1.4rem,9vh,2.4rem)}
-  #ageEmoji{font-size:clamp(2.5rem,18vh,5rem)}
-}
-</style>
-<dialog id="ageGate" aria-label="ระบุอายุของคุณ">
-  <form id="ageForm" novalidate autocomplete="off">
-    <div id="ageMid">
-      <div id="ageTitle">X-Lab maid for Pangya Xlab</div>
-      <div id="ageSub">เครื่องคิดเลขสำหรับคนรักกอล์ฟ</div>
-      <label for="ageInput">ระบุอายุของคุณ</label>
-      <input id="ageInput" data-stable-bound="1" type="text" inputmode="decimal" maxlength="6" enterkeyhint="go" autofocus>
-      <p id="ageError" role="alert"></p>
-      <button id="ageOk" type="submit">ยืนยัน</button>
-    </div>
-    <div id="ageFoot">ลม 1 จะพาร์ไป (เบส จะเล่นแค่ช้าง)</div>
-  </form>
-  <div id="ageMsg" role="status" hidden><div id="ageText"></div><div id="ageEmoji" aria-hidden="true"></div></div>
-</dialog>
-<script>
-(() => {
-  const $id = (i) => document.getElementById(i);
-  const gate = $id('ageGate'), form = $id('ageForm'), input = $id('ageInput');
-  const groups = [
-    [12, 'อย่าเล่นเกิน 2 ทุ่มนะครับเด็กๆ', '✋🏼🤕🤚🏼'],
-    [18, 'อย่าลืมตั้งใจอ่านหนังสือสอบนะหนุ่มๆ', '🫣'],
-    [24, 'เห้ย!! อย่านอนดึก เดี๋ยวเรียนไม่รู้เรื่อง', '🤔'],
-    [35, 'วัยทำงานเหมาะแก่การเล่นเกม ที่สุด', '👻'],
-    [100, 'ยินดีต้อนรับพวกคนแก่ยุคแรกเริ่ม 555', '🤶🏽🧑🏼‍🎄']
-  ];
-  let done = false;
-  const TOO_OLD = 'คุณแก่เกินไป เล่นไม่ได้';
-  const clearWarn = () => { input.classList.remove('too-old'); input.placeholder = ''; $id('ageError').textContent = ''; };
-  const warnOld = () => { input.value = ''; input.placeholder = TOO_OLD; input.classList.add('too-old'); $id('ageError').textContent = ''; };
-  input.addEventListener('input', () => {
-    // ตัวเลขและจุดทศนิยมได้หนึ่งจุด (รับจุลภาคเป็นจุดด้วย)
-    const [head, ...rest] = input.value.replace(/,/g, '.').replace(/[^\d.]/g, '').split('.');
-    input.value = rest.length ? head + '.' + rest.join('') : head;
-    clearWarn();
-    if (Number(input.value) > 100) warnOld();
-  });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (done) return;
-    const age = input.value === '' ? NaN : Number(input.value);
-    const found = groups.find((g) => age <= g[0]);
-    if (age > 100) { warnOld(); return; }
-    if (!found) { $id('ageError').textContent = 'กรุณาใส่อายุ 0–100 ปี'; return; }
-    done = true;
-    input.blur();
-    form.hidden = true;
-    $id('ageText').textContent = found[1];
-    $id('ageEmoji').textContent = found[2];
-    $id('ageMsg').hidden = false;
-    gate.classList.add('is-msg');
-    setTimeout(() => gate.close(), 3000);
-  });
-  gate.addEventListener('cancel', (e) => e.preventDefault());
-  gate.addEventListener('close', () => { if (!done) gate.showModal(); });
-  gate.addEventListener('keydown', (e) => e.stopPropagation());
-  gate.showModal();
 
-  // ไม่มีการแตะ/กด/เลื่อนนานเกิน 30 นาที ให้เริ่มแอปใหม่
-  const IDLE_MS = 30 * 60 * 1000;
-  let lastActive = Date.now();
-  // เกินเวลาแล้วรีโหลดทั้งแอป: ค่ากลับเป็นค่าเริ่มต้น และป้ายทั้งหมดขึ้นใหม่
-  let reloading = false;
-  const checkIdle = () => {
-    if (reloading || gate.open || Date.now() - lastActive < IDLE_MS) return;
-    reloading = true;
-    location.reload();
-  };
-  const onActive = () => { checkIdle(); lastActive = Date.now(); };
-  ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel', 'input'].forEach((t) =>
-    window.addEventListener(t, onActive, { capture: true, passive: true }));
-  gate.addEventListener('close', () => { lastActive = Date.now(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
-  window.addEventListener('focus', checkIdle);
-  setInterval(() => {
-    // การแตะในหน้าตรวจจับความเอียง (iframe) ไม่ส่งออกมา จึงนับว่ายังใช้งานอยู่
-    if (!document.hidden && document.documentElement.classList.contains('tilt-modal-open') && Date.now() - lastActive < IDLE_MS) lastActive = Date.now();
-    checkIdle();
-  }, 15000);
-})();
-</script>
 
     <!-- Full-screen weather animation synced with ball lie status -->
     <canvas id="fullWeatherCanvas" aria-hidden="true"></canvas>
@@ -2316,8 +2191,11 @@ html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
             /* ==================== PERSISTENCE (LOCALSTORAGE) ==================== */
             const STORAGE_KEY = 'xlab_maid_state_v1';
             function saveState() {
+                if (!stateReady) return;
                 try {
                     const payload = {
+                        savedAt: Date.now(),
+                        tiltAngle: tiltAngle,
                         windDeg: state.windDeg,
                         kind: state.kind,
                         side: state.side,
@@ -2332,12 +2210,38 @@ html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
                         viewAngleRef: el.inputViewAngleConst ? el.inputViewAngleConst.value : '0.00801',
                         surfaceLie: el.inputSurfaceLie ? el.inputSurfaceLie.value : '100'
                     };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                    const raw = JSON.stringify(payload);
+                    try { localStorage.setItem(STORAGE_KEY, raw); } catch (e) {}
+                    idbSave(raw);
                 } catch (e) {}
             }
 
-            function clearSavedState() {
-                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            // สำเนาสำรองใน IndexedDB (สั่งเขียนลงดิสก์ทันที)
+            let stateReady = false;
+            let idbPromise = null;
+            function idbOpen() {
+                if (!idbPromise) idbPromise = new Promise((resolve, reject) => {
+                    const req = indexedDB.open('xlab_maid', 1);
+                    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                return idbPromise;
+            }
+            function idbSave(raw) {
+                idbOpen().then((db) => {
+                    db.transaction('kv', 'readwrite', { durability: 'strict' }).objectStore('kv').put(raw, STORAGE_KEY);
+                }).catch(() => {});
+            }
+            function idbRead() {
+                return idbOpen().then((db) => new Promise((resolve) => {
+                    const req = db.transaction('kv').objectStore('kv').get(STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                })).catch(() => null);
+            }
+            function savedTime(raw) {
+                try { return JSON.parse(raw).savedAt || 0; } catch (e) { return -1; }
             }
 
             function loadState() {
@@ -2351,6 +2255,8 @@ html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
                     if (typeof saved.side === 'string') state.side = saved.side;
                     state.elevSign = saved.elevSign < 0 ? -1 : 1;
                     state.pbManualOverride = Boolean(saved.pbManualOverride);
+                    tiltAngle = Number(saved.tiltAngle) || 0;
+                    $('outTiltDeg').textContent = tiltAngle.toFixed(1) + '°';
 
                     if (el.windSpeedSlider && saved.windSpeed != null) {
                         el.windSpeedSlider.value = String(saved.windSpeed);
@@ -2416,9 +2322,7 @@ html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
                     }
                 };
 
-                let autoCloseTimer = null;
         const closeWelcome = () => {
-            clearTimeout(autoCloseTimer);
                     modal.classList.add('is-hidden');
                     setLock(false);
                 };
@@ -2439,13 +2343,6 @@ html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
                     if (!canScroll) e.preventDefault();
                 }, { passive: false });
                 if (closeBtn) closeBtn.addEventListener('click', closeWelcome);
-        // ปิดเองใน 6 วินาที นับหลังหน้าถามอายุหายไปแล้ว (เฉพาะตอนเปิดแอป)
-        if (!alreadyShown) {
-            const startCount = () => { if (!modal.classList.contains('is-hidden')) autoCloseTimer = setTimeout(closeWelcome, 6000); };
-            const gate = $('ageGate');
-            if (gate && gate.open) gate.addEventListener('close', startCount, { once: true });
-            else startCount();
-        }
                 const reopenBtn = $('openChangelogBtn');
                 if (reopenBtn) reopenBtn.addEventListener('click', () => {
                     const y = window.scrollY;
@@ -3908,9 +3805,15 @@ html body #ageGate.is-msg{box-shadow:0 0 0 100vmax #fff}
                     tiltAngle = parseFloat(out.textContent) || 0;
                     $('outTiltDeg').textContent = tiltAngle.toFixed(1) + '°';
                     calculateAndRender();
+                    saveState();
                 };
+                if (tiltAngle) {
+                    const doc = $('slopeIframe').contentDocument;
+                    out.textContent = tiltAngle.toFixed(1) + '°';
+                    doc.getElementById('man').value = tiltAngle;
+                    doc.getElementById('manVal').textContent = out.textContent;
+                }
                 new MutationObserver(sync).observe(out, { childList: true, characterData: true, subtree: true });
-                sync();
             });
 
             function calculateAndRender() {
@@ -4683,7 +4586,6 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     ensureAudio();
                     playClick(true);
                     vibrate(true);
-                    clearSavedState();
                     state.windDeg = 0;
                     state.kind = 'tail';
                     state.side = 'right';
@@ -4709,6 +4611,7 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     updateHoleBadge(true);
                     updateElevBadge(true);
                     updateClubBadge(true);
+                    saveState();
                 });
             }
 
@@ -4724,6 +4627,7 @@ function autoResetTilt() {
   const note = $('shotTiltResult');
   if (note) note.textContent = '';
   calculateAndRender();
+  saveState();
 }
 [el.inputHoleDist, el.inputElevation].forEach((i) => i && i.addEventListener('input', autoResetTilt));
 [el.btnElevPlus, el.btnElevMinus].forEach((b) => b && b.addEventListener('click', autoResetTilt));
@@ -4740,6 +4644,7 @@ function autoResetTilt() {
                 const note = $('shotTiltResult');
                 if (note) note.textContent = '';
                 calculateAndRender();
+                saveState();
             });
 
             /* ==================== BALL TILT MODAL ==================== */
@@ -4808,7 +4713,6 @@ function autoResetTilt() {
 
             /* ==================== INIT ==================== */
             initProtectedBrandLogo();
-            clearSavedState(); // เปิด/รีโหลดแอปใหม่ ให้เริ่มจากค่าเริ่มต้นเสมอ
             if (!loadState()) {
                 syncElevSignUI();
                 updateClubBadge(true);
@@ -4816,6 +4720,27 @@ function autoResetTilt() {
                 updateElevBadge(true);
                 setWindAngleDeg(0, false, false);
             }
+
+            // กู้จากสำเนาสำรองถ้าใหม่กว่า แล้วจึงเริ่มบันทึก
+            let touched = false;
+            const markTouched = () => { touched = true; stateReady = true; };
+            ['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, markTouched, { capture: true, once: true }));
+            idbRead().then((backup) => {
+                let local = null;
+                try { local = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+                if (!touched && backup && (!local || savedTime(backup) > savedTime(local))) {
+                    try { localStorage.setItem(STORAGE_KEY, backup); } catch (e) {}
+                    loadState();
+                }
+                stateReady = true;
+                saveState();
+            });
+            // บันทึกซ้ำเมื่อพับ สลับ หรือปิดแอป
+            document.addEventListener('visibilitychange', saveState);
+            window.addEventListener('pagehide', saveState);
+            document.addEventListener('freeze', saveState);
+            // ขอให้เบราว์เซอร์ไม่ลบข้อมูลเองเมื่อพื้นที่เครื่องเหลือน้อย
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
             window.addEventListener('resize', () => {
                 drawWindDial();
             }, { passive: true });
