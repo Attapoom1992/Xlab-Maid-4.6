@@ -1384,13 +1384,26 @@ html body #ageGate button#ageOk{width:min(100%,320px);padding:14px;font-size:1.5
 #ageGate.is-msg,#ageGate.is-msg::backdrop{background:#fff;color:#000}
 #ageText{font-size:clamp(1.8rem,8vmin,3.2rem);font-weight:900;line-height:1.35}
 #ageEmoji{font-size:clamp(4rem,20vmin,8rem);line-height:1.3;margin-top:3vmin}
+#ageGate>#ageForm{display:flex;flex-direction:column;margin:0 auto;min-height:100%}
+#ageMid{margin:auto 0;width:100%}
+#ageTitle{font-size:clamp(1.4rem,6.5vmin,2.4rem);font-weight:900;line-height:1.3}
+#ageSub{font-size:clamp(1rem,4.5vmin,1.5rem);margin:6px 0 5vmin;opacity:.85}
+html body #ageGate #ageForm label{font-size:clamp(1.5rem,7vmin,2.4rem)}
+#ageFoot{padding:12px 0 env(safe-area-inset-bottom,0px);font-size:clamp(.9rem,4vmin,1.2rem);font-weight:700;opacity:.85}
+html body #ageGate input#ageInput.too-old{border:4px solid #dc2626!important;outline:none!important;box-shadow:0 0 0 2px #dc2626!important}
+html body #ageGate input#ageInput.too-old::placeholder{color:#dc2626;opacity:1;font-size:clamp(1rem,4.6vmin,1.5rem);font-weight:900}
 </style>
 <dialog id="ageGate" aria-label="ระบุอายุของคุณ">
   <form id="ageForm" novalidate autocomplete="off">
-    <label for="ageInput">ระบุอายุของคุณ</label>
-    <input id="ageInput" data-stable-bound="1" type="text" inputmode="numeric" maxlength="3" enterkeyhint="go" autofocus>
-    <p id="ageError" role="alert"></p>
-    <button id="ageOk" type="submit">ยืนยัน</button>
+    <div id="ageMid">
+      <div id="ageTitle">X-Lab maid for Pangya Xlab</div>
+      <div id="ageSub">เครื่องคิดเลขสำหรับคนรักกอล์ฟ</div>
+      <label for="ageInput">ระบุอายุของคุณ</label>
+      <input id="ageInput" data-stable-bound="1" type="text" inputmode="decimal" maxlength="6" enterkeyhint="go" autofocus>
+      <p id="ageError" role="alert"></p>
+      <button id="ageOk" type="submit">ยืนยัน</button>
+    </div>
+    <div id="ageFoot">ลม 1 จะพาร์ไป (เบส จะเล่นแค่ช้าง)</div>
   </form>
   <div id="ageMsg" role="status" hidden><div id="ageText"></div><div id="ageEmoji" aria-hidden="true"></div></div>
 </dialog>
@@ -1403,16 +1416,26 @@ html body #ageGate button#ageOk{width:min(100%,320px);padding:14px;font-size:1.5
     [18, 'อย่าลืมตั้งใจอ่านหนังสือสอบนะหนุ่มๆ', '🫣'],
     [24, 'เห้ย!! อย่านอนดึก เดี๋ยวเรียนไม่รู้เรื่อง', '🤔'],
     [35, 'วัยทำงานเหมาะแก่การเล่นเกม ที่สุด', '👻'],
-    [200, 'ยินดีต้อนรับพวกคนแก่ยุคแรกเริ่ม 555', '🤶🏽🧑🏼‍🎄']
+    [100, 'ยินดีต้อนรับพวกคนแก่ยุคแรกเริ่ม 555', '🤶🏽🧑🏼‍🎄']
   ];
   let done = false;
-  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); $id('ageError').textContent = ''; });
+  const TOO_OLD = 'คุณแก่เกินไป เล่นไม่ได้';
+  const clearWarn = () => { input.classList.remove('too-old'); input.placeholder = ''; $id('ageError').textContent = ''; };
+  const warnOld = () => { input.value = ''; input.placeholder = TOO_OLD; input.classList.add('too-old'); $id('ageError').textContent = ''; };
+  input.addEventListener('input', () => {
+    // ตัวเลขและจุดทศนิยมได้หนึ่งจุด (รับจุลภาคเป็นจุดด้วย)
+    const [head, ...rest] = input.value.replace(/,/g, '.').replace(/[^\d.]/g, '').split('.');
+    input.value = rest.length ? head + '.' + rest.join('') : head;
+    clearWarn();
+    if (Number(input.value) > 100) warnOld();
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (done) return;
     const age = input.value === '' ? NaN : Number(input.value);
     const found = groups.find((g) => age <= g[0]);
-    if (!found) { $id('ageError').textContent = 'กรุณาใส่อายุ 0–200 ปี'; return; }
+    if (age > 100) { warnOld(); return; }
+    if (!found) { $id('ageError').textContent = 'กรุณาใส่อายุ 0–100 ปี'; return; }
     done = true;
     input.blur();
     form.hidden = true;
@@ -1426,6 +1449,28 @@ html body #ageGate button#ageOk{width:min(100%,320px);padding:14px;font-size:1.5
   gate.addEventListener('close', () => { if (!done) gate.showModal(); });
   gate.addEventListener('keydown', (e) => e.stopPropagation());
   gate.showModal();
+
+  // ไม่มีการแตะ/กด/เลื่อนนานเกิน 30 นาที ให้เริ่มแอปใหม่
+  const IDLE_MS = 30 * 60 * 1000;
+  let lastActive = Date.now();
+  // เกินเวลาแล้วรีโหลดทั้งแอป: ค่ากลับเป็นค่าเริ่มต้น และป้ายทั้งหมดขึ้นใหม่
+  let reloading = false;
+  const checkIdle = () => {
+    if (reloading || gate.open || Date.now() - lastActive < IDLE_MS) return;
+    reloading = true;
+    location.reload();
+  };
+  const onActive = () => { checkIdle(); lastActive = Date.now(); };
+  ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel', 'input'].forEach((t) =>
+    window.addEventListener(t, onActive, { capture: true, passive: true }));
+  gate.addEventListener('close', () => { lastActive = Date.now(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
+  window.addEventListener('focus', checkIdle);
+  setInterval(() => {
+    // การแตะในหน้าตรวจจับความเอียง (iframe) ไม่ส่งออกมา จึงนับว่ายังใช้งานอยู่
+    if (!document.hidden && document.documentElement.classList.contains('tilt-modal-open') && Date.now() - lastActive < IDLE_MS) lastActive = Date.now();
+    checkIdle();
+  }, 15000);
 })();
 </script>
 
@@ -4744,6 +4789,7 @@ function autoResetTilt() {
 
             /* ==================== INIT ==================== */
             initProtectedBrandLogo();
+            clearSavedState(); // เปิด/รีโหลดแอปใหม่ ให้เริ่มจากค่าเริ่มต้นเสมอ
             if (!loadState()) {
                 syncElevSignUI();
                 updateClubBadge(true);
