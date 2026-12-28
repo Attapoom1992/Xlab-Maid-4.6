@@ -3987,7 +3987,23 @@ html body #resultMetaRow{gap:3px 6px}
                     forca -= 0.9 * Math.max(0, t) / clubDist * 100;
                 }
 
-                // จูน Dunk 2W โปร 290 จากผลยิงจริง 2 เคส (หลุมต่ำ 12.45 และ 13.6 m พื้น 95%)
+                // จูนรอบ 29/12: Dunk 2W โปร 264 ผลยิงจริง แรงเกิน 12 / 2.9 / 0.5 หลา ที่ 167.45 / 186.84 / 225.16
+            // [แรงตีก่อนจูนรอบนี้, ค่าปรับเป็นหลา] ช่วง 197.95-222.91 คงค่าเดิมที่จูนไว้
+            if (profile.id === '264' && state.activeShot === 'dunk-2w') {
+                const pts = [[167.45, -12], [186.84, -2.9], [197.95, 0], [222.91, 0], [225.16, -0.5], [227.41, 0]];
+                const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
+                const yd = clubDist * forca / 100;
+                forca += curve(Math.min(227.41, Math.max(167.45, yd))) / clubDist * 100;
+            }
+
+            // จูนรอบ 29/12: Tomahawk 2W โปร 264 แรงเกิน 1.1 หลา ที่ 231.50 / จางเป็น 0 ที่ 216.55
+            if (profile.id === '264' && state.activeShot === 'tomahawk-2w') {
+                const yd = clubDist * forca / 100;
+                const t = Math.min(1, Math.max(0, (yd - 216.55) / (231.50 - 216.55)));
+                forca -= 1.1 * t / clubDist * 100;
+            }
+
+            // จูน Dunk 2W โปร 290 จากผลยิงจริง 2 เคส (หลุมต่ำ 12.45 และ 13.6 m พื้น 95%)
                 // เกจ 84.54% เลย 3.5 หลา (-1.14%) / เกจ 87.05% เลย 3.3 หลา (-1.07%)
                 // นอกช่วงจางเป็น 0 เมื่อเกจห่างออกไป 8% หรือหลุมไม่ต่ำ
                 if (profile.id === '290' && state.activeShot === 'dunk-2w') {
