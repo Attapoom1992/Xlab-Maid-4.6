@@ -4169,7 +4169,14 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                 if (profile.id === '290' && state.activeShot === 'dunk-1w' && elev < -20) {
                     const t = Math.min(1, Math.max(0, (forca - 55.15) / (60.22 - 55.15)));
                     const u = Math.min(1, (-20 - elev) / (79 - 20));
-                    forca += u * u * (3 - 2 * u) * (7.273 + t * (8.348 - 7.273));
+                    const w = u * u * (3 - 2 * u);
+                    forca += w * (7.273 + t * (8.348 - 7.273));
+                    // ลมขวางขวาแรง (7 m ผลยิงจริง): หัก 1.34 หลาที่ 214.32 และ 2.08 หลาที่ 225.48 / ลมขวางไม่เกิน 3 m ไม่แตะ
+                    const cross = Math.min(1, Math.max(0, (wLat - 3) / (6.85 - 3)));
+                    const far = Math.min(1, Math.max(0, (holeDist - 214.32) / (225.48 - 214.32)));
+                    // พื้น 98% (ผลยิงจริง 1 เคส): หัก 2.01 หลา / จางเป็น 0 ที่พื้น 100% และ 96%
+                    const wet = Math.max(0, 1 - Math.abs(lieFactor - 0.98) / 0.02);
+                    forca -= w * (cross * (1.34 + far * 0.74) + wet * 2.01) / clubDist * 100;
                 }
 
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
