@@ -1741,10 +1741,18 @@ html body #resultMetaRow{gap:3px 6px}
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>ช่วยระบุระยะ ความสูงหลุม แรงลม องศา ลูกเอียง ด้วยการอัปโหลดรูปภาพมุมสูง</span>
+                        <span>อัพเดตแรงตี Chronicle 1 Chaos สำหรับโปรไฟล์ 290 (ไม้ 290-299 หลา)</span>
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">2</span>
+                        <span>อัพเดตระบบอัปโหลดรูปภาพสำหรับมือถือแอนดรอยด์ (ถ้าตัวอ่านไม่อ่าน สามารถกรอกด้วยตัวเองได้)</span>
+                    </li>
+                    <li class="changelog-item">
+                        <span class="changelog-num">3</span>
+                        <span>ลูกเอียงจากตัวตรวจจับละเอียด 0.01-0.1 องศา แทบไม่มีผลใดๆ</span>
+                    </li>
+                    <li class="changelog-item">
+                        <span class="changelog-num">4</span>
                         <span>ส่วนที่ยังไม่ปรับปรุง
                             <span style="display:block;">1) Spike ทุกโปรไฟล์</span>
                             <span style="display:block;">2) Beam6i ทุกโปรไฟล์</span>
@@ -4177,6 +4185,16 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     // พื้น 98% (ผลยิงจริง 1 เคส): หัก 2.01 หลา / จางเป็น 0 ที่พื้น 100% และ 96%
                     const wet = Math.max(0, 1 - Math.abs(lieFactor - 0.98) / 0.02);
                     forca -= w * (cross * (1.34 + far * 0.74) + wet * 2.01) / clubDist * 100;
+                }
+
+                // จูน Dunk 1W โปร 290 หลุมต่ำมาก ลมขวางซ้าย 2 m (ผลยิงจริง 1 เคส 225.48 / -79.53): หัก 0.93 หลา
+                // จางเป็น 0 เมื่อลมขวางซ้ายเป็น 0 หรือ 4 m, ลมส่ง/ต้านเกิน 3 m, ระยะหลุมห่าง 11 y, ความสูงหลุมตั้งแต่ -65 m ขึ้นไป
+                if (profile.id === '290' && state.activeShot === 'dunk-1w' && elev < -65) {
+                    const left = Math.max(0, 1 - Math.abs(-wLat - 1.99) / 1.99);
+                    const calm = Math.max(0, Math.min(1, (3 - Math.abs(wVert)) / 2));
+                    const near = Math.max(0, 1 - Math.abs(holeDist - 225.48) / 11);
+                    const deep = Math.min(1, (-65 - elev) / (79 - 65));
+                    forca -= 0.93 * left * calm * near * deep / clubDist * 100;
                 }
 
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
