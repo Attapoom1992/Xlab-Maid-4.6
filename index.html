@@ -1528,7 +1528,6 @@ html body #resultMetaRow{gap:3px 6px}
                                         <button type="button" class="weather-opt" data-weather-opt="night" aria-pressed="false">🌙 กลางคืน</button>
                                     </div>
                                 </details>
-                                <button type="button" id="openGuideBtn" class="sub-box rounded-xl border w-full text-left px-2.5 py-2 text-xs font-bold">วิธีระบุระยะอัตโนมัติ</button>
                                 <button type="button" id="openChangelogBtn" class="sub-box rounded-xl border w-full text-left px-2.5 py-2 text-xs font-bold">สิ่งที่เปลี่ยน</button>
                             </div>
                         </details>
@@ -1736,19 +1735,11 @@ html body #resultMetaRow{gap:3px 6px}
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>อัพเดตแรงตี Chronicle 1 Chaos สำหรับโปรไฟล์ 290 (ไม้ 290-299 หลา)</span>
+                        <span>อัพเดตแรงตี Chronicle 1 Chaos ของโปรไฟล์264 (ไม้ 260-269 หลา) และโปรไฟล์290 (ไม้290-299 หลา)</span>
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">2</span>
-                        <span>ลูกเอียงจากตัวตรวจจับละเอียด 0.01-0.1 องศา แทบไม่มีผลใดๆ</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">3</span>
-                        <span>ส่วนที่ยังไม่ปรับปรุง
-                            <span style="display:block;">1) Spike ทุกโปรไฟล์</span>
-                            <span style="display:block;">2) Beam6i ทุกโปรไฟล์</span>
-                            <span style="display:block;">3) แรงตีทุกท่าตี โปรไฟล์ 280 และ 300+8</span>
-                        </span>
+                        <span>ถอดระบบตรวจจับภาพสนามอัตโนมัติออก เพราะทำงานบนโทรศัพท์มือถือไม่เสถียร</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -4247,6 +4238,30 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     forca += chronicle264(elev, wLat, wVert) * chronicleAt(holeDist, [0.5, 0, -0.4]) / clubDist * 100;
                 }
 
+                // จูนรอบ 29/12: Dunk 1W โปร 264 หลุมต่ำมาก จาก Chronicle 1 Chaos ผลยิงจริง 11 เคส
+                // ลาย C: ลดรวมประมาณ 13.7% แล้วเก็บส่วนต่างตามลม / แรงตี: ปรับเป็นหลาตามลม
+                // เต็มค่าที่ -79 m ลงไป จางเป็น 0 ที่ -20 m (หลุมราบ/ขึ้นเนินไม่เปลี่ยน)
+                if (xl && profile.id === '264' && state.activeShot === 'dunk-1w' && elev < -20) {
+                    // [ลมข้าง (+ขวา), ลมตามแนว (+ส่ง), ค่าปรับลาย, ค่าปรับแรงตีเป็นหลา]
+                    const pts = [[1.462, 4.782, 0.01615, 3.9497], [1.277, 4.834, 0.01009, -3.8102], [1.116, 4.874, -0.00915, -1.2858], [-1.367, 1.46, -0.00829, -1.1859], [-1.399, 1.429, 0.00092, 1.423], [-0.734, -0.679, -0.00679, -0.7839], [-4.992, 0.279, 0.08296, 0.1676], [-5.0, -0.07, -0.03844, 0.2544], [-5.79, -3.935, -0.25701, 1.9306], [-5.553, -4.261, 0.23261, -1.5668], [-3.069, 6.292, 0.01391, 0.8842]];
+                    const u = Math.min(1, (-20 - elev) / (79 - 20));
+                    const w = u * u * (3 - 2 * u);
+                    let cAdj = -0.13713, ydAdj = 0;
+                    for (const [lat, along, a, p] of pts) {
+                        const d2 = (wLat - lat) ** 2 + (wVert - along) ** 2;
+                        cAdj += a * Math.exp(-d2 / 9);
+                        ydAdj += p * Math.exp(-d2 / 12.25);
+                    }
+                    xl.lineC *= 1 + w * cAdj;
+                    forca += w * ydAdj / clubDist * 100;
+                    // เคส 12 (225.48 ลม 7 m ส่งเฉียงซ้าย 25.1° เลยหลุม 1.55 หลา): หัก 2.57 หลา
+                    // ลมเดียวกับเคส 11 แต่ระยะต่างกัน จึงแยกตามระยะ: 214.32 ลงไป = 0, เต็มค่าที่ 225.48, จางเป็น 0 ที่ 236.48
+                    const s01 = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+                    const far = s01((holeDist - 214.32) / (225.48 - 214.32)) * s01((236.48 - holeDist) / 11);
+                    const near = s01(1 - Math.abs(wLat + 2.97) / 3) * s01(1 - Math.abs(wVert - 6.34) / 3);
+                    forca -= w * far * near * 2.57 / clubDist * 100;
+                }
+
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
                 const pbOffset = wLat * hwi;
                 // 264 และ 274 ตาม Excel: ลาย C = ค่าเบี่ยง, ลาย PB = ลาย C / ค่าคงที่ PB
@@ -5640,180 +5655,5 @@ function shotBall(d,W,H,u,sx,sy){const E=[];
     else if(typeof e.data.tilt==='string'&&line!==undefined&&(curve||e.data.tilt===''))$('slopeIframe').contentWindow.setShotAngle(line);});
 })();
 </script>
-    <!-- แกลเลอรี: วิธีระบุระยะอัตโนมัติ -->
-    <dialog id="guideDialog" aria-label="วิธีระบุระยะอัตโนมัติ">
-        <button type="button" id="guideCloseBtn" aria-label="ปิดหน้าต่าง">&times;</button>
-        <div class="guide-frame">
-            <div class="guide-stage">
-                <img id="guideImg" alt="">
-                <span id="guideStatus" role="status"></span>
-                <button type="button" id="guidePrevBtn" class="guide-nav" aria-label="รูปก่อนหน้า">&#9664;&#xFE0E;</button>
-                <button type="button" id="guideNextBtn" class="guide-nav" aria-label="รูปถัดไป">&#9654;&#xFE0E;</button>
-                <div class="guide-zoom">
-                    <button type="button" id="guideZoomInBtn" aria-label="ซูมเข้า">&#128269;+</button>
-                    <button type="button" id="guideZoomOutBtn" aria-label="ซูมออก">&#128269;&minus;</button>
-                </div>
-            </div>
-            <div id="guideCount" aria-live="polite"></div>
-        </div>
-    </dialog>
-    <style>
-        #guideDialog { position:fixed; inset:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:rgba(0,0,0,.94); color:#fff; overflow:hidden; }
-        #guideDialog[open] { display:flex; align-items:center; justify-content:center; }
-        #guideDialog .guide-frame { display:flex; flex-direction:column; width:min(100vw, calc((100vh - 44px) * 16 / 9)); width:min(100vw, calc((100dvh - 44px) * 16 / 9)); aspect-ratio:auto; }
-        #guideDialog .guide-stage { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:2px solid rgba(255,255,255,.35); box-sizing:border-box; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-        #guideImg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-        #guideDialog .guide-zoom { position:absolute; right:6px; bottom:6px; display:flex; flex-direction:column; gap:4px; }
-        #guideDialog .guide-zoom button { width:44px; height:34px; font-size:14px; font-weight:800; }
-        #guideDialog .guide-zoom button:disabled { opacity:.4; cursor:default; }
-        #guideStatus { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 56px; text-align:center; font-size:13px; pointer-events:none; }
-        #guideCount { height:40px; line-height:40px; text-align:center; font-size:16px; font-weight:800; }
-        #guideDialog button { border:0; color:#fff; background:rgba(0,0,0,.55); border-radius:999px; cursor:pointer; touch-action:manipulation; }
-        #guideDialog .guide-nav { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; font-size:20px; }
-        #guidePrevBtn { left:8px; } #guideNextBtn { right:8px; }
-        #guideCloseBtn { position:absolute; z-index:1; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:40px; height:40px; font-size:26px; line-height:1; }
-    </style>
-    <script>
-    (function () {
-        const base = 'https://raw.githubusercontent.com/Attapoom1992/-Xlab/refs/heads/main/';
-        const pics = ['IMG_2400.png', 'IMG_2401.png', 'IMG_2402.png'].map(n => base + n);
-        const $ = id => document.getElementById(id);
-        const dlg = $('guideDialog'), img = $('guideImg'), status = $('guideStatus');
-        let i = 0, shown = 0, blobUrl = '';
-        // เก็บรูปไว้ในเครื่อง (ใช้แคชชุดเดียวกับตัวแอป) เปิดดูได้แม้ไม่มีเน็ต
-        const CACHE_NAME = 'X-Lab maid cache file';
-        const openCache = async () => {
-            if (!('caches' in window)) throw new Error('no cache');
-            const cache = await caches.open(CACHE_NAME);
-            // ย้ายรูปที่เคยเก็บไว้ที่เดิมมาที่ใหม่
-            for (const name of ['xlab-maid-v2', 'X-Lab maid catch file']) {
-                if (!(await caches.has(name))) continue;
-                const old = await caches.open(name);
-                for (const url of pics) {
-                    const hit = await old.match(url);
-                    if (!hit) continue;
-                    if (!(await cache.match(url))) await cache.put(url, hit);
-                    await old.delete(url);
-                }
-                await caches.delete(name);
-            }
-            return cache;
-        };
-        const download = async (cache, url) => {
-            const res = await fetch(url, { mode: 'cors', cache: 'no-cache' });
-            if (res.ok) await cache.put(url, res); // โหลดไม่สำเร็จจะคงรูปเดิมไว้
-        };
-        let syncing = false;
-        const syncPics = async () => {
-            if (syncing || !navigator.onLine) return;
-            syncing = true;
-            try {
-                const cache = await openCache();
-                await Promise.allSettled(pics.map(url => download(cache, url)));
-            } catch (e) {
-            } finally { syncing = false; }
-        };
-        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-        syncPics();
-        window.addEventListener('online', syncPics);
-        const source = async url => {
-            try {
-                const hit = await (await openCache()).match(url);
-                if (hit) return URL.createObjectURL(await hit.blob());
-            } catch (e) {}
-            return url;
-        };
-        // ซูมและเลื่อนรูป: ถ่าง/บีบนิ้ว, ลากนิ้วหรือเมาส์, ล้อเมาส์, ปุ่มแว่นขยาย
-        const stage = img.parentNode, MAX = 5;
-        let z = 1, x = 0, y = 0;
-        const apply = () => {
-            const w = stage.clientWidth, h = stage.clientHeight;
-            const fit = img.naturalWidth ? Math.min(w / img.naturalWidth, h / img.naturalHeight) : 0;
-            const mx = Math.max(0, (img.naturalWidth * fit * z - w) / 2);
-            const my = Math.max(0, (img.naturalHeight * fit * z - h) / 2);
-            x = Math.min(mx, Math.max(-mx, x));
-            y = Math.min(my, Math.max(-my, y));
-            img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')';
-            stage.style.cursor = z > 1 ? 'grab' : 'default';
-            $('guideZoomInBtn').disabled = z >= MAX;
-            $('guideZoomOutBtn').disabled = z <= 1;
-        };
-        // พิกัดเทียบกับกึ่งกลางกรอบ เพื่อให้ซูมเข้าหาจุดที่นิ้ว/เมาส์ชี้อยู่
-        const local = (cx, cy) => { const r = stage.getBoundingClientRect(); return { x: cx - r.left - r.width / 2, y: cy - r.top - r.height / 2 }; };
-        const zoomTo = (next, p = { x: 0, y: 0 }) => {
-            next = Math.min(MAX, Math.max(1, next));
-            x = p.x - (p.x - x) * next / z;
-            y = p.y - (p.y - y) * next / z;
-            z = next;
-            apply();
-        };
-        const reset = () => { z = 1; x = y = 0; apply(); };
-        const fingers = new Map();
-        const pair = () => {
-            const [a, b] = [...fingers.values()];
-            return { d: Math.hypot(a.x - b.x, a.y - b.y), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-        };
-        stage.addEventListener('pointerdown', e => {
-            if (e.target.closest('button')) return;
-            stage.setPointerCapture(e.pointerId);
-            fingers.set(e.pointerId, local(e.clientX, e.clientY));
-        });
-        stage.addEventListener('pointermove', e => {
-            const prev = fingers.get(e.pointerId);
-            if (!prev) return;
-            const now = local(e.clientX, e.clientY);
-            if (fingers.size === 1) {
-                x += now.x - prev.x; y += now.y - prev.y;
-                fingers.set(e.pointerId, now);
-                apply();
-                return;
-            }
-            const before = pair();
-            fingers.set(e.pointerId, now);
-            const after = pair();
-            x += after.m.x - before.m.x; y += after.m.y - before.m.y;
-            zoomTo(before.d ? z * after.d / before.d : z, after.m);
-        });
-        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => stage.addEventListener(t, e => fingers.delete(e.pointerId)));
-        stage.addEventListener('wheel', e => {
-            e.preventDefault();
-            zoomTo(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), local(e.clientX, e.clientY));
-        }, { passive: false });
-        $('guideZoomInBtn').addEventListener('click', () => zoomTo(z * 1.5));
-        $('guideZoomOutBtn').addEventListener('click', () => zoomTo(z / 1.5));
-        window.addEventListener('resize', () => { if (dlg.open) apply(); });
-        dlg.addEventListener('close', () => fingers.clear());
-        const show = async n => {
-            i = (n + pics.length) % pics.length; // วนซ้ำ ไม่มีจุดเริ่มต้น/สิ้นสุด
-            fingers.clear();
-            reset();
-            status.textContent = 'กำลังโหลดรูป…';
-            img.style.visibility = 'hidden';
-            img.alt = 'วิธีระบุระยะอัตโนมัติ รูปที่ ' + (i + 1);
-            $('guideCount').textContent = (i + 1) + '/' + pics.length;
-            const turn = ++shown;
-            const src = await source(pics[i]);
-            if (turn !== shown) { if (src.startsWith('blob:')) URL.revokeObjectURL(src); return; }
-            if (blobUrl) URL.revokeObjectURL(blobUrl);
-            blobUrl = src.startsWith('blob:') ? src : '';
-            img.src = src;
-        };
-        img.addEventListener('load', () => { status.textContent = ''; img.style.visibility = 'visible'; reset(); });
-        img.addEventListener('error', () => { status.textContent = 'โหลดรูปไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'; });
-        $('openGuideBtn').addEventListener('click', () => {
-            const s = $('settingsDialog');
-            if (s && s.open) s.close();
-            show(0);
-            dlg.showModal();
-        });
-        $('guidePrevBtn').addEventListener('click', () => show(i - 1));
-        $('guideNextBtn').addEventListener('click', () => show(i + 1));
-        $('guideCloseBtn').addEventListener('click', () => dlg.close());
-        dlg.addEventListener('keydown', e => {
-            if (e.key === 'ArrowLeft') show(i - 1);
-            if (e.key === 'ArrowRight') show(i + 1);
-        });
-    })();
-    </script>
 </body>
 </html>
