@@ -5733,14 +5733,45 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
         const pics = ['IMG_2400.png', 'IMG_2401.png', 'IMG_2402.png'].map(n => base + n);
         const $ = id => document.getElementById(id);
         const dlg = $('guideDialog'), img = $('guideImg'), status = $('guideStatus');
-        let i = 0;
-        const show = n => {
+        let i = 0, shown = 0, blobUrl = '';
+        // เก็บรูปไว้ในเครื่อง (ใช้แคชชุดเดียวกับตัวแอป) เปิดดูได้แม้ไม่มีเน็ต
+        const openCache = () => ('caches' in window ? caches.open('xlab-maid-v2') : Promise.reject(new Error('no cache')));
+        const download = async (cache, url) => {
+            const res = await fetch(url, { mode: 'cors', cache: 'no-cache' });
+            if (res.ok) await cache.put(url, res); // โหลดไม่สำเร็จจะคงรูปเดิมไว้
+        };
+        let syncing = false;
+        const syncPics = async () => {
+            if (syncing || !navigator.onLine) return;
+            syncing = true;
+            try {
+                const cache = await openCache();
+                await Promise.allSettled(pics.map(url => download(cache, url)));
+            } catch (e) {
+            } finally { syncing = false; }
+        };
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        syncPics();
+        window.addEventListener('online', syncPics);
+        const source = async url => {
+            try {
+                const hit = await (await openCache()).match(url);
+                if (hit) return URL.createObjectURL(await hit.blob());
+            } catch (e) {}
+            return url;
+        };
+        const show = async n => {
             i = (n + pics.length) % pics.length; // วนซ้ำ ไม่มีจุดเริ่มต้น/สิ้นสุด
             status.textContent = 'กำลังโหลดรูป…';
             img.style.visibility = 'hidden';
             img.alt = 'วิธีระบุระยะอัตโนมัติ รูปที่ ' + (i + 1);
-            img.src = pics[i];
             $('guideCount').textContent = (i + 1) + '/' + pics.length;
+            const turn = ++shown;
+            const src = await source(pics[i]);
+            if (turn !== shown) { if (src.startsWith('blob:')) URL.revokeObjectURL(src); return; }
+            if (blobUrl) URL.revokeObjectURL(blobUrl);
+            blobUrl = src.startsWith('blob:') ? src : '';
+            img.src = src;
         };
         img.addEventListener('load', () => { status.textContent = ''; img.style.visibility = 'visible'; });
         img.addEventListener('error', () => { status.textContent = 'โหลดรูปไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'; });
