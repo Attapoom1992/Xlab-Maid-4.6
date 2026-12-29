@@ -4136,7 +4136,19 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     // จูน 29-12 รอบ 3: ขาด 0.5 หลา 2 เคส (197.71 ขึ้น 2.05 / 214.57 ลง 2.20) เส้นโค้งเรียบ
                     const bump = (g0, e0) => Math.exp(-(((forca - g0) / 3) ** 2) - (((elev - e0) / 1.8) ** 2));
                     const fix3 = 0.171 * fw * (bump(82.47, 2.05) + bump(85.26, -2.2));
-                    forca += tune290Dunk1W(forca) + tune290Dunk1WDownhill(forca, elev) + fix + fix2 + fix3; // เส้นโค้ง PCHIP + ลงเนิน
+                    let tune = tune290Dunk1W(forca);
+                    // หลุมต่ำมาก: โค้งเรียบผ่านจุดหลุม 214.32 และ 225.48 ตรงตามค่าเดิมทุกลม
+                    if (elev < -20 && shotEval) {
+                        const gaugeAt = (h) => shotEval(state.activeShot, h, elev, windSpeed, state.windDeg, lieFactor).forca;
+                        const gB = gaugeAt(214.32), gA = gaugeAt(225.48);
+                        if (gB > 55 && gA > gB && gA < 68.4 && forca < 68.9) {
+                            const pts = [[55, tune290Dunk1W(55)], [gB, tune290Dunk1W(gB)], [gA, tune290Dunk1W(gA)], [68.9, -2.28], [70.26, -1.77], [76.34, -0.51]];
+                            const smooth = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]))(Math.max(55, forca));
+                            const u = Math.min(1, (-20 - elev) / (79 - 20));
+                            tune += u * u * (3 - 2 * u) * (smooth - tune);
+                        }
+                    }
+                    forca += tune + tune290Dunk1WDownhill(forca, elev) + fix + fix2 + fix3; // เส้นโค้ง PCHIP + ลงเนิน
                 }
 
                 // จูน Dunk 2W โปร 274 จากผลยิงจริงหน้าไม้ 274 (7 เคส) [เกจก่อนจูน %, ค่าปรับ %]
@@ -4184,17 +4196,17 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     const far = Math.min(1, Math.max(0, (holeDist - 214.32) / (225.48 - 214.32)));
                     // พื้น 98% (ผลยิงจริง 1 เคส): หัก 2.01 หลา / จางเป็น 0 ที่พื้น 100% และ 96%
                     const wet = Math.max(0, 1 - Math.abs(lieFactor - 0.98) / 0.02);
-                    forca -= w * (cross * (1.34 + far * 0.74) + wet * 2.01) / clubDist * 100;
+                    forca -= w * (cross * (1.34 + far * far * (3 - 2 * far) * 0.74) + wet * 2.01) / clubDist * 100;
                 }
 
-                // จูน Dunk 1W โปร 290 หลุมต่ำมาก ลมขวางซ้าย 2 m (ผลยิงจริง 1 เคส 225.48 / -79.53): หัก 1.98 หลา
+                // จูน Dunk 1W โปร 290 หลุมต่ำมาก ลมขวางซ้าย 2 m (ผลยิงจริง 1 เคส 225.48 / -79.53): หัก 2.29 หลา
                 // จางเป็น 0 เมื่อลมขวางซ้ายเป็น 0 หรือ 4 m, ลมส่ง/ต้านเกิน 3 m, ระยะหลุมห่าง 11 y, ความสูงหลุมตั้งแต่ -65 m ขึ้นไป
                 if (profile.id === '290' && state.activeShot === 'dunk-1w' && elev < -65) {
                     const left = Math.max(0, 1 - Math.abs(-wLat - 1.99) / 1.99);
                     const calm = Math.max(0, Math.min(1, (3 - Math.abs(wVert)) / 2));
                     const near = Math.max(0, 1 - Math.abs(holeDist - 225.48) / 11);
                     const deep = Math.min(1, (-65 - elev) / (79 - 65));
-                    forca -= 1.98 * left * calm * near * deep / clubDist * 100;
+                    forca -= 2.29 * left * calm * near * near * (3 - 2 * near) * deep / clubDist * 100;
                 }
 
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
