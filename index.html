@@ -1808,6 +1808,29 @@ html body #resultMetaRow{gap:3px 6px}
                 }
             }
 
+            let offlineReady = false;
+            function showState() {
+                if (!navigator.onLine) {
+                    if (offlineReady) setBadgeState('offline', 'โหมดออฟไลน์', 'ทำงานออฟไลน์ได้');
+                    else setBadgeState('offline', 'ใช้ออฟไลน์ไม่ได้', 'ต่อเน็ตเพื่อโหลดให้ครบก่อน');
+                } else if (offlineReady) setBadgeState('ready', 'พร้อมใช้ออฟไลน์ 100%', 'แคชระบบครบถ้วนแล้ว');
+                else setBadgeState('caching', 'ยังไม่พร้อมออฟไลน์', 'โหลดไฟล์ไม่ครบ ลองเปิดใหม่ขณะมีเน็ต');
+            }
+
+            // ให้ sw.js เติมไฟล์ที่ขาด แล้วตอบว่าครบหรือไม่
+            async function verifyAssets() {
+                const reg = await navigator.serviceWorker.ready;
+                const repair = !window.tailwind && navigator.onLine;
+                const ready = await new Promise((resolve) => {
+                    const channel = new MessageChannel();
+                    const timer = setTimeout(() => resolve(false), 30000);
+                    channel.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data.ready); };
+                    reg.active.postMessage({ type: 'ensure', repair }, [channel.port2]);
+                });
+                offlineReady = ready && !!window.tailwind && runningVersion !== null;
+                showState();
+            }
+
             async function initCache() {
                 if (!('serviceWorker' in navigator) || !('caches' in window) || !/^https?:$/.test(location.protocol)) {
                     setBadgeState('offline', 'ใช้ออฟไลน์ไม่ได้', 'ต้องเปิดผ่าน https');
@@ -1823,7 +1846,9 @@ html body #resultMetaRow{gap:3px 6px}
                         saved = await cache.match(PAGE_URL);
                     }
                     runningVersion = await saved.text();
-                    setBadgeState('ready', 'พร้อมใช้ออฟไลน์ 100%', 'แคชระบบครบถ้วนแล้ว');
+                    await verifyAssets();
+                    navigator.serviceWorker.addEventListener('controllerchange', verifyAssets);
+                    window.addEventListener('online', verifyAssets);
                     checkForUpdate();
                 } catch (e) {
                     setBadgeState('offline', 'ใช้ออฟไลน์ไม่ได้', 'ติดตั้งระบบแคชไม่สำเร็จ');
@@ -1837,12 +1862,8 @@ html body #resultMetaRow{gap:3px 6px}
             document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.documentElement.classList.contains('tilt-modal-open')) checkForUpdate(); });
             window.addEventListener('online', checkForUpdate);
 
-            window.addEventListener('online', () => {
-                setBadgeState('ready', 'พร้อมใช้ออฟไลน์ 100%', 'แคชระบบครบถ้วนแล้ว');
-            });
-            window.addEventListener('offline', () => {
-                setBadgeState('offline', 'โหมดออฟไลน์', 'ทำงานออฟไลน์ 100%');
-            });
+            window.addEventListener('online', showState);
+            window.addEventListener('offline', showState);
         })();
     </script>
 
@@ -5674,7 +5695,7 @@ function shotBall(d,W,H,u,sx,sy){const E=[];
                     if (!(await cache.match(url))) await cache.put(url, hit);
                     await old.delete(url);
                 }
-                if (name === 'X-Lab maid catch file') await caches.delete(name);
+                await caches.delete(name);
             }
             return cache;
         };
