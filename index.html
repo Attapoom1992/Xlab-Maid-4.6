@@ -5710,6 +5710,10 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
                 <span id="guideStatus" role="status"></span>
                 <button type="button" id="guidePrevBtn" class="guide-nav" aria-label="รูปก่อนหน้า">&#9664;&#xFE0E;</button>
                 <button type="button" id="guideNextBtn" class="guide-nav" aria-label="รูปถัดไป">&#9654;&#xFE0E;</button>
+                <div class="guide-zoom">
+                    <button type="button" id="guideZoomInBtn" aria-label="ซูมเข้า">&#128269;+</button>
+                    <button type="button" id="guideZoomOutBtn" aria-label="ซูมออก">&#128269;&minus;</button>
+                </div>
             </div>
             <div id="guideCount" aria-live="polite"></div>
         </div>
@@ -5718,8 +5722,11 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
         #guideDialog { position:fixed; inset:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:rgba(0,0,0,.94); color:#fff; overflow:hidden; }
         #guideDialog[open] { display:flex; align-items:center; justify-content:center; }
         #guideDialog .guide-frame { display:flex; flex-direction:column; width:min(100vw, calc((100vh - 44px) * 16 / 9)); width:min(100vw, calc((100dvh - 44px) * 16 / 9)); aspect-ratio:auto; }
-        #guideDialog .guide-stage { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:2px solid rgba(255,255,255,.35); box-sizing:border-box; }
-        #guideImg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+        #guideDialog .guide-stage { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:2px solid rgba(255,255,255,.35); box-sizing:border-box; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+        #guideImg { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+        #guideDialog .guide-zoom { position:absolute; right:6px; bottom:6px; display:flex; flex-direction:column; gap:4px; }
+        #guideDialog .guide-zoom button { width:44px; height:34px; font-size:14px; font-weight:800; }
+        #guideDialog .guide-zoom button:disabled { opacity:.4; cursor:default; }
         #guideStatus { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 56px; text-align:center; font-size:13px; pointer-events:none; }
         #guideCount { height:40px; line-height:40px; text-align:center; font-size:16px; font-weight:800; }
         #guideDialog button { border:0; color:#fff; background:rgba(0,0,0,.55); border-radius:999px; cursor:pointer; touch-action:manipulation; }
@@ -5735,7 +5742,24 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
         const dlg = $('guideDialog'), img = $('guideImg'), status = $('guideStatus');
         let i = 0, shown = 0, blobUrl = '';
         // เก็บรูปไว้ในเครื่อง (ใช้แคชชุดเดียวกับตัวแอป) เปิดดูได้แม้ไม่มีเน็ต
-        const openCache = () => ('caches' in window ? caches.open('xlab-maid-v2') : Promise.reject(new Error('no cache')));
+        const CACHE_NAME = 'X-Lab maid cache file';
+        const openCache = async () => {
+            if (!('caches' in window)) throw new Error('no cache');
+            const cache = await caches.open(CACHE_NAME);
+            // ย้ายรูปที่เคยเก็บไว้ที่เดิมมาที่ใหม่
+            for (const name of ['xlab-maid-v2', 'X-Lab maid catch file']) {
+                if (!(await caches.has(name))) continue;
+                const old = await caches.open(name);
+                for (const url of pics) {
+                    const hit = await old.match(url);
+                    if (!hit) continue;
+                    if (!(await cache.match(url))) await cache.put(url, hit);
+                    await old.delete(url);
+                }
+                if (name === 'X-Lab maid catch file') await caches.delete(name);
+            }
+            return cache;
+        };
         const download = async (cache, url) => {
             const res = await fetch(url, { mode: 'cors', cache: 'no-cache' });
             if (res.ok) await cache.put(url, res); // โหลดไม่สำเร็จจะคงรูปเดิมไว้
@@ -5760,8 +5784,70 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
             } catch (e) {}
             return url;
         };
+        // ซูมและเลื่อนรูป: ถ่าง/บีบนิ้ว, ลากนิ้วหรือเมาส์, ล้อเมาส์, ปุ่มแว่นขยาย
+        const stage = img.parentNode, MAX = 5;
+        let z = 1, x = 0, y = 0;
+        const apply = () => {
+            const w = stage.clientWidth, h = stage.clientHeight;
+            const fit = img.naturalWidth ? Math.min(w / img.naturalWidth, h / img.naturalHeight) : 0;
+            const mx = Math.max(0, (img.naturalWidth * fit * z - w) / 2);
+            const my = Math.max(0, (img.naturalHeight * fit * z - h) / 2);
+            x = Math.min(mx, Math.max(-mx, x));
+            y = Math.min(my, Math.max(-my, y));
+            img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')';
+            stage.style.cursor = z > 1 ? 'grab' : 'default';
+            $('guideZoomInBtn').disabled = z >= MAX;
+            $('guideZoomOutBtn').disabled = z <= 1;
+        };
+        // พิกัดเทียบกับกึ่งกลางกรอบ เพื่อให้ซูมเข้าหาจุดที่นิ้ว/เมาส์ชี้อยู่
+        const local = (cx, cy) => { const r = stage.getBoundingClientRect(); return { x: cx - r.left - r.width / 2, y: cy - r.top - r.height / 2 }; };
+        const zoomTo = (next, p = { x: 0, y: 0 }) => {
+            next = Math.min(MAX, Math.max(1, next));
+            x = p.x - (p.x - x) * next / z;
+            y = p.y - (p.y - y) * next / z;
+            z = next;
+            apply();
+        };
+        const reset = () => { z = 1; x = y = 0; apply(); };
+        const fingers = new Map();
+        const pair = () => {
+            const [a, b] = [...fingers.values()];
+            return { d: Math.hypot(a.x - b.x, a.y - b.y), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+        };
+        stage.addEventListener('pointerdown', e => {
+            if (e.target.closest('button')) return;
+            stage.setPointerCapture(e.pointerId);
+            fingers.set(e.pointerId, local(e.clientX, e.clientY));
+        });
+        stage.addEventListener('pointermove', e => {
+            const prev = fingers.get(e.pointerId);
+            if (!prev) return;
+            const now = local(e.clientX, e.clientY);
+            if (fingers.size === 1) {
+                x += now.x - prev.x; y += now.y - prev.y;
+                fingers.set(e.pointerId, now);
+                apply();
+                return;
+            }
+            const before = pair();
+            fingers.set(e.pointerId, now);
+            const after = pair();
+            x += after.m.x - before.m.x; y += after.m.y - before.m.y;
+            zoomTo(before.d ? z * after.d / before.d : z, after.m);
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => stage.addEventListener(t, e => fingers.delete(e.pointerId)));
+        stage.addEventListener('wheel', e => {
+            e.preventDefault();
+            zoomTo(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), local(e.clientX, e.clientY));
+        }, { passive: false });
+        $('guideZoomInBtn').addEventListener('click', () => zoomTo(z * 1.5));
+        $('guideZoomOutBtn').addEventListener('click', () => zoomTo(z / 1.5));
+        window.addEventListener('resize', () => { if (dlg.open) apply(); });
+        dlg.addEventListener('close', () => fingers.clear());
         const show = async n => {
             i = (n + pics.length) % pics.length; // วนซ้ำ ไม่มีจุดเริ่มต้น/สิ้นสุด
+            fingers.clear();
+            reset();
             status.textContent = 'กำลังโหลดรูป…';
             img.style.visibility = 'hidden';
             img.alt = 'วิธีระบุระยะอัตโนมัติ รูปที่ ' + (i + 1);
@@ -5773,7 +5859,7 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
             blobUrl = src.startsWith('blob:') ? src : '';
             img.src = src;
         };
-        img.addEventListener('load', () => { status.textContent = ''; img.style.visibility = 'visible'; });
+        img.addEventListener('load', () => { status.textContent = ''; img.style.visibility = 'visible'; reset(); });
         img.addEventListener('error', () => { status.textContent = 'โหลดรูปไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'; });
         $('openGuideBtn').addEventListener('click', () => {
             const s = $('settingsDialog');
