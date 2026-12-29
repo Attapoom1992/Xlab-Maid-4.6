@@ -1817,7 +1817,7 @@ html body #resultMetaRow{gap:3px 6px}
                 try {
                     await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
                     await navigator.serviceWorker.ready;
-                    const cache = await caches.open('xlab-maid-v2');
+                    const cache = await caches.open('xlab-maid-v3');
                     let saved = await cache.match(PAGE_URL);
                     if (!saved) {
                         await cache.add(PAGE_URL);
@@ -4161,6 +4161,15 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     const tailK = Math.min(1, Math.max(0, (wVert - 2) / (7.05 - 2)));
                     const deepK = Math.min(1, (-65 - elev) / (79 - 65));
                     forca += 4.6 * tailK * deepK / clubDist * 100;
+                }
+
+                // จูน Dunk 1W โปร 290 หลุมต่ำมาก Chronicle 1 Chaos (ผลยิงจริง 2 เคส หน้าไม้ 293)
+                // [เกจก่อนจูน %, ค่าบวกเพิ่ม %] ระหว่างจุดไล่เส้นตรง นอกช่วงคงค่าปลาย
+                // หลุมตั้งแต่ -20 m ขึ้นไปไม่แตะ / โค้งเรียบจนเต็มค่าที่ -79 m
+                if (profile.id === '290' && state.activeShot === 'dunk-1w' && elev < -20) {
+                    const t = Math.min(1, Math.max(0, (forca - 55.15) / (60.22 - 55.15)));
+                    const u = Math.min(1, (-20 - elev) / (79 - 20));
+                    forca += u * u * (3 - 2 * u) * (7.137 + t * (8.143 - 7.137));
                 }
 
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));

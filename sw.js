@@ -1,5 +1,5 @@
 // X-Lab maid: แคชออฟไลน์ (วางไว้โฟลเดอร์เดียวกับ index.html)
-const CACHE = 'xlab-maid-v2';
+const CACHE = 'xlab-maid-v3';
 const ASSETS = [
   'https://cdn.tailwindcss.com/',
   'https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Prompt:wght@400;500;600;700&display=swap'
