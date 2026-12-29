@@ -3996,6 +3996,18 @@ html body #resultMetaRow{gap:3px 6px}
                 forca += curve(Math.min(227.41, Math.max(167.45, yd))) / clubDist * 100;
             }
 
+            // จูนรอบ 29/12 (ชุด R1-R16): Dunk 2W โปร 264 เส้นโค้งเรียบ หน่วยเป็นหลาของแรงตี
+            // ชั้น 1 ตามแรงตีก่อนจูนรอบนี้ (ต่ำกว่า 161.56 คงค่า / 222 ขึ้นไปไม่แตะ)
+            // ชั้น 2 หลุมต่ำ: เริ่มที่ -10 m เต็มค่าที่ -20 m และเบาลงเมื่อแรงตีสูง (205 ถึง 241)
+            if (profile.id === '264' && state.activeShot === 'dunk-2w' && forca > 0) {
+                const base = createPchipInterpolator([161.56, 181.13, 189, 196, 204, 212, 222], [9.3, 1.6, 1.69, 1.15, 0.91, 0.39, 0]);
+                const down = createPchipInterpolator([10, 11, 14, 17, 20], [0, 0.8, 1.91, 2.48, 2.8]);
+                const fade = createPchipInterpolator([205, 215, 226, 241], [1, 0.79, 0.42, 0.3]);
+                const yd = clubDist * forca / 100;
+                forca += (base(Math.min(222, Math.max(161.56, yd)))
+                    + down(Math.min(20, Math.max(10, -elev))) * fade(Math.min(241, Math.max(205, yd)))) / clubDist * 100;
+            }
+
             // จูนรอบ 29/12: Tomahawk 2W โปร 264 แรงเกิน 1.1 หลา ที่ 231.50 / จางเป็น 0 ที่ 216.55
             if (profile.id === '264' && state.activeShot === 'tomahawk-2w') {
                 const yd = clubDist * forca / 100;
