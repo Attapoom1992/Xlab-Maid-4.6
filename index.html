@@ -1610,12 +1610,7 @@ html body #resultMetaRow{gap:3px 6px}
                             <div class="flex items-stretch gap-2">
 <div class="flex-1 min-w-0"><input id="inputBaseClubDist" type="text" inputmode="numeric" value="293"
                                 class="num-input w-full px-3 py-1.5 rounded-lg border font-mono text-xl font-black focus:outline-none focus:border-sky-400"></div>
-<button type="button" id="shotUploadBtn" class="btn-3d shrink-0 rounded-lg px-2.5 flex items-center gap-1.5 text-xs font-bold">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
-<span>อัปโหลดรูปภาพ</span></button>
 </div>
-<input id="shotFile" type="file" accept="image/*" hidden>
-<div id="shotMsg" role="status" style="display:none;margin-top:6px;font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;padding:6px 10px;border-radius:8px"></div>
                             <div id="outProfileWarning" class="hidden mt-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/50 text-[11px] font-semibold text-amber-700"></div>
                         </div>
 
@@ -1745,14 +1740,10 @@ html body #resultMetaRow{gap:3px 6px}
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">2</span>
-                        <span>อัพเดตระบบอัปโหลดรูปภาพสำหรับมือถือแอนดรอยด์ (ถ้าตัวอ่านไม่อ่าน สามารถกรอกด้วยตัวเองได้)</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">3</span>
                         <span>ลูกเอียงจากตัวตรวจจับละเอียด 0.01-0.1 องศา แทบไม่มีผลใดๆ</span>
                     </li>
                     <li class="changelog-item">
-                        <span class="changelog-num">4</span>
+                        <span class="changelog-num">3</span>
                         <span>ส่วนที่ยังไม่ปรับปรุง
                             <span style="display:block;">1) Spike ทุกโปรไฟล์</span>
                             <span style="display:block;">2) Beam6i ทุกโปรไฟล์</span>
@@ -4758,7 +4749,6 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                 });
             }
 
-            window.setWindFromShot = (deg) => setWindAngleDeg(deg, false, false);
 
             /* ==================== AUTO RESET TILT: เมื่อแก้ระยะ/ความสูงหลุม ==================== */
 function autoResetTilt() {
@@ -4767,8 +4757,6 @@ function autoResetTilt() {
   $('outTiltDeg').textContent = '0.0°';
   const frame = $('slopeIframe');
   if (frame.srcdoc) frame.srcdoc = frame.srcdoc;
-  const note = $('shotTiltResult');
-  if (note) note.textContent = '';
   calculateAndRender();
   saveState();
 }
@@ -4784,8 +4772,6 @@ function autoResetTilt() {
                 $('outTiltDeg').textContent = '0.0°';
                 const frame = $('slopeIframe');
                 if (frame.srcdoc) frame.srcdoc = frame.srcdoc;
-                const note = $('shotTiltResult');
-                if (note) note.textContent = '';
                 calculateAndRender();
                 saveState();
             });
@@ -5544,8 +5530,7 @@ html body #settingsDropdown > summary#settingsSummaryBtn#settingsSummaryBtn[data
   dlg.addEventListener('close', () => { delete btn.dataset.pressed; btn.blur(); });
 })();
 </script>
-<script id="shotReader">
-const SHOT_T=[["1",0.37,"00033698886669669666966633988800000096660000009888000000966600000098880000009666000000988800000096660000009888000000966600000098880000006663"],["9",0.63,"03799973002775377720993000299297000007739500000599930000037799200008997770005777289999799500033007730000002980000002772000377995000077750000"],["5",0.61,"08666966625995353332363000000059500000003630000000999689852066633666600000002896000000059900000002668300000599662000066339966999600036695200"],["7",0.67,"97966969664343343991000000094000000069100000016700000006960000000760000000394000000079000000036600000019930000004640000000991000000073000000"],["3",0.61,"03699986208983356992962000056500000005990000000565000002598200056965000002399950000000269800000000668300000299962000056669966989820236695300"],["3",0.62,"00797997000795255992592000059500000005950000000595000000297000052795000002257950000000029500000000952200000095992000029529950059920279599720"],["6",0.62,"00022995000029575000029700000009700000005920055000597959992099920029909920000595990000009599000000957900000095595000059507972259900059599700"],["9",0.62,"00797992000795257920295000079099500005959900000595992000059559500005950995005995029959579500000005920000000790000000295000052797000099572000"],["5",0.71,"99999999908885575540882000000088300000009999998520556559888100000027840000000388000000038800000003990000001784643003787198888987303688894100"],["9",0.26,"00355885000588888800888853330088500000009800000000980000000098000000008885553300588888885300355888830000088300000358300000588800000058830000"],["5",0.32,"00297795202579779775777700277797720007775779229777057977977700052572770000000077000000027700000027770000007777000002977700000795000000027000"],["2",0.67,"00667964001796367940664000096099300009940000000761000000197000000069000000099400000179300000046400000099400000049400000069963434336696696966"],["2",0.67,"00769963001994367930663000096097000009900000000960000000196000000169000000099400000179100000166400000099400000049100000079943434316696696966"],["7",0.69,"99999999990000000865000000099200000029500000006920000002660000000696000000086000000039500000006900000005980000002662000000698000000086300000"],["7",0.69,"99999999980000002962000000296000000039200000029900000005630000000990000000293000000089000000036600000029930000003650000000993000000095000000"],["3",0.61,"02669965005995358982962000056553000005990000000365000000598200033966000005699820000000289500000003668300000299962000036689953689820366696300"],["3",0.62,"07997999007920002970970000079000000005900000000970000525790000095995000000007950000000079200000005955200000595990000079229952579200259597200"],["6",0.62,"00075992000299220000099200000059200000007902255000999959992099200029709700000592950000059595000005959900000595592000097007952599200057597200"],["5",0.62,"07997999920590000000095000000009500000000970255000099959992005500029900000000595000000009500000000955500000595295000079207972579700059597500"],["3",0.66,"06999983004997689910263001895000000069600000049940000179990000039999400000347992000000059600000003960000000796984103699289999999501489996200"],["2",0.67,"01999997003993347970663000096196100009940000000760000000396000000169000000099400000179100000166100000199300000049300000079996969666696696966"],["4",0.67,"00000499000000199900000049690000049699000016406900009700990001910069001990009900994001991096966969664343369943000000690000000099000000006900"],["5",0.61,"09999999953995353332363000000059500000003630000000999699862056633566600300002896000000059900000003668600000599663000266338986989800036695200"],["1",0.4,"00333859585595595955959338898800000059550000008988000000595500000089880000005955000000898800000059550000008988000000595500000089880000005953"],["6",0.66,"00068995000059532000069900000026600000008950335000666966962099962299929630000565993000059996200003668950000599366200266305996699500028668200"],["8",0.64,"03995997003995037970593000099059000005955930000790097300793000995995000795337930793000079399000005959500000595990000079539730059700399599700"],["6",0.64,"00055995000079555000079300000059500000007900050000997959990099730079709700000793950000059595000003959700000595593000099009953579300079599300"],["5",0.62,"05995999920595255550099000000009500000000950000000099959972009720059900000000595000000029500000000955500000295592000059207950059700079599700"],["3",0.67,"01689873000788788820187201787000000038800000028990000068883000008888700000236884000000048700000000990000000488785303488558888888700368887400"],["2",0.66,"05899996005663008650992000399395000006630000002993000000365000000298200000269200000289500000086200000289200000066500000089993353338669669666"],["4",0.69,"00000589000000086900000069990000036369000029609900006600690003920099000660006900892000990096966969669696699986000000690000000099000000006900"],["3",0.63,"27999987207752025770980000299500000007730000000993000000575000077997000003387720000000299500000003773200000599950000077599853789820377797300"],["4",0.71,"00000397400000169630000079994000019176300007909940004610663001940099400470006630696000994076969696947696969994000000663000000099400000006610"],["8",0.64,"05899996205995009980663000066299500009955650002660289633993000696693002898339930993000099396000003659920000895665000266328996699500025555000"],["8",0.62,"02997999200992002990595000079059500005902950000790079500795000995999000795007950595000079279000002959900000295595000059509952559700259599500"],["7",0.66,"99999999970000000790000000095000000059200000009700000005920000000970000000295000000079000000009700000007920000002970000000592000000097000000"],["1",0.39,"00044488888888888888944004888800000088880000008888000000888800000088880000008888000000888800000088880000008888000000888800000088880000008888"],["7",0.68,"99999999996999999992000003996000000398000000089400000049800000007950000002991000000696000000079300000009920000003990000000398000000008400000"],["2",0.64,"05899995008983039980960000366095000009950000003660000000996000000295000000599000000698200000295000000599200000266300000099996696658669669653"],["4",0.69,"00000498000000489800000076860000049398000036408600009700980001810086003870009800981001981086868686844343449863000000860000000098000000007600"],["7",0.67,"99999999991343340996000000076100000019600000004900000001990000000463000000099000000069300000006700000006960000001661000000797000000064100000"],["9",0.63,"02899995002775237750995000289397000003779900000099970000007799700005993773005777059999579900000003730000002993000002773000377985000057550000"],["4",0.69,"00000398000000389800000076860000049398000016408600008710980001810076001790009800886001984086868686864343439873000000860000000098000000006400"],["8",0.62,"07995999205970002990590000079259000005902970002970029725970002995997002950002970790000059597000000959900000595797000299207995999200025575000"],["5",0.6,"09995999902970000000595000000059500000005920000000599959970029500079700000000992000000059500000005959700000792597000297005995997000025595000"],["8",0.62,"07995999205970000990792000059059200005902970000970029725970002995997002970002770990000059299000005959900000595797000299207995999200025275000"],["3",0.64,"02699995203996338982663000066323000005950000000563000000598200026693000005669830000000289300000003668300000599565000066329995699900038668200"],["8",0.61,"02689965005995358982663000066399500008966630000663599502598202666965002896368930993000089696000003669900000599862000056569965689920266696300"],["0",0.64,"00399995000899339982366000066389500005996630000366995000059996300003669950000599995000059966300003666960000598266000066306995399600029668200"],["8",0.61,"03689965008993358980663000266399000009956620000663598202895002666965002896689820982000299393000003669600000599962000066589963689820256695300"],["5",0.64,"09995999900975355530095000000039500000005950000000599959950059730379300000000990000000059300000005955500000593790000099039730079500399599500"],["6",0.64,"00003995000059555000059300000039500000005950000000795959990099730039709900000793990000059599000005957900000595593000079007950559700079599700"],["7",0.66,"99999999950000000790000000095000000079000000009700000005920000000770000000295000000077000000029200000007900000002950000000592000000072000000"],["7",0.68,"99999999996999999993000003995000000398000000089400000049800000007940000002991000000696000000079300000009920000003990000000397000000008300000"],["2",0.54,"06999600002888820000088640000000000000000000000000000026200000269990000288886000099994000000000000008000000000888444444299999999968888888862"],["1",0.53,"00069999962699999996777777777499977999967620477774400069999600004777740000699996000069999600004777740000699996000047777400006999960000277774"],["6",0.86,"00599996000799999990377755777389960057757771000000999189995097757777719999659997999500599977720027778997119997177777777207999999700026776200"],["7",0.75,"99989989969998998998888588588500000389930000055860000039895000005858000001998600000699810000358830000098990000018584000008989100001885500000"],["0",0.89,"00499983000799999930277758777089980199947772004774999200599897700027779990003999999300799777730057745999249992177779775003999999100015794100"],["0",0.87,"02599992000869699630296958968069650096928963006693996000669399600036969990006999996000669369630086935968029690296969966005696996200038696000"],["5",0.79,"99999999908889889880888644644088800000008880446200988688986098898898849884009888000000488864400068889886009888988988988428898898600249889200"],["8",0.83,"02889995202797979780779732979377930077935793007793279753978000779793002799999992879500579797920037979793005797879753979527979797820077979320"],["9",0.49,"02849968000884884800899664490088820000009980000000886000000099920000004884642420099699699400424848820000086920002268440000969966000044862000"],["5",0.5,"09996994006999699000488000000069920000004888486000699969920004022466000000000960000000069600000006840000004996686426888099996999202468484200"],["1",0.31,"00075597557779779777977977977702277797770000079777000007977700000797770000079777000007977700000797770000079777000007977700000797770000059775"],["5",0.68,"98989898809894848400840000000098000000008400000000989498840084848484409840049890000000089400000004840000004890840000848098949898400084844000"],["3",0.64,"48988989009484488980000000084400000009880000000840000448890000444844000044498940000000098800000004440000000988840000484498944989400484484000"],["1",0.64,"00488900004898890000848448000040088900000004480000000889000000044800000008890000000889000000044800000008890000000448400098988989844484484840"],["3",0.68,"44989894009484849890000000448000000088900000004440000484984000448480000044889440000000489400000004840000000894840000848098989898400084844000"],["2",0.64,"88988988009484488980000000484000000009800000000840000000898000000448000000498400000489000000444000000498000000448400000098988989884484484844"],["1",0.64,"00488800008898880000848444000080488800000004440000000888000000044400000008880000000888000000044400000008880000004448000098988989448484484840"],["5",0.68,"98989898809894848440844000000098800000008440000000989498840084848484409880048890000000089800000004840000000894840000848098989898400084844000"],["8",0.73,"04797997400977447790470000047479000007970740000470077947979000474774400979479790790000049777000000749900000497474000047409794797900007477000"],["2",0.68,"69999998209844488880000000488200000048840000006990000000686000000688200000688200000688400000899400000688000000688844444288888888882444446842"],["6",0.71,"00699999720677764674477200000077600000009940000000970279772097776977609772002774976000067799600006996770000774277602677202777977200004694000"],["4",0.77,"00000299000000279700000057970000047797000009559700002922970000750097000992009900574002970097554597549779779777244545974200000097000000009500"],["2",0.78,"01797996103999799991577735777499930099974440005775000001999400000677600001699910004979910001775600004999754443777757777599997999976777577775"],["2",0.78,"03797996103999799991577735777499930099974440005775000001999500000677600001699910004979910001775600004999754443677757777599997999976777577775"],["4",0.86,"00029999700009999970002776775000999399700277227750099903997027720277509990039970997336999597777777779999999999533335776300000399700000027750"],["4",0.86,"00029999700009999970002776775000999399700377327750099903997027720277509990039970997336999697777777779999999999533336776300000399700000027750"],["2",0.78,"03797996103999799991577735777499930099974440005775000001999500000677600001699910004979910001775600004999754443777757777599997999977777577775"],["3",0.8,"02999977002797797950779537797397900059730000005972000337795000077973000007799972000000597753300039779792027977779779797527977979500077797500"],["4",0.86,"00039999900027979770005793977000977397700397229770079500977057920297709770029770977355979397979797979797979797535355979300000397700000039770"],["1",0.52,"00969999999696969696969696969696906696969000669696000066969600006696960000669696000066969600006696960000669696000066969600006696960000669696"],["5",0.74,"69999999808888898850884000000088300000008888897400888889887000000148840000000486000000038800000004850000000784641002788198888988304688895100"],["0",0.46,"00248968400896996996288444268469920000809960000000880000000099000000000900000000682000000099600000406992000290288484488404969969940002484420"],["0",0.53,"00679996000699999600077600240049900000004740000000996000000077400000609960000096796000029647700004740994002996067764777202999999700004676200"],["9",0.86,"02799983003999999960677736777199930099959770005775999300899977773677775999996999037772399900000037759996029993377777776019999999200037775100"],["4",0.84,"00000018000000007900000006990000001866000001899900000899990000466366000399609920399999998499999999984333356651000000991000000079000000004500"],["8",0.86,"02799996102999999991577711777579960079975775005773189978997000577773002899999981999700899997720027779995007999677755777639999999910157777300"],["5",0.78,"79997999907999799990577757777099900000007760010000997479994077775777709996359995010000699700000047759994039996677757777149997999400157576100"]];
+<script id="tiltPhoto">
 const SHOT_MASK={red:(r,g,b)=>r>150&&g<90&&b<100,white:(r,g,b)=>r>215&&g>215&&b>215,green:(r,g,b)=>g>190&&g-r>60&&g-b>30,blue:(r,g,b)=>b>190&&r<170&&g>120};
 function shotParts(d,W,x0,y0,x1,y1,f){
   x0|=0;y0|=0;x1|=0;y1|=0;const w=x1-x0,h=y1-y0,m=new Uint8Array(w*h),out=[];
@@ -5556,159 +5541,6 @@ function shotParts(d,W,x0,y0,x1,y1,f){
     if(p.length>12)out.push({x:a+x0,y:b+y0,w:c-a+1,h:e-b+1,p:p.map(v=>[v[0]-a,v[1]-b])});}
   return out.sort((a,b)=>a.x-b.x);
 }
-function shotBits(c){const n=new Array(140).fill(0);for(const[x,y]of c.p)n[(y*14/c.h|0)*10+(x*10/c.w|0)]++;
-  const full=c.w*c.h/140;return n.map(v=>Math.min(9,Math.round(v/full*9))).join('');}
-/* ชั้นที่ 2: ใช้เมื่อชั้นแรกอ่านไม่ได้ ดูโครงสร้าง (รูปิด) ก่อน แล้วรับรูปทรงที่คล้ายตั้งแต่ 50% */
-let shotLoose=false;
-const SHOT_SIMILAR=.5,SHOT_MARGIN=.02;
-function shotHoles(c){const w=c.w+2,h=c.h+2,m=new Uint8Array(w*h),holes=[];
-  for(const[x,y]of c.p)m[(y+1)*w+x+1]=1;
-  const fill=s=>{const q=[s];let n=0,sy=0;m[s]=2;while(q.length){const k=q.pop(),x=k%w;n++;sy+=k/w|0;
-    for(const j of[x?k-1:-1,x<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<w*h&&!m[j]){m[j]=2;q.push(j);}}return{n,y:(sy/n-1)/c.h};};
-  fill(0);for(let k=0;k<w*h;k++)if(!m[k]){const r=fill(k);if(r.n>c.w*c.h*.025)holes.push(r);}
-  return holes;}
-function shotShape(c){
-  const a=c.w/c.h;if(c.h<15||a<.25||a>.95)return'?';
-  const H=shotHoles(c);
-  const ok=H.length>=2?'8':H.length===1?(H[0].y<.43?'94':H[0].y>.57?'6':'046'):'123457';
-  const b=shotBits(c),best={};
-  for(const[ch,ta,t]of SHOT_T){if(!ok.includes(ch))continue;let lo=0,hi=0;
-    for(let i=0;i<140;i++){const p=+t[i],q=+b[i];lo+=Math.min(p,q);hi+=Math.max(p,q);}
-    const v=lo/hi-Math.abs(a-ta)*.3;if(!(ch in best)||v>best[ch])best[ch]=v;}
-  if(H.length>=2)return'8';
-  const r=Object.entries(best).sort((x,y)=>y[1]-x[1]);
-  return r.length&&r[0][1]>=SHOT_SIMILAR&&(r.length<2||r[0][1]-r[1][1]>=SHOT_MARGIN)?r[0][0]:'?';}
-function shotGlyph(c,s=1.9){const b=shotBits(c);let best='?';
-  for(const[ch,a,t]of SHOT_T){let q=0;for(let i=0;i<140;i++)q+=Math.abs(t[i]-b[i]);q=q/140+Math.abs(c.w/c.h-a)*4;if(q<s){s=q;best=ch;}}return best==='?'&&shotLoose?shotShape(c):best;}
-function shotLines(d,W,u,box,f){const lines=[];
-  for(const c of shotParts(d,W,...box,f)){
-    const dot=c.w>=3*u&&c.w<=20*u&&c.h>=3*u&&c.h<=20*u&&c.w<c.h*1.5&&c.h<c.w*1.5&&c.p.length>c.w*c.h*.6;
-    const glyph=c.h>=15*u&&c.h<=68*u&&c.w<=c.h*1.2, bot=c.y+c.h;
-    let L=lines.find(l=>Math.abs(l.bot-bot)<l.h*.25&&c.x-l.end<l.h*.55&&c.x>=l.end-l.h*.15&&(dot?c.h<l.h*.45:c.h>l.h*.7&&c.h<l.h*1.35));
-    if(!L){if(!glyph||dot)continue;lines.push(L={bot,h:c.h,x:c.x,end:0,s:'',first:null});}
-    const ch=dot&&c.h<L.h*.45?'.':shotGlyph(c);if(!L.first&&/\d/.test(ch))L.first=c;L.s+=ch;L.end=c.x+c.w;}
-  return lines;}
-/* หาหน้าปัดลมจากวงแหวนสีขาว (วงในโปร่งแสง สีเปลี่ยนตามฉาก) แล้วเลือกวงที่มีลูกศรสีฟ้ามากสุด */
-function shotCompass(d,W,H,u){const ring=(r,g,b)=>r>165&&g>165&&b>165&&Math.max(r,g,b)-Math.min(r,g,b)<35;
-  return shotParts(d,W,0,0,W,H,ring).filter(c=>c.w>=170*u&&c.w<=540*u&&Math.abs(c.w/c.h-1)<.12&&c.p.length<c.w*c.h*.5)
-    .map(c=>{const k={cx:c.x+c.w/2,cy:c.y+c.h/2,R:c.w*.395};let n=0,t=0;
-      for(let y=k.cy-k.R*.8|0;y<k.cy+k.R*.5;y+=4)for(let x=k.cx-k.R*.8|0;x<k.cx+k.R*.8;x+=4){const i=(y*W+x)*4;t++;if(d[i+2]>105&&d[i+1]>55&&d[i]<150&&d[i+2]-d[i]>50)n++;}
-      k.f=n/t;return k;}).filter(k=>k.f>.04).sort((a,b)=>b.f-a.f)[0];}
-/* สัดส่วนพื้นหญ้าสีเขียวรอบข้อความ: ระยะและความสูงหลุมอยู่บนกรีนเท่านั้น */
-function shotGrass(d,W,H,l){let n=0,g=0;const h=l.h;
-  for(let y=l.bot-h*2|0;y<l.bot+h;y+=3)for(let x=l.x-h|0;x<l.end+h;x+=3){
-    if(x<0||y<0||x>=W||y>=H||(x>l.x-8&&x<l.end+8&&y>l.bot-h-8&&y<l.bot+8))continue;
-    const i=(y*W+x)*4,r=d[i],G=d[i+1],b=d[i+2];n++;if(G>60&&((G>r+12&&G>b+12)||(G>150&&Math.abs(G-r)<=14&&G-b>=28)))g++;/* หรือกรีนซีดบนสนามหิมะ */}
-  return n?g/n:0;}
-/* ค้นทั้งภาพ ขนาดอ้างอิงจากความสูง 1170px */
-/* ตัวเลขในเกมมีขอบสีตัดกันเสมอ (แดงขอบขาว, ขาวขอบดำ) จึงตรวจได้โดยไม่ขึ้นกับสีสนาม */
-function shotOutline(d,W,H,l,fill,edge){let n=0,g=0;const at=(x,y)=>{const i=(y*W+x)*4;return[d[i],d[i+1],d[i+2]];};
-  for(let y=Math.max(0,l.bot-l.h|0);y<Math.min(H,l.bot);y+=2)for(let x=Math.max(9,l.x|0);x<Math.min(W-9,l.end);x++){
-    if(!fill(...at(x,y)))continue;for(const s of[-1,1]){if(fill(...at(x+s,y)))continue;n++;
-      for(let k=1;k<=8;k++)if(edge(...at(x+s*k,y))){g++;break;}}}
-  return n?g/n:0;}
-/* ปรับมุมลมให้ละเอียด: หาแกนสมมาตรของลูกศรแบบต่ำกว่าระดับพิกเซล (คงทิศจากค่าหยาบ) */
-function shotFineWind(d,W,H,cx,cy,R,rough){
-  const x0=Math.max(0,cx-R*.95|0),y0=Math.max(0,cy-R*.95|0),x1=Math.min(W,cx+R*.95|0),y1=Math.min(H,cy+R*.95|0);
-  const c=shotParts(d,W,x0,y0,x1,y1,(r,g,b)=>b>105&&g>55&&r<150&&b-r>50).sort((a,b)=>b.p.length-a.p.length)[0];
-  if(!c||c.p.length<R*R*.05)return rough;
-  const P0=4,w=c.w+P0*2,h=c.h+P0*2,m=new Uint8Array(w*h),out=new Uint8Array(w*h);
-  for(const[x,y]of c.p)m[(y+P0)*w+x+P0]=1;
-  const q=[0];out[0]=1;while(q.length){const k=q.pop(),x=k%w;for(const j of[x?k-1:-1,x<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<w*h&&!out[j]&&!m[j]){out[j]=1;q.push(j);}}
-  let f=Float64Array.from(out,v=>1-v);
-  for(let n=0;n<2;n++)for(const s of[1,w]){const t=f.slice();for(let i=s;i<f.length-s;i++)t[i]=(f[i-s]+2*f[i]+f[i+s])/4;f=t;}
-  const P=[];let mx=0,my=0;for(let i=0;i<out.length;i++)if(!out[i]){const x=i%w,y=i/w|0;P.push([x,y,f[i]]);mx+=x;my+=y;}mx/=P.length;my/=P.length;
-  const at=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=w-1||j>=h-1)return 0;const a=x-i,b=y-j,k=j*w+i;
-    return(f[k]*(1-a)+f[k+1]*a)*(1-b)+(f[k+w]*(1-a)+f[k+w+1]*a)*b;};
-  const cost=(t,o)=>{const ux=Math.cos(t),uy=Math.sin(t);let s=0;for(const[x,y,v]of P){const a=(x-mx)*ux+(y-my)*uy,n=2*o-((y-my)*ux-(x-mx)*uy);s+=(at(mx+a*ux-n*uy,my+a*uy+n*ux)-v)**2;}return s;};
-  const rad=Math.PI/180;let t=(rough-90)*rad,o=0,best=cost(t,o);
-  for(let a=-4;a<=4;a+=.5)for(let b=-3;b<=3;b+=1){const s=cost((rough-90+a)*rad,b);if(s<best){best=s;t=(rough-90+a)*rad;o=b;}}
-  for(let st=.4*rad,so=.6;st>.01*rad;){let moved=false;
-    for(const[a,b]of[[st,0],[-st,0],[0,so],[0,-so],[st,so],[-st,-so],[st,-so],[-st,so]]){const s=cost(t+a,o+b);if(s<best){best=s;t+=a;o+=b;moved=true;break;}}
-    if(!moved){st/=2;so/=2;}}
-  const deg=((t/rad+90)%360+360)%360;return Math.abs(((deg-rough+540)%360)-180)<8?deg:rough;}
-function readShotValues(d,W,H){
-  const a=readShotPass(d,W,H);
-  if(a.dist&&a.elev&&a.wind&&a.lie)return a;
-  let b={};shotLoose=true;try{b=readShotPass(d,W,H);}finally{shotLoose=false;}
-  if(!a.dist&&b.dist){a.dist=b.dist;if(b.elev){a.elev=b.elev;a.sign=b.sign;}}
-  else if(!a.elev&&b.elev&&a.dist===b.dist){a.elev=b.elev;a.sign=b.sign;}
-  if(!a.wind&&b.wind)a.wind=b.wind;
-  if(!a.lie&&b.lie)a.lie=b.lie;
-  return a;}
-function readShotPass(d,W,H){const u=H/1170,out={},M=SHOT_MASK,all=[0,0,W,H];
-  const pick=(f,re)=>shotLines(d,W,u,all,f).map(l=>({l,m:l.s.replace(/^\?+/,'').match(re)})).filter(o=>o.m);
-  const onGreen=o=>shotGrass(d,W,H,o.l)>.3;
-  const okRed=o=>shotOutline(d,W,H,o.l,M.red,(r,g,b)=>r>205&&g>205&&b>205)>.6||onGreen(o);
-  const okWhite=o=>shotOutline(d,W,H,o.l,M.white,(r,g,b)=>r<80&&g<80&&b<80)>.6||onGreen(o);
-  const dist=pick(M.red,shotLoose?/^(\d{1,3}\.\d\d)/:/^(\d{1,3}\.\d\d)(?![\d.])/).filter(okRed).sort((a,b)=>a.l.bot-b.l.bot).pop()
-    /* จุดทศนิยมถูกเส้นเล็งสีแดงกลืน: ระยะมีทศนิยม 2 ตำแหน่งเสมอ จึงเติมจุดคืนให้ */
-    ||pick(M.red,/^(\d{2,3})(\d\d)(?![\d.])/).filter(okRed).sort((a,b)=>a.l.bot-b.l.bot).map(o=>({l:o.l,m:[0,o.m[1]+'.'+o.m[2]]})).pop();
-  if(dist){out.dist=dist.m[1];
-    const near=o=>Math.hypot(o.l.x-dist.l.x,o.l.bot-dist.l.bot);
-    const hl=pick(M.white,/^(\d{1,2}\.\d\d)(?![\d.])/).filter(o=>near(o)<260*u&&okWhite(o)).sort((a,b)=>near(a)-near(b))[0]||(()=>{
-      /* จุดทศนิยมเล็กเกินจนหาย: ต่อตัวเลขสองท่อนที่อยู่แนวเดียวกัน */
-      const q=shotLines(d,W,u,all,M.white).map(l=>({l,s:l.s.replace(/^\?+/,'')})).filter(o=>near(o)<260*u);
-      for(const a of q){if(!/^\d{1,2}$/.test(a.s)||!okWhite(a))continue;
-        const b=q.find(b=>/^\d\d(?!\d)/.test(b.s)&&Math.abs(b.l.bot-a.l.bot)<a.l.h*.2&&b.l.x>=a.l.end&&b.l.x-a.l.end<a.l.h*.7);
-        if(b)return{l:a.l,m:[0,a.s+'.'+b.s.slice(0,2)]};}})();
-    if(hl){out.elev=hl.m[1];const f=hl.l.first;
-      /* ติดลบเฉพาะเมื่อมีขีดลบหน้าตัวเลข สามเหลี่ยมสีขาวคือธง */
-      out.sign=shotParts(d,W,Math.max(0,f.x-f.h),f.y,f.x-2,f.y+f.h,M.white).some(c=>c.w>c.h*2&&c.w<f.h&&c.x+c.w>f.x-f.h*.5)?-1:1;}}
-  const lie=pick(M.green,/^(\d{2,3}|00)(?!\d)/).map(o=>o.m[1]==='00'?100:+o.m[1]).find(v=>v>=50&&v<=100);if(lie)out.lie=lie;
-  /* ขีดจุดเล็งสีน้ำเงินตัดตัวเลขเขียวขาด: เติมช่องว่างแนวตั้งคืนแล้วอ่านใหม่ */
-  if(!out.lie){const e=new Uint8Array(d),G=i=>M.green(d[i],d[i+1],d[i+2]),R=W*4;
-    const near=(i,s)=>{for(let k=1;k<=10;k++){const j=i+s*k*R;if(j>=0&&j<d.length&&G(j))return true;}return false;};
-    for(let i=0;i<d.length;i+=4)if(d[i+2]-d[i]>35&&!G(i)&&near(i,-1)&&near(i,1)){e[i]=100;e[i+1]=240;e[i+2]=150;}
-    const v=shotLines(e,W,u,all,M.green).map(l=>l.s.replace(/^\?+/,'').match(/^(\d{2,3})(?!\d)/)).filter(Boolean).map(m=>+m[1]).find(v=>v>=50&&v<=100);if(v)out.lie=v;}
-  /* เลข 1 ถูกบัง: เหลือ "0", "0", "%" เรียงกัน (ค่าพื้นไม่ขึ้นต้นด้วย 0) = 100 */
-  if(!out.lie){const g=shotParts(d,W,...all,M.green).filter(c=>c.h>=28*u&&c.h<=48*u);
-    const next=a=>g.find(p=>p.x>a.x+a.w*.6&&p.x<a.x+a.w*1.6&&Math.abs(p.y-a.y)<a.h*.2);
-    if(g.some(z=>{if(shotGlyph(z)!=='0')return false;const p=next(z);return p&&next(p);}))out.lie=100;}
-  /* อ่านค่าพื้นโดยยึด "%": รวมท่อนของเลขสองหลักที่ถูกจุดเล็งตัดขาด รับเฉพาะเมื่อมั่นใจทั้งสองหลัก */
-  if(!out.lie){const g=shotParts(d,W,...all,M.green).filter(c=>c.h>5&&!(c.w>c.h*2.5&&c.h<20*u));
-    for(const pc of g.filter(c=>c.h>=28*u&&c.h<=48*u)){const C=[];
-      for(const c of g.filter(c=>c!==pc&&c.x+c.w/2<pc.x&&c.x>pc.x-pc.h*1.8&&c.y>=pc.y-12*u&&c.y+c.h<=pc.y+pc.h+8*u).sort((a,b)=>a.x-b.x)){
-        const k=C.find(k=>c.x<k.x1-3*u&&c.x+c.w>k.x0+3*u);if(k){k.q.push(c);k.x0=Math.min(k.x0,c.x);k.x1=Math.max(k.x1,c.x+c.w);}else C.push({x0:c.x,x1:c.x+c.w,q:[c]});}
-      if(C.length!==2||pc.x-C[1].x1>8*u)continue;
-      const v=C.map(k=>{const y=Math.min(...k.q.map(c=>c.y)),h=Math.max(...k.q.map(c=>c.y+c.h))-y;return h<28*u?'?':shotGlyph({w:k.x1-k.x0,h,p:k.q.flatMap(c=>c.p.map(([i,j])=>[c.x-k.x0+i,c.y-y+j]))},2.2);}).join('');
-      if(/^[5-9]\d$/.test(v)){out.lie=+v;break;}}}
-  /* 100% บนผิวลูกโค้งถูกบีบแคบ: ตัวเลขผอมมากสองตัวติดกันหน้าเครื่องหมาย % */
-  if(!lie){const g=shotParts(d,W,...all,M.green).filter(c=>c.h>=20*u&&c.h<=55*u);
-    if(g.some(p=>p.w/p.h>.45&&p.w/p.h<.75&&[1,2].every(n=>{const q=g[g.indexOf(p)-n];return q&&q.w/q.h<.45&&Math.abs(q.y-p.y)<p.h*.25&&p.x-q.x<p.h*n*.75;})))out.lie=100;}
-  /* จุดเล็งบังเลข 1 กับ 0 ตัวแรก: เหลือ "0%" และยังมีเศษหลักที่สามอยู่ทางซ้าย = 100 */
-  if(!out.lie){const g=shotParts(d,W,...all,M.green);
-    if(g.some(z=>z.h>=28*u&&z.h<=48*u&&shotGlyph(z)==='0'
-      &&g.some(p=>p.x>z.x+z.w*.6&&p.x<z.x+z.w*1.6&&Math.abs(p.y-z.y)<z.h*.2&&p.h>z.h*.8)
-      &&g.some(q=>q.x<=z.x-z.w*1.4&&q.x>=z.x-z.w*2.6&&q.w<z.w&&(Math.abs(q.y-z.y)<z.h*.15||Math.abs(q.y+q.h-z.y-z.h)<z.h*.15))))out.lie=100;}
-  const k=shotCompass(d,W,H,u);if(!k)return out;
-  const{cx,cy,R}=k;
-  const box=[cx,cy+R*.35,Math.min(W,cx+R*1.6),Math.min(H,cy+R*1.35)];
-  for(const f of [M.blue,M.white]){for(const l of shotLines(d,W,u,box,f)){const m=l.s.match(/^(\d{1,2})(?!\d)/);
-      if(m&&+m[1]>=1&&+m[1]<=10){out.wind=+m[1];break;}}if(out.wind)break;}
-  /* ทางสำรอง: หาตัว "m" แล้วอ่านตัวเลขที่อยู่ติดด้านซ้าย โดยผ่อนเกณฑ์ความเหมือน */
-  if(!out.wind){const g=shotParts(d,W,...box,M.blue).filter(c=>c.h>=24*u&&c.h<=55*u),m=g.find(c=>c.w>c.h*1.3);
-    if(m){let s='',edge=m.x;for(const c of g.filter(c=>c!==m&&c.x+c.w<=m.x+4*u).sort((a,b)=>b.x-a.x)){
-        if(edge-c.x-c.w>16*u||Math.abs(c.y+c.h-m.y-m.h)>10*u||c.w>c.h)break;const ch=shotGlyph(c,2.8);if(!/\d/.test(ch))break;s=ch+s;edge=c.x;}
-      if(+s>=1&&+s<=10)out.wind=+s;}}
-  const P=[];
-  for(let y=Math.max(0,cy-R|0);y<cy+R*.55;y+=2)for(let x=cx-R|0;x<cx+R;x+=2){const i=(y*W+x)*4;
-    if((x-cx)**2+(y-cy)**2<(R*.9)**2&&d[i+2]>105&&d[i+1]>55&&d[i]<150&&d[i+2]-d[i]>50)P.push([x,y]);}
-  if(P.length>R*R*.015){let mx=0,my=0,a=0,b=0,c=0;for(const[x,y]of P){mx+=x;my+=y;}mx/=P.length;my/=P.length;
-    for(const[x,y]of P){a+=(x-mx)**2;b+=(x-mx)*(y-my);c+=(y-my)**2;}
-    const G=new Set(P.map(([x,y])=>(x>>2)+','+(y>>2)));let th=0,top=-1;
-    for(let k=0;k<360;k++){const t=k*Math.PI/360,c2=Math.cos(2*t),s2=Math.sin(2*t);let hit=0;
-      for(let n=0;n<P.length;n+=3){const x=P[n][0]-mx,y=P[n][1]-my;if(G.has((mx+x*c2+y*s2>>2)+','+(my+x*s2-y*c2>>2)))hit++;}
-      if(hit>top){top=hit;th=t;}}
-    const ax=Math.cos(th),ay=Math.sin(th);
-    const T=P.map(([x,y])=>[(x-mx)*ax+(y-my)*ay,Math.abs((y-my)*ax-(x-mx)*ay)]);
-    const lo=Math.min(...T.map(v=>v[0])),hi=Math.max(...T.map(v=>v[0]));
-    const width=g=>{const q=T.filter(g);return q.reduce((s,v)=>s+v[1],0)/q.length;};
-    const s=width(v=>v[0]>hi-(hi-lo)*.1)<width(v=>v[0]<lo+(hi-lo)*.1)?1:-1;
-    if(hi-lo>R*.6&&(a+c)>0)out.angle=(Math.atan2(s*ax,-s*ay)*180/Math.PI+360)%360;}
-  if(out.angle!=null)out.angle=shotFineWind(d,W,H,cx,cy,R,out.angle);
-  return out;}
-
 /* วัดความเอียงจากเส้นเขียวบนลูกโดยตรง: ใช้จุดกึ่งกลางความหนาเส้นในแต่ละคอลัมน์ */
 function shotTilt(d,W,H,u=H/1170){
   const parts=shotParts(d,W,0,0,W,H,(r,g,b)=>g>220&&r<170&&g-r>80&&g-b>55&&b>100).filter(c=>c.w>=16*u&&c.w<400*u&&c.h<c.w*.7&&c.p.length/c.w<=18*u);
@@ -5755,26 +5587,15 @@ function shotBall(d,W,H,u,sx,sy){const E=[];
     if(!best||hit>best.hit)best={x,y,r,hit};}
   return best&&best.hit>40?best:null;}
 /* ภาพลูกพร้อมเส้นประแดงสมมุติ */
-function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=document.createElement('canvas'),k=480/(r*2.2);
-  c.width=c.height=480;const g=c.getContext('2d');g.drawImage(src,x-r*1.1,y-r*1.1,r*2.2,r*2.2,0,0,480,480);
-  g.strokeStyle='#ef1111';g.lineWidth=4;g.setLineDash([12,8]);g.beginPath();
-  t.path.forEach(([a,b],i)=>g[i?'lineTo':'moveTo']((a-x+r*1.1)*k,(b-y+r*1.1)*k));g.stroke();return c.toDataURL('image/jpeg',.9);}
 (function(){
-  const $=id=>document.getElementById(id),msg=$('shotMsg');let missing=[],seq=0,crop=null,line,pic='',curve=false;
-  const say=()=>{msg.style.display='block';msg.textContent=missing.length?'ตรวจจับไม่ได้: '+missing.join(', ')+' กรุณาป้อนค่าด้วยตัวเอง':'กรอกค่าจากรูปแล้ว กรุณาตรวจทานอีกครั้ง';};
-  const put=(id,v)=>{const e=$(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));};
-  function showPic(doc,t){
-    for(const[host,id,css]of[[msg.parentNode,'shotPic','display:block;width:100%;max-width:260px;margin:8px auto 0;border-radius:12px'],]){
-      const root=host.ownerDocument;let i=root.getElementById(id);if(i)i.remove();if(!pic||!host)continue;
-      i=root.createElement('img');i.id=id;i.src=pic;i.style.cssText=css;i.alt=(curve?'เส้นโค้งสมมุติ ':'เส้นตรงสมมุติ ')+t+' องศา';i.title='แตะเพื่อซ่อน';i.onclick=()=>i.remove();
-      host.appendChild(i);}}
+  const $=id=>document.getElementById(id);let seq=0,crop=null,line,curve=false;
+  /* รูปที่เลือกจากหน้าต่างลูกเอียง: ครอปลูกกอล์ฟแล้วส่งให้ตัวตรวจลูกเอียง */
   function read(file){
-    if(!file)return;const my=++seq,im=new Image();msg.style.display='block';msg.textContent='กำลังอ่านรูป…';
-    im.onerror=()=>{msg.textContent='เปิดรูปนี้ไม่ได้ กรุณาป้อนค่าด้วยตัวเอง';};
+    if(!file)return;const my=++seq,im=new Image();
     im.onload=()=>{URL.revokeObjectURL(im.src);if(my!==seq)return;
-      let v={};crop=null;line=undefined;pic='';curve=false;
+      crop=null;line=undefined;curve=false;
       try{if(im.width>im.height){const H=1170,W=Math.round(im.width*H/im.height),c=document.createElement('canvas');c.width=W;c.height=H;
-        const g=c.getContext('2d');g.drawImage(im,0,0,W,H);const px=g.getImageData(0,0,W,H).data;v=readShotValues(px,W,H);const t=shotTilt(px,W,H);if(t){line=t.angle;pic=shotDraw(c,t);curve=t.curved;}
+        const g=c.getContext('2d');g.drawImage(im,0,0,W,H);const px=g.getImageData(0,0,W,H).data,t=shotTilt(px,W,H);if(t){line=t.angle;curve=t.curved;}
         /* ครอปเฉพาะลูกกอล์ฟมุมล่างซ้ายแล้วขยาย ก่อนส่งให้ตัวตรวจลูกเอียง */
         const y0=Math.round(H*.4),rw=Math.round(W*.45),rh=H-y0;
         const low=shotTilt(g.getImageData(0,y0,rw,rh).data,rw,rh,H/1170);
@@ -5787,26 +5608,15 @@ function shotDraw(src,t){if(!t.ball||!t.path)return'';const{x,y,r}=t.ball,c=docu
         z.fillStyle='rgb(150,150,150)';
         for(const q of shotParts(im2.data,900,0,0,900,900,SHOT_MASK.green))
           if(q.h>=18*u*k&&q.h<=60*u*k&&q.w<q.h*1.5)z.fillRect(q.x-4,q.y-4,q.w+8,q.h+8);}}catch(e){}
-      missing=[];
-      put('inputHoleDist',v.dist||'');if(!v.dist)missing.push('ระยะทาง');
-      put('inputElevation',v.elev||'');if(!v.elev)missing.push('ความสูงหลุม');
-      if(v.sign)$(v.sign<0?'btnElevMinus':'btnElevPlus').click();else if(v.elev)missing.push('เครื่องหมาย +/− ของความสูง');
-      if(v.lie)put('inputSurfaceLie',v.lie);else missing.push('สภาพพื้น');
-      if(v.wind)put('windSpeedSlider',v.wind);else missing.push('ตัวเลขลม');
-      if(v.angle!=null)window.setWindFromShot(Math.round(v.angle*10)/10);else missing.push('องศาลม');
-      say();setTimeout(()=>{if(my!==seq)return;if(!crop)return window.shotToTilt(file);
-        crop.toBlob(x=>{if(my===seq)window.shotToTilt(new File([x],'ball.png',{type:'image/png'}));},'image/png');},700);
+      setTimeout(()=>{if(my!==seq)return;if(!crop)return window.shotToTilt(file);
+        crop.toBlob(x=>{if(my===seq)window.shotToTilt(new File([x],'ball.png',{type:'image/png'}));},'image/png');},0);
     };
+    im.onerror=()=>{if(my===seq)window.shotToTilt(file);};
     im.src=URL.createObjectURL(file);
   }
-  $('shotUploadBtn').addEventListener('click',()=>$('shotFile').click());
-  $('shotFile').addEventListener('change',e=>{read(e.target.files[0]);e.target.value='';});
   window.addEventListener('message',e=>{if(e.source!==$('slopeIframe').contentWindow||!e.data)return;
     if(e.data.pick)read(e.data.pick);
-    else if(typeof e.data.tilt==='string'){const w=$('slopeIframe').contentWindow,fix=line!==undefined&&(curve||e.data.tilt==='');
-      if(fix&&w.setShotAngle)w.setShotAngle(line);
-      if(fix||e.data.tilt){const cv=w.document.getElementById('cv');pic=cv.toDataURL('image/png');showPic(null,w.document.getElementById('out').textContent.replace('°',''));}
-      else{missing.push('องศาลูกเอียง');say();}}});
+    else if(typeof e.data.tilt==='string'&&line!==undefined&&(curve||e.data.tilt===''))$('slopeIframe').contentWindow.setShotAngle(line);});
 })();
 </script>
     <!-- แกลเลอรี: วิธีระบุระยะอัตโนมัติ -->
