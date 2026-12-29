@@ -1364,8 +1364,42 @@ html body #metaBallSlot>*{max-height:60px}
 html body #resultMetaRow{gap:3px 6px}
 }
 </style>
+<style id="splashCoverStyle">
+#splashCover{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;text-align:center;font-family:'Prompt',sans-serif;touch-action:none;transition:opacity .8s ease}
+#splashCover .splash-text{opacity:0;transition:opacity .8s ease;font-size:min(6.5vw,9vh,40px);line-height:1.8;font-weight:600}
+#splashCover .splash-text div{white-space:nowrap;color:#fff}
+#splashCover.is-in .splash-text{opacity:1}
+#splashCover.is-out{opacity:0;pointer-events:none}
+</style>
 </head>
 <body data-theme="fairway" class="min-h-screen pb-12 selection:bg-sky-400 selection:text-slate-950">
+<!-- Welcome cover: shown on every fresh open of the app -->
+<div id="splashCover">
+    <div class="splash-text">
+        <div>ยินดีต้อนรับ</div>
+        <div>Pangya Xlab Calculator</div>
+        <div>&gt;&gt; X-Lab maid &lt;&lt;</div>
+    </div>
+</div>
+<script>
+(function () {
+    var cover = document.getElementById('splashCover');
+    var started = false;
+    function start() {
+        if (started) return;
+        started = true;
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+            cover.classList.add('is-in');
+            setTimeout(function () {                 // fade in 0.8s + hold 2s
+                cover.classList.add('is-out');
+                setTimeout(function () { cover.remove(); }, 800);
+            }, 2800);
+        }); });
+    }
+    setTimeout(start, 1200);                          // do not wait for the font forever (offline)
+    if (document.fonts) document.fonts.load('600 32px Prompt', 'ยินดี Pangya').then(start, start);
+})();
+</script>
 
 
     <!-- Full-screen weather animation synced with ball lie status -->
