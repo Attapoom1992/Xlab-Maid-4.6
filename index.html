@@ -5486,8 +5486,28 @@ function shotParts(d,W,x0,y0,x1,y1,f){
 }
 function shotBits(c){const n=new Array(140).fill(0);for(const[x,y]of c.p)n[(y*14/c.h|0)*10+(x*10/c.w|0)]++;
   const full=c.w*c.h/140;return n.map(v=>Math.min(9,Math.round(v/full*9))).join('');}
+/* ชั้นที่ 2: ใช้เมื่อชั้นแรกอ่านไม่ได้ ดูโครงสร้าง (รูปิด) ก่อน แล้วรับรูปทรงที่คล้ายตั้งแต่ 50% */
+let shotLoose=false;
+const SHOT_SIMILAR=.5,SHOT_MARGIN=.02;
+function shotHoles(c){const w=c.w+2,h=c.h+2,m=new Uint8Array(w*h),holes=[];
+  for(const[x,y]of c.p)m[(y+1)*w+x+1]=1;
+  const fill=s=>{const q=[s];let n=0,sy=0;m[s]=2;while(q.length){const k=q.pop(),x=k%w;n++;sy+=k/w|0;
+    for(const j of[x?k-1:-1,x<w-1?k+1:-1,k-w,k+w])if(j>=0&&j<w*h&&!m[j]){m[j]=2;q.push(j);}}return{n,y:(sy/n-1)/c.h};};
+  fill(0);for(let k=0;k<w*h;k++)if(!m[k]){const r=fill(k);if(r.n>c.w*c.h*.025)holes.push(r);}
+  return holes;}
+function shotShape(c){
+  const a=c.w/c.h;if(c.h<15||a<.25||a>.95)return'?';
+  const H=shotHoles(c);
+  const ok=H.length>=2?'8':H.length===1?(H[0].y<.43?'94':H[0].y>.57?'6':'046'):'123457';
+  const b=shotBits(c),best={};
+  for(const[ch,ta,t]of SHOT_T){if(!ok.includes(ch))continue;let lo=0,hi=0;
+    for(let i=0;i<140;i++){const p=+t[i],q=+b[i];lo+=Math.min(p,q);hi+=Math.max(p,q);}
+    const v=lo/hi-Math.abs(a-ta)*.3;if(!(ch in best)||v>best[ch])best[ch]=v;}
+  if(H.length>=2)return'8';
+  const r=Object.entries(best).sort((x,y)=>y[1]-x[1]);
+  return r.length&&r[0][1]>=SHOT_SIMILAR&&(r.length<2||r[0][1]-r[1][1]>=SHOT_MARGIN)?r[0][0]:'?';}
 function shotGlyph(c,s=1.9){const b=shotBits(c);let best='?';
-  for(const[ch,a,t]of SHOT_T){let q=0;for(let i=0;i<140;i++)q+=Math.abs(t[i]-b[i]);q=q/140+Math.abs(c.w/c.h-a)*4;if(q<s){s=q;best=ch;}}return best;}
+  for(const[ch,a,t]of SHOT_T){let q=0;for(let i=0;i<140;i++)q+=Math.abs(t[i]-b[i]);q=q/140+Math.abs(c.w/c.h-a)*4;if(q<s){s=q;best=ch;}}return best==='?'&&shotLoose?shotShape(c):best;}
 function shotLines(d,W,u,box,f){const lines=[];
   for(const c of shotParts(d,W,...box,f)){
     const dot=c.w>=3*u&&c.w<=20*u&&c.h>=3*u&&c.h<=20*u&&c.w<c.h*1.5&&c.h<c.w*1.5&&c.p.length>c.w*c.h*.6;
@@ -5535,12 +5555,21 @@ function shotFineWind(d,W,H,cx,cy,R,rough){
     for(const[a,b]of[[st,0],[-st,0],[0,so],[0,-so],[st,so],[-st,-so],[st,-so],[-st,so]]){const s=cost(t+a,o+b);if(s<best){best=s;t+=a;o+=b;moved=true;break;}}
     if(!moved){st/=2;so/=2;}}
   const deg=((t/rad+90)%360+360)%360;return Math.abs(((deg-rough+540)%360)-180)<8?deg:rough;}
-function readShotValues(d,W,H){const u=H/1170,out={},M=SHOT_MASK,all=[0,0,W,H];
+function readShotValues(d,W,H){
+  const a=readShotPass(d,W,H);
+  if(a.dist&&a.elev&&a.wind&&a.lie)return a;
+  let b={};shotLoose=true;try{b=readShotPass(d,W,H);}finally{shotLoose=false;}
+  if(!a.dist&&b.dist){a.dist=b.dist;if(b.elev){a.elev=b.elev;a.sign=b.sign;}}
+  else if(!a.elev&&b.elev&&a.dist===b.dist){a.elev=b.elev;a.sign=b.sign;}
+  if(!a.wind&&b.wind)a.wind=b.wind;
+  if(!a.lie&&b.lie)a.lie=b.lie;
+  return a;}
+function readShotPass(d,W,H){const u=H/1170,out={},M=SHOT_MASK,all=[0,0,W,H];
   const pick=(f,re)=>shotLines(d,W,u,all,f).map(l=>({l,m:l.s.replace(/^\?+/,'').match(re)})).filter(o=>o.m);
   const onGreen=o=>shotGrass(d,W,H,o.l)>.3;
   const okRed=o=>shotOutline(d,W,H,o.l,M.red,(r,g,b)=>r>205&&g>205&&b>205)>.6||onGreen(o);
   const okWhite=o=>shotOutline(d,W,H,o.l,M.white,(r,g,b)=>r<80&&g<80&&b<80)>.6||onGreen(o);
-  const dist=pick(M.red,/^(\d{1,3}\.\d\d)(?![\d.])/).filter(okRed).sort((a,b)=>a.l.bot-b.l.bot).pop()
+  const dist=pick(M.red,shotLoose?/^(\d{1,3}\.\d\d)/:/^(\d{1,3}\.\d\d)(?![\d.])/).filter(okRed).sort((a,b)=>a.l.bot-b.l.bot).pop()
     /* จุดทศนิยมถูกเส้นเล็งสีแดงกลืน: ระยะมีทศนิยม 2 ตำแหน่งเสมอ จึงเติมจุดคืนให้ */
     ||pick(M.red,/^(\d{2,3})(\d\d)(?![\d.])/).filter(okRed).sort((a,b)=>a.l.bot-b.l.bot).map(o=>({l:o.l,m:[0,o.m[1]+'.'+o.m[2]]})).pop();
   if(dist){out.dist=dist.m[1];
