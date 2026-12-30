@@ -1774,9 +1774,8 @@ html body #resultMetaRow{gap:3px 6px}
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
                 <div class="changelog-hint">
-                    คลิกพื้นที่ว่างด้านนอก • กดปุ่ม Esc • หรือแตะปุ่ม × มุมขวาบนเพื่อปิด
+                    แตะปุ่ม × มุมขวาบน หรือกดปุ่ม Esc เพื่อปิด
                 </div>
-                <button type="button" id="welcomeCloseBtn2" style="margin-top:12px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #38bdf8;background:#0ea5e9;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">ปิดหน้าต่าง</button>
             </div>
         </div>
     </div>
@@ -2422,12 +2421,6 @@ html body #resultMetaRow{gap:3px 6px}
                     closeBtn.addEventListener('touchend', closeNow, { passive: false });
                     closeBtn.addEventListener('pointerup', closeNow);
                 }
-                const closeBtn2 = $('welcomeCloseBtn2');
-                if (closeBtn2) {
-                    closeBtn2.addEventListener('click', closeNow);
-                    closeBtn2.addEventListener('touchend', closeNow, { passive: false });
-                    closeBtn2.addEventListener('pointerup', closeNow);
-                }
                 const reopenBtn = $('openChangelogBtn');
                 if (reopenBtn) reopenBtn.addEventListener('click', () => {
                     const y = window.scrollY;
@@ -2443,15 +2436,6 @@ html body #resultMetaRow{gap:3px 6px}
                     });
                     watch.observe(modal, { attributes: true, attributeFilter: ['class'] });
                 });
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal || e.target.classList.contains('glow-frame-wrap')) closeWelcome();
-                });
-                modal.addEventListener('touchend', (e) => {
-                    if (e.target === modal || e.target.classList.contains('glow-frame-wrap')) {
-                        e.preventDefault();
-                        closeWelcome();
-                    }
-                }, { passive: false });
                 document.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape' && !modal.classList.contains('is-hidden')) {
                         closeWelcome();
