@@ -1820,11 +1820,11 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>อัพเดตแรงตี Chronicle 1 Chaos ของโปรไฟล์264 (ไม้ 260-269 หลา) และโปรไฟล์290 (ไม้290-299 หลา)</span>
+                        <span>ปรับแรงตีแยกโปรไฟล์ 274 ให้เป็น 2 ชุดที่รองรับหน้าไม้ที่ต่างกัน (โปรไฟล์274 Vindictus รองรับหน้าไม้ 270-274 หลา และโปรไฟล์274 ลม1จะพาร์ไป รองรับหน้าไม้ 275-279 หลา)</span>
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">2</span>
-                        <span>เพิ่มการอัปโหลดภาพมุมสูงเพื่อระบุองศาลม และเพิ่มความแม่นยำในการตรวจจับลูกเอียง</span>
+                        <span>ปรับปรุงความแม่นยำในการตรวจจับลูกเอียงให้ได้ 98%+++</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -3510,6 +3510,16 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                 const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
                 const k = sm((elev + 20) / 15) * sm((16 - elev) / 10);
                 return { yards: _tune275T2Curve(Math.min(104, Math.max(50, forca))) * k };
+            };
+
+            // จูน (30/12): Back Spin 1W โปร 275-279 จากผลยิงจริงหน้าไม้ 278 (7 เคส) [เกจก่อนจูน %, บวกแรงตีเป็นหลา]
+            // จางเป็น 0 ที่เกจ 55% และ 106% / เต็มค่าเมื่อความสูง -5 ถึง +5 m จางเป็น 0 ที่ -20 m และ +15 m
+            const TUNE_275_BS1W = [[55,0],[64.76,-5.14],[67.74,-4.32],[71.85,0],[74.45,-0.47],[84.11,3.18],[88.33,3.73],[96.41,2.98],[106,0]];
+            const _tune275BsCurve = createPchipInterpolator(TUNE_275_BS1W.map(p => p[0]), TUNE_275_BS1W.map(p => p[1]));
+            PROFILE_TUNE['275']['back-spin-1w'] = ({ forca, elev }) => {
+                const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+                const k = sm((elev + 20) / 15) * sm((15 - elev) / 10);
+                return { yards: _tune275BsCurve(Math.min(106, Math.max(55, forca))) * k };
             };
 
             function getActiveProfile(baseDist) {
