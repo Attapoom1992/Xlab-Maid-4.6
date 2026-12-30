@@ -3361,8 +3361,8 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             };
 
             // จูนรอบ 1 (30/12): Dunk 1W โปร 275-279 จากผลยิงจริงหน้าไม้ 278 (7 เคส) [เกจก่อนจูน %, บวกแรงตีเป็นหลา]
-            // จางเป็น 0 ที่เกจ 70% และ 101% / เต็มค่าเมื่อความสูง -5 ถึง +5 m จางเป็น 0 ที่ -20 m และ +15 m
-            const TUNE_275_DUNK1W = [[70,0],[76.68,0.38],[80.64,0.8],[84.94,2.47],[90.67,2.56],[92.19,1.53],[93.73,1.47],[97.07,2.17],[101,0]];
+            // จางเป็น 0 ที่เกจ 70% / เกิน 97.07% คงค่า 2.17 หลา / เต็มค่าเมื่อความสูง -5 ถึง +5 m จางเป็น 0 ที่ -20 m และ +15 m
+            const TUNE_275_DUNK1W = [[70,0],[76.68,0.38],[80.64,0.8],[84.94,2.47],[90.67,2.56],[92.19,1.53],[93.73,1.47],[97.07,2.17],[101,2.17]];
             const _tune275Curve = createPchipInterpolator(TUNE_275_DUNK1W.map(p => p[0]), TUNE_275_DUNK1W.map(p => p[1]));
             PROFILE_TUNE['275']['dunk-1w'] = ({ forca, elev }) => {
                 const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -3895,7 +3895,8 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                 return createPchipInterpolator(x, [0, ...v, 0])(Math.min(x[4], Math.max(x[0], dist)));
             }
 
-            function calculateAndRender() {
+            // probe = หน้าไม้สมมติ: คืนค่าแรงตี (หลา) โดยไม่แตะหน้าจอ
+function calculateAndRender(probe) {
                 const rawHole = (el.inputHoleDist.value || '').trim();
                 const holeDist = parseFloat(rawHole);
                 const hasHole = rawHole !== '' && Number.isFinite(holeDist) && holeDist > 0;
@@ -3904,7 +3905,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                 const elevAbs = rawElev === '' ? 0 : Math.abs(parseFloat(rawElev) || 0);
                 const elev = elevAbs * (state.elevSign < 0 ? -1 : 1);
 
-                const baseDist = Math.max(100, parseFloat(el.inputBaseClubDist.value) || 293);
+                const baseDist = probe || Math.max(100, parseFloat(el.inputBaseClubDist.value) || 293);
                 const pbConst = parseFloat(el.inputPbConst.value) || 0.217;
                 const viewAngleConst = parseFloat(el.inputViewAngleConst.value) || 0.00801;
                 const liePct = normalizeLie(parseFloat(el.inputSurfaceLie.value));
@@ -3915,6 +3916,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                 const clubDist = getEffectiveClubDist(baseDist, spec);
 
                 if (!hasHole) {
+if (probe) return 0;
                     el.outAimArrow.textContent = '';
                     el.outAimAngle.textContent = '0.00°';
                     el.outAimLine.textContent = 'ลาย C: 0.00';
@@ -4388,12 +4390,24 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     arrow = outLine < 0.005 ? '' : total < 0 ? '◀' : '▶';
                 }
 
-                el.outAimArrow.textContent = arrow;
+                // หน้าไม้ 265-273: ไล่แรงตีระหว่างไม้ 264 กับ 274 / หน้าไม้ 275-277: ระหว่าง 274 กับ 278
+// ใช้กับหลุม 130-298 หลา จางออกนอกช่วง 10 หลา
+let powerYards = (profile.base === '290' && !(xl && xl.port290)) ? distFinal + (state.activeShot === 'tomahawk-1ps' ? 2 : 0) : clubDist * safeForca / 100;
+if (probe) return powerYards;
+let shownForca = safeForca;
+const span = [[264, 274], [274, 278]].find(([from, to]) => baseDist > from && baseDist < to);
+if (span && ['dunk-1w', 'dunk-2w', 'tomahawk-2w', 'back-spin-1w'].includes(state.activeShot)) {
+const w = Math.max(0, Math.min(1, (holeDist - 120) / 10, (308 - holeDist) / 10));
+const t = (baseDist - span[0]) / (span[1] - span[0]);
+const lo = calculateAndRender(span[0]), hi = calculateAndRender(span[1]);
+powerYards += w * (lo + (hi - lo) * t - powerYards);
+shownForca = Math.min(130, powerYards / clubDist * 100);
+}
+
+el.outAimArrow.textContent = arrow;
                 el.outAimAngle.textContent = outDeg.toFixed(2) + '°';
                 el.outAimLine.textContent = 'ลาย C: ' + outLine.toFixed(2);
-                el.outGaugeValue.textContent = safeForca.toFixed(2) + '%';
-                // หลา = %แรงตี x ระยะหน้าไม้ของลูกนั้น (โปร 290: Toma 1W, ดับเบิ้ลเกจ, Beam 6i ใช้แบบเดิม)
-                const powerYards = (profile.base === '290' && !(xl && xl.port290)) ? distFinal + (state.activeShot === 'tomahawk-1ps' ? 2 : 0) : clubDist * safeForca / 100;
+                el.outGaugeValue.textContent = shownForca.toFixed(2) + '%';
                 el.outPowerYards.textContent = powerYards.toFixed(2) + ' หลา';
             }
 
