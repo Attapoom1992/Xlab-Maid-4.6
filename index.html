@@ -1101,6 +1101,8 @@
             position: absolute;
             top: 12px;
             right: 12px;
+            z-index: 5;
+            pointer-events: auto;
             width: 36px;
             height: 36px;
             border-radius: 9999px;
@@ -1379,25 +1381,51 @@ html body #resultMetaRow{gap:3px 6px}
         <div>ยินดีต้อนรับ</div>
         <div>Pangya Xlab Calculator</div>
         <div>&gt;&gt; X-Lab maid &lt;&lt;</div>
+        <div style="margin-top:18px;font-size:0.55em;opacity:0.75;font-weight:500;">แตะเพื่อปิด</div>
     </div>
 </div>
 <script>
 (function () {
     var cover = document.getElementById('splashCover');
+    if (!cover) return;
     var started = false;
+    var removed = false;
+
+    function removeCover() {
+        if (removed) return;
+        removed = true;
+        cover.classList.add('is-out');
+        setTimeout(function () {
+            if (cover.parentNode) cover.remove();
+        }, 400);
+    }
+
     function start() {
         if (started) return;
         started = true;
         requestAnimationFrame(function () { requestAnimationFrame(function () {
             cover.classList.add('is-in');
-            setTimeout(function () {                 // fade in 0.8s + hold 2s
-                cover.classList.add('is-out');
-                setTimeout(function () { cover.remove(); }, 800);
-            }, 2800);
+            // แสดงสั้น ๆ แล้วปิดเอง
+            setTimeout(removeCover, 1600);
         }); });
     }
-    setTimeout(start, 1200);                          // do not wait for the font forever (offline)
-    if (document.fonts) document.fonts.load('600 32px Prompt', 'ยินดี Pangya').then(start, start);
+
+    // แตะที่ไหนก็ปิดได้ทันที
+    cover.addEventListener('click', removeCover);
+    cover.addEventListener('touchend', function (e) {
+        e.preventDefault();
+        removeCover();
+    }, { passive: false });
+    cover.addEventListener('pointerup', removeCover);
+
+    // เริ่มทันที ไม่รอ font
+    setTimeout(start, 300);
+    if (document.fonts) {
+        document.fonts.load('600 32px Prompt', 'ยินดี Pangya').then(start, start);
+    }
+
+    // กันค้างแน่นอน: ปิดอัตโนมัติภายใน 4 วินาทีไม่ว่าจะเกิดอะไร
+    setTimeout(removeCover, 4000);
 })();
 </script>
 
@@ -1574,6 +1602,8 @@ html body #resultMetaRow{gap:3px 6px}
 
                         <div class="flex flex-col items-center">
                             <div id="windDialBox" class="relative w-full max-w-[16rem] shrink-0">
+                                <button type="button" id="autoWindBtn" class="absolute top-1 left-1 z-20 px-2 py-1 rounded-lg text-[10px] font-bold leading-tight shadow-md" style="background:#0284c7;color:#fff;border:1.5px solid #0369a1;">ตัววัดลมอัตโนมัติ</button>
+                                <input type="file" id="autoWindInput" accept="image/*" class="hidden" style="display:none;">
                                 <div id="windDialWrapper" class="relative w-full aspect-square flex items-center justify-center shrink-0 rounded-full">
                                     <canvas id="windDialCanvas" class="w-full h-full rounded-full block"></canvas>
                                 </div>
@@ -1731,7 +1761,7 @@ html body #resultMetaRow{gap:3px 6px}
             <div class="glow-frame-inner">
                 <button type="button" id="welcomeCloseBtn" aria-label="ปิดหน้าต่าง">&times;</button>
                 <h2 id="welcomeModalTitle" class="changelog-title">สิ่งที่เปลี่ยน</h2>
-                <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">29/12/2569</div>
+                <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">30/12/2569</div>
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
@@ -1739,13 +1769,14 @@ html body #resultMetaRow{gap:3px 6px}
                     </li>
                     <li class="changelog-item">
                         <span class="changelog-num">2</span>
-                        <span>ถอดระบบตรวจจับภาพสนามอัตโนมัติออก เพราะทำงานบนโทรศัพท์มือถือไม่เสถียร</span>
+                        <span>เพิ่มการอัปโหลดภาพมุมสูงเพื่อระบุองศาลม และเพิ่มความแม่นยำในการตรวจจับลูกเอียง</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
                 <div class="changelog-hint">
                     คลิกพื้นที่ว่างด้านนอก • กดปุ่ม Esc • หรือแตะปุ่ม × มุมขวาบนเพื่อปิด
                 </div>
+                <button type="button" id="welcomeCloseBtn2" style="margin-top:12px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #38bdf8;background:#0ea5e9;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">ปิดหน้าต่าง</button>
             </div>
         </div>
     </div>
@@ -2384,7 +2415,19 @@ html body #resultMetaRow{gap:3px 6px}
                     const canScroll = box && box.contains(e.target) && box.scrollHeight > box.clientHeight;
                     if (!canScroll) e.preventDefault();
                 }, { passive: false });
-                if (closeBtn) closeBtn.addEventListener('click', closeWelcome);
+                // ปิดให้เสถียรทั้งคลิกและแตะ (มือถือบางเครื่องไม่ยิง click)
+                const closeNow = (e) => { e.preventDefault(); e.stopPropagation(); closeWelcome(); };
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', closeNow);
+                    closeBtn.addEventListener('touchend', closeNow, { passive: false });
+                    closeBtn.addEventListener('pointerup', closeNow);
+                }
+                const closeBtn2 = $('welcomeCloseBtn2');
+                if (closeBtn2) {
+                    closeBtn2.addEventListener('click', closeNow);
+                    closeBtn2.addEventListener('touchend', closeNow, { passive: false });
+                    closeBtn2.addEventListener('pointerup', closeNow);
+                }
                 const reopenBtn = $('openChangelogBtn');
                 if (reopenBtn) reopenBtn.addEventListener('click', () => {
                     const y = window.scrollY;
@@ -2401,8 +2444,14 @@ html body #resultMetaRow{gap:3px 6px}
                     watch.observe(modal, { attributes: true, attributeFilter: ['class'] });
                 });
                 modal.addEventListener('click', (e) => {
-                    if (e.target === modal) closeWelcome();
+                    if (e.target === modal || e.target.classList.contains('glow-frame-wrap')) closeWelcome();
                 });
+                modal.addEventListener('touchend', (e) => {
+                    if (e.target === modal || e.target.classList.contains('glow-frame-wrap')) {
+                        e.preventDefault();
+                        closeWelcome();
+                    }
+                }, { passive: false });
                 document.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape' && !modal.classList.contains('is-hidden')) {
                         closeWelcome();
@@ -3934,6 +3983,16 @@ html body #resultMetaRow{gap:3px 6px}
                     // จูนลาย Dunk 1W โปร 264 Chronicle 1 Chaos หลุมต่ำ -79 m (ผลยิงจริง 212.54 / 214.32 / 225.48)
                     // เต็มค่าที่ -79 m ลงไป จางเป็น 0 ที่ -20 m / เฉพาะลมใกล้ 4 m ส่งเฉียงซ้าย
                     xl.lineC *= 1 + chronicle264(elev, wLat, wVert) * chronicleAt(holeDist, [1, 3.69 / 3.595, 4.21 / 4.56].map(r => r - 1));
+                    // จูนลาย C เพิ่มจากตาราง 6 เคส Chronicle 1 Chaos (ลม 3-4m, หลุม ~ -79m): แรงตีพอดีแล้ว ไม่แตะแรง
+                    // เพิ่ม magnitude เล็กน้อยเพื่อแก้ลูกตกผิดด้าน (ขวา ~75-77° เพิ่มน้อย, ซ้าย ~88-90° เพิ่มมากกว่า) โค้งเรียบ
+                    if (profile.id === '264' && state.activeShot === 'dunk-1w' && elev < -65 && windSpeed >= 2.5 && windSpeed <= 4.5) {
+                        const ang = Math.abs(Math.atan2(wLat, wVert) * 180 / Math.PI);
+                        const rightW = Math.exp(-(((ang - 76.2) / 6) ** 2));
+                        const leftW = Math.exp(-(((ang - 88.8) / 5) ** 2));
+                        const deep = Math.min(1, Math.max(0, (-65 - elev) / 14));
+                        const extra = (wLat > 0 ? 0.034 * rightW : 0.08 * leftW) * deep;
+                        xl.lineC *= 1 + extra;
+                    }
                     forca = xl.forca;
                     distFinal = xl.distFinal;
                 } else if (profile.id === '300') {
@@ -4260,6 +4319,34 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     const far = s01((holeDist - 214.32) / (225.48 - 214.32)) * s01((236.48 - holeDist) / 11);
                     const near = s01(1 - Math.abs(wLat + 2.97) / 3) * s01(1 - Math.abs(wVert - 6.34) / 3);
                     forca -= w * far * near * 2.57 / clubDist * 100;
+                }
+                // จูนแรง 30/12: Chronicle หลุมต่ำ ลมต้านเฉียงซ้าย (4 เคส) หน่วยหลา
+                // 212.54: ต้านเบา +0.75, ต้านแรง (7 m) +2.2 / 214.32: +1.2 / 225.48: คงเดิม
+                if (profile.id === '264' && state.activeShot === 'dunk-1w' && elev < -20) {
+                    const ramp = x => Math.min(1, Math.max(0, x));
+                    const smooth = x => { const t = ramp(x); return t * t * (3 - 2 * t); };
+                    const rad = state.windDeg * Math.PI / 180;
+                    const speed = Math.hypot(wLat, wVert);
+                    const head = Math.max(0, -Math.cos(rad) * speed);
+                    const right = Math.max(0, Math.sin(rad) * speed);
+                    const at212 = 0.75 + 1.45 * ramp((head - 0.68) / 6.25);
+                    const at214 = Math.max(1.2, at212);
+                    let yd = 0;
+                    if (holeDist <= 212.54) yd = at212 * smooth((holeDist - 201.54) / 11);
+                    else if (holeDist <= 214.32) yd = at212 + (at214 - at212) * (holeDist - 212.54) / 1.78;
+                    else yd = at214 * (1 - smooth((holeDist - 214.32) / 11.16));
+                    // เต็มค่าที่ -79 m จางเป็น 0 ที่ -20 m / ต้านน้อยมากหรือเฉียงขวา จางออก (ไม่มีข้อมูล)
+                    forca += yd * smooth(head / 0.6) * smooth(1 - right) * smooth((-20 - elev) / 59) / clubDist * 100;
+                }
+
+                // จูนแรง 30/12 เคส 6: Chronicle 212.54 ลม 1 m ขวางซ้าย (ส่งเฉียงซ้าย 89.6°) สั้น 0.6 หลา
+                // เฉพาะแถวลมนี้ ไม่กระทบเคสลมต้านและลมส่งแรง
+                if (profile.id === '264' && state.activeShot === 'dunk-1w' && elev < -20) {
+                    const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+                    const dist = holeDist <= 212.54 ? sm((holeDist - 201.54) / 11) : sm((225.48 - holeDist) / 12.94);
+                    const lat = sm(1 - Math.abs(wLat + 1) / 2);
+                    const along = wVert >= 0 ? sm(1 - wVert / 1.4) : sm(1 + wVert / 0.6);
+                    forca += 0.6 * dist * lat * along * sm((-20 - elev) / 59) / clubDist * 100;
                 }
 
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
@@ -4912,6 +4999,219 @@ function autoResetTilt() {
             if (window.ResizeObserver && el.windDialCanvas) {
                 new ResizeObserver(() => requestAnimationFrame(drawWindDial)).observe(el.windDialCanvas);
             }
+
+            /* ==================== AUTO WIND DETECTOR ==================== */
+            (function initAutoWind() {
+                const btn = $('autoWindBtn');
+                const input = $('autoWindInput');
+                if (!btn || !input) return;
+                btn.addEventListener('click', () => input.click());
+                input.addEventListener('change', () => {
+                    const file = input.files && input.files[0];
+                    input.value = '';
+                    if (file) detectWindFromImage(file);
+                });
+
+                function detectWindFromImage(file) {
+                    const im = new Image();
+                    const fail = msg => alert(msg + '\nกรุณาใช้ภาพหน้าจอแนวนอนที่เห็นวงลมครบ');
+                    im.onload = () => {
+                        URL.revokeObjectURL(im.src);
+                        if (im.width <= im.height) return fail('ภาพไม่ใช่แนวนอน');
+                        const H = 1170, W = Math.round(im.width * H / im.height);
+                        const c = document.createElement('canvas');
+                        c.width = W; c.height = H;
+                        const g = c.getContext('2d');
+                        g.drawImage(im, 0, 0, W, H);
+                        const res = analyzeWind(g.getImageData(0, 0, W, H).data, W, H);
+                        if (res.error) return fail(res.error);
+                        const speed = readSpeed(res.glyphs);
+                        setWindAngleDeg(res.angle, false, false);
+                        if (speed != null && el.windSpeedSlider) {
+                            el.windSpeedSlider.value = String(speed);
+                            el.windSpeedSlider.dispatchEvent(new Event('input'));
+                        }
+                        // ป้ายองศาอ้างอิงแกน Y = 0° (ส่งตรง/ต้านตรง) ขวาง = 90° ตามที่ setWindAngleDeg แสดง
+                        if (el.windDialReadout && speed == null) el.windDialReadout.textContent += ' · อ่านเลขลมไม่ได้ ใส่เอง';
+                        if (speed == null) alert('อ่านเลขลมไม่ได้ กรุณาใส่เอง');
+                    };
+                    im.onerror = () => fail('โหลดรูปไม่สำเร็จ');
+                    im.src = URL.createObjectURL(file);
+                }
+
+                // แม่แบบตัวเลข 1-7 จากภาพเกมจริง
+                const DIGITS = [[1,0.29,'00000111110111111111011111111100000001110000000111000000011100000001110000000111000000011100000001110000000111000000011100000001110000000111'],[1,0.31,'00001111110111111111111111111100001111110000011111000001111100000111110000011111000001111100000111110000011111000001111100000111110000011111'],[2,0.72,'00111111000011111110001100111000000001110000000111000000111000000111100011111000011110000001110000001110000000111000000011111111111111111111'],[3,0.67,'00111110000111111100011000111000000011100000001110000011110000011111000000001111000000001100000000110000000111111000111011111111100011111000'],[4,0.84,'00000001000000000100000000110000000111000000111100000111110000111111000011101100011111111111111111111111111110000000110000000011000000000100'],[5,0.74,'11111111101111111110111000000011000000001111111000111111111000000111100000000111000000001100000000110000000111110000111011111111000111111000'],[6,0.77,'00000110000001111000001111000000110000000111000000011111110011111111101100000011110000001111000000111110000011011100111001111111100001111000'],[7,0.74,'11111111111111111110011111111000000111000000011000000001100000001100000000110000000111000000011000000001100000000110000000011000000001100000']];
+
+                // นับรูปิดในตัวเลข (ใช้กับ 0, 8, 9)
+                function holes(bits) {
+                    const at = (x, y) => x >= 0 && x < 10 && y >= 0 && y < 14 && bits[y*10+x] === '1';
+                    const seen = new Set(), out = [];
+                    for (let y = -1; y <= 14; y++) for (let x = -1; x <= 10; x++) {
+                        if (at(x, y) || seen.has(x + ',' + y)) continue;
+                        const q = [[x, y]]; seen.add(x + ',' + y);
+                        for (let n = 0; n < q.length; n++) {
+                            const [a, b] = q[n];
+                            for (const [u, v] of [[a+1,b],[a-1,b],[a,b+1],[a,b-1]]) {
+                                if (u < -1 || v < -1 || u > 10 || v > 14 || at(u, v) || seen.has(u + ',' + v)) continue;
+                                seen.add(u + ',' + v); q.push([u, v]);
+                            }
+                        }
+                        if (n_ok(q)) out.push(q.reduce((s, p) => s + p[1], 0) / q.length);
+                    }
+                    return out;
+                    function n_ok(q) { return q.length >= 4 && !q.some(p => p[0] < 0); }
+                }
+
+                function readSpeed(glyphs) {
+                    const one = gl => {
+                        let best = null, diff = 1e9;
+                        for (const [d, asp, t] of DIGITS) {
+                            let n = Math.abs(asp - gl.aspect) * 40;
+                            for (let i = 0; i < 140; i++) if (t[i] !== gl.bits[i]) n++;
+                            if (n < diff) { diff = n; best = d; }
+                        }
+                        if (diff <= 22) return best;
+                        const h = holes(gl.bits);
+                        if (h.length === 2) return 8;
+                        if (h.length === 1) return h[0] < 5.5 ? 9 : (h[0] < 8 ? 0 : null);
+                        return null;
+                    };
+                    const d = glyphs.map(one);
+                    if (d.length === 1 && d[0] > 0) return d[0];
+                    if (d.length === 2 && d[0] === 1 && d[1] === 0) return 10;
+                    return null;
+                }
+
+                function analyzeWind(px, W, H) {
+                    const lum = new Float32Array(W * H), white = new Uint8Array(W * H);
+                    for (let i = 0; i < W * H; i++) {
+                        const r = px[i*4], g = px[i*4+1], b = px[i*4+2];
+                        lum[i] = (r + g + b) / 3;
+                        white[i] = Math.min(r, g, b) > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 50 ? 1 : 0;
+                    }
+                    // 1) หาวงแหวน: โหวตจุดศูนย์กลางจากขอบในของวงแหวนสีขาว (ครึ่งขวาบนของจอ)
+                    const R0 = Math.round(H * .105), R1 = Math.round(H * .135), acc = [];
+                    for (let r = R0; r <= R1; r += 2) acc.push(new Uint16Array(W * H));
+                    for (let y = 2; y < H * .65; y++) for (let x = W * .55 | 0; x < W - 2; x++) {
+                        const i = y * W + x;
+                        if (!white[i]) continue;
+                        const gx = lum[i+2] - lum[i-2], gy = lum[i+2*W] - lum[i-2*W], m = Math.hypot(gx, gy);
+                        if (m < 30) continue;
+                        acc.forEach((a, k) => {
+                            const cx = Math.round(x - gx / m * (R0 + 2*k)), cy = Math.round(y - gy / m * (R0 + 2*k));
+                            if (cx > 0 && cy > 0 && cx < W && cy < H) a[cy*W+cx]++;
+                        });
+                    }
+                    const peaks = [];
+                    acc.forEach((a, k) => {
+                        for (let y = R0 / 2 | 0; y < H * .6; y += 2) for (let x = W * .6 | 0; x < W - R0 / 2; x += 2) {
+                            let s = 0;
+                            for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) s += a[(y+v)*W+x+u] || 0;
+                            const r = R0 + 2*k;
+                            if (s / r > .25) peaks.push({ x, y, r, s: s / r });
+                        }
+                    });
+                    peaks.sort((a, b) => b.s - a.s);
+                    let ring = null, best = 0;
+                    for (const p of peaks.slice(0, 400)) {
+                        let ok = 0;
+                        for (let t = 0; t < 72; t++) {
+                            const c = Math.cos(t * Math.PI / 36), s = Math.sin(t * Math.PI / 36);
+                            const at = d => Math.round(p.y + s * d) * W + Math.round(p.x + c * d);
+                            if (white[at(p.r + 9)] && white[at(p.r + 18)]) ok++;
+                        }
+                        const score = ok / 72 + Math.min(p.s, 3) * .2;
+                        if (ok > 45 && score > best) { best = score; ring = p; }
+                    }
+                    if (!ring) return { error: 'ไม่พบวงแหวนลม' };
+                    const { x: cx, y: cy, r: R } = ring;
+                    const blobs = (x0, y0, x1, y1, test) => {
+                        const seen = new Set(), out = [];
+                        for (let y = y0 | 0; y < y1; y++) for (let x = x0 | 0; x < x1; x++) {
+                            if (seen.has(y*W+x) || !test(x, y)) continue;
+                            const q = [[x, y]]; seen.add(y*W+x);
+                            for (let n = 0; n < q.length; n++) {
+                                const [a, b] = q[n];
+                                for (const [u, v] of [[a+1,b],[a-1,b],[a,b+1],[a,b-1]]) {
+                                    if (u < x0 || v < y0 || u >= x1 || v >= y1 || seen.has(v*W+u) || !test(u, v)) continue;
+                                    seen.add(v*W+u); q.push([u, v]);
+                                }
+                            }
+                            out.push(q);
+                        }
+                        return out;
+                    };
+                    const blue = (x, y, minB, diff) => {
+                        const i = (y*W+x) * 4;
+                        return px[i+2] > minB && px[i+2] - px[i] > diff && px[i+1] > 80;
+                    };
+                    // 2) ลูกศร: ก้อนสีฟ้าใหญ่สุดในวง (ตัดบริเวณตัวเลขออก)
+                    const arrow = blobs(cx - R, cy - R, cx + R, cy + R, (x, y) =>
+                        Math.hypot(x - cx, y - cy) < R * .9 && !(x - cx > R * .28 && y - cy > R * .55) && blue(x, y, 128, 60))
+                        .sort((a, b) => b.length - a.length)[0];
+                    if (!arrow || arrow.length < 250) return { error: 'ไม่พบลูกศรลม' };
+                    let mx = 0, my = 0;
+                    arrow.forEach(p => { mx += p[0]; my += p[1]; });
+                    mx /= arrow.length; my /= arrow.length;
+                    // แกนสมมาตรของลูกศร: พับครึ่งแล้วซ้อนทับกันได้มากที่สุด
+                    const set = new Set(arrow.map(p => p[1]*W+p[0]));
+                    let sxx = 0, syy = 0, sxy = 0;
+                    arrow.forEach(p => { const x = p[0] - mx, y = p[1] - my; sxx += x*x; syy += y*y; sxy += x*y; });
+                    const gap = Math.hypot(sxx - syy, 2*sxy);
+                    // ลูกศรเรียวแบบเข็ม: บังคับให้หาแกนใกล้แกนยาว
+                    const needle = (sxx + syy + gap) / (sxx + syy - gap) > 3.5;
+                    const major = (Math.atan2(2*sxy, sxx - syy) / 2 * 180 / Math.PI + 90) % 180;
+                    let axis = 0, top = -1;
+                    for (let d = 0; d < 180; d += .25) {
+                        if (needle && Math.min(Math.abs(d - major), 180 - Math.abs(d - major)) > 25) continue;
+                        const a = d * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a);
+                        let hit = 0;
+                        for (let n = 0; n < arrow.length; n += 3) {
+                            const dx = arrow[n][0] - mx, dy = arrow[n][1] - my, t = dx*ux + dy*uy;
+                            if (set.has(Math.round(my + 2*t*uy - dy) * W + Math.round(mx + 2*t*ux - dx))) hit++;
+                        }
+                        if (hit > top) { top = hit; axis = d; }
+                    }
+                    // หัวลูกศรคือปลายที่แหลมกว่า
+                    const a = axis * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a);
+                    const pts = arrow.map(p => [(p[0]-mx)*ux + (p[1]-my)*uy, (p[1]-my)*ux - (p[0]-mx)*uy]);
+                    let lo = 0, hi = 0;
+                    pts.forEach(p => { lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); });
+                    const width = f => {
+                        let l = 0, h = 0;
+                        pts.forEach(p => { if (f(p[0])) { l = Math.min(l, p[1]); h = Math.max(h, p[1]); } });
+                        return h - l;
+                    };
+                    const angle = (width(t => t > hi - (hi-lo) * .1) < width(t => t < lo + (hi-lo) * .1) ? axis : axis + 180) % 360;
+                    // 3) ตัวเลขแรงลม
+                    const k = R / 142;
+                    const findGlyphs = test => blobs(cx + R*.2, cy + R*.45, cx + R*1.15, cy + R*1.05, test)
+                        .map(q => {
+                            const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+                            const x = Math.min(...xs), y = Math.min(...ys);
+                            return { q, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 };
+                        }).filter(g => g.h > 18*k && g.h < 55*k && g.w > 6*k).sort((a, b) => a.x - b.x);
+                    // เลขลมมีทั้งสีฟ้าและสีขาว (เช่น 1m) ถ้าหาสีฟ้าไม่เจอให้หาสีขาวขอบดำ
+                    const digitsOf = glyphs => {
+                        const m = glyphs.filter(g => g.w > g.h * 1.05).pop();
+                        return m ? glyphs.filter(g => g.x + g.w <= m.x + 4 && g.h >= m.h * 1.05) : [];
+                    };
+                    const blueDigits = digitsOf(findGlyphs((x, y) => blue(x, y, 180, 55)));
+                    const whiteDigits = digitsOf(findGlyphs((x, y) => {
+                        const i = (y*W+x) * 4; return Math.min(px[i], px[i+1], px[i+2]) > 232; }));
+                    const bits = g => {
+                        const on = new Set(g.q.map(p => (p[1]-g.y) * g.w + p[0] - g.x));
+                        let s = '';
+                        for (let j = 0; j < 14; j++) for (let i = 0; i < 10; i++)
+                            s += on.has((((j+.5) * g.h / 14) | 0) * g.w + (((i+.5) * g.w / 10) | 0)) ? '1' : '0';
+                        return s;
+                    };
+                    // ใช้ชุดสีฟ้าก่อน ถ้าอ่านไม่ออกค่อยใช้ชุดสีขาว
+                    const pack = list => list.map(g => ({ bits: bits(g), aspect: g.w / g.h }));
+                    const pick = (b, w) => readSpeed(pack(b)) != null ? pack(b) : pack(w);
+                    return { angle, cx, cy, R, glyphs: pick(blueDigits, whiteDigits) };
+                }
+            })();
         })();
     </script>
 <script>
