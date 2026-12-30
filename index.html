@@ -4331,6 +4331,15 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     forca += 0.6 * dist * lat * along * sm((-20 - elev) / 59) / clubDist * 100;
                 }
 
+                // จูนแรง 30/12: Dunk 1W โปร 274 หลุมขึ้นเนินราว +5.8 m ผลยิงจริง 2 เคส (220.90 / 236.12) เลยหลุม 0.4 หลา
+                // หัก 0.4 หลาเต็มค่าในช่วงหลุม 220.90-236.12 จางเป็น 0 นอกช่วง 11 หลา และที่ความสูง 0 / +11.6 m
+                if (profile.id === '274' && state.activeShot === 'dunk-1w') {
+                    const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+                    const dist = sm((holeDist - 209.90) / 11) * sm((247.12 - holeDist) / 11);
+                    const high = sm(elev / 5.8) * sm((11.6 - elev) / 5.78);
+                    forca -= 0.4 * dist * high / clubDist * 100;
+                }
+
                 const safeForca = Math.max(0, Math.min(130, Number.isFinite(forca) ? forca : 0));
                 const pbOffset = wLat * hwi;
                 // 264 และ 274 ตาม Excel: ลาย C = ค่าเบี่ยง, ลาย PB = ลาย C / ค่าคงที่ PB
