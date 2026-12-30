@@ -4315,12 +4315,10 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     const right = Math.max(0, Math.sin(rad) * speed);
                     const at212 = 0.75 + 1.45 * ramp((head - 0.68) / 6.25);
                     const at214 = Math.max(1.2, at212);
-                    let yd = 0;
-                    if (holeDist <= 212.54) yd = at212 * smooth((holeDist - 201.54) / 11);
-                    else if (holeDist <= 214.32) yd = at212 + (at214 - at212) * (holeDist - 212.54) / 1.78;
-                    else yd = at214 * (1 - smooth((holeDist - 214.32) / 11.16));
+                    // เส้นโค้งเรียบ (PCHIP) ผ่านจุด 212.54 / 214.32 / 225.48 พอดี ไม่มีจุดหักตามระยะหลุม
+                    const yd = createPchipInterpolator([190.54, 201.54, 212.54, 214.32, 225.48, 236.48], [0, 0, at212, at214, 0, 0])(Math.min(236.48, Math.max(190.54, holeDist)));
                     // เต็มค่าที่ -79 m จางเป็น 0 ที่ -20 m / ต้านน้อยมากหรือเฉียงขวา จางออก (ไม่มีข้อมูล)
-                    forca += yd * smooth(head / 0.6) * smooth(1 - right) * smooth((-20 - elev) / 59) / clubDist * 100;
+                    forca += yd * smooth(head / 0.6) * smooth(1 - right / Math.max(1, speed * 0.5)) * smooth((-20 - elev) / 59) / clubDist * 100;
                 }
 
                 // จูนแรง 30/12 เคส 6: Chronicle 212.54 ลม 1 m ขวางซ้าย (ส่งเฉียงซ้าย 89.6°) สั้น 0.6 หลา
