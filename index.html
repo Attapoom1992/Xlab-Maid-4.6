@@ -4097,6 +4097,18 @@ if (probe) return 0;
                     forca += u * u * (3 - 2 * u) * (s * 0.86 + head * (1 - s) * 0.107);
                 }
 
+                // จูน Dunk 2W โปร 280 (ใช้กับหน้าไม้ 285-289) จากผลยิงจริง Dunk 2W หน้าไม้ 285
+                // ลดแรงตามเกจ: เกจต่ำลดเยอะ (9-12 หลา), เกจสูงลดน้อย (0.7-1.7 หลา)
+                // [เกจก่อนจูน %, ค่าลดเป็นหลา] นอกช่วงคงค่าปลาย
+                if (profile.base === '280' && state.activeShot === 'dunk-2w') {
+                    const pts = [[60, -11], [63.3, -10], [66, -11], [70, -11], [75, -2.8], [83, -1.2], [85, -1.5], [88, -1.0], [95, -0.9], [98, -1.0]];
+                    const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
+                    const reduceYd = curve(Math.min(pts[pts.length - 1][0], Math.max(pts[0][0], forca)));
+                    // ใช้เต็มค่าที่ความสูง -5 ถึง +5 m, ค่อย ๆ เป็น 0 ที่ -20 และ +15 m
+                    const elevFactor = Math.min(1, Math.max(0, (elev + 20) / 15), Math.max(0, (15 - elev) / 10));
+                    forca += reduceYd * elevFactor / clubDist * 100;
+                }
+
                 // จูน Dunk 2W โปร 264: ผลยิงจริงตกเลยหลุม 0.9 หลา ที่แรงตี 198.85 และ 218.80 หลา
                 // ลบ 0.9 หลาช่วง 198.85-218.80, จางเป็น 0 ที่ 185 และ 222.91 (เคส 222.91 ขึ้นไปไม่แตะ)
                 if (profile.base === '264' && state.activeShot === 'dunk-2w') {
@@ -6190,6 +6202,14 @@ html body #metaClubRow#metaClubRow#metaClubRow #settingsDropdown#settingsDropdow
 html body #metaClubRow#metaClubRow#metaClubRow #settingsDropdown#settingsDropdown > summary#settingsSummaryBtn#settingsSummaryBtn#settingsSummaryBtn .gear-ico{width:1.3rem;height:1.3rem}
 html body #metaToolRow#metaToolRow#metaToolRow#metaToolRow#metaToolRow#metaToolRow{grid-template-columns:calc((100% - 2.6rem - 6px) * .65) minmax(0,1fr)}
 html body #metaToolRow #outActiveShotLabel#outActiveShotLabel#outActiveShotLabel{grid-column:2}
+
+/* Portrait: shift logo + title right slightly so left gap matches right header padding */
+html.layout-portrait #topHeader > div {
+    padding-left: 10px !important;
+}
+html.layout-portrait #brandLogoVault {
+    margin-left: 4px !important;
+}
 </style>
 <script>
 /* ย้ายปุ่มตั้งค่าไปท้ายบรรทัดชื่อโปรไฟล์ */
