@@ -5005,18 +5005,25 @@ function autoResetTilt() {
 
                 function detectWindFromImage(file) {
                     const im = new Image();
-                    const fail = msg => alert(msg + '\nกรุณาใช้ภาพหน้าจอแนวนอนที่เห็นวงลมครบ');
+                    const fail = msg => alert(msg + '\nกรุณาใช้ภาพที่เห็นวงลมครบทั้งวง');
                     im.onload = () => {
                         URL.revokeObjectURL(im.src);
-                        if (im.width <= im.height) return fail('ภาพไม่ใช่แนวนอน');
-                        const H = 1170, W = Math.round(im.width * H / im.height);
-                        const c = document.createElement('canvas');
-                        c.width = W; c.height = H;
-                        const g = c.getContext('2d');
-                        g.drawImage(im, 0, 0, W, H);
-                        const res = analyzeWind(g.getImageData(0, 0, W, H).data, W, H);
+                        const found = findRing(im);
+                        if (!found) return fail('ไม่พบวงแหวนลม (ความคล้ายต่ำกว่า 50%)');
+                        // อ่านจากภาพครอป 3 ขนาด แล้วใช้ค่ากลาง เพื่อลดความแกว่งจากการย่อขยายภาพ
+                        const reads = [136, 142, 148].map(size => {
+                            const crop = cropRing(im, found, size);
+                            return { crop, res: analyzeWind(crop.getContext('2d').getImageData(0, 0, CROP, CROP).data, CROP, CROP) };
+                        });
+                        const good = reads.filter(r => !r.res.error).sort((a, b) => a.res.angle - b.res.angle);
+                        const pick = good.length ? good[Math.floor(good.length / 2)] : reads[1];
+                        const c = pick.crop, res = pick.res;
+                        const withSpeed = good.find(r => readSpeed(r.res.glyphs) != null);
+                        if (withSpeed) res.glyphs = withSpeed.res.glyphs;
                         if (res.error) return fail(res.error);
                         const speed = readSpeed(res.glyphs);
+                        // วงที่คล้ายไม่ชัดและไม่มีเลขลม อาจเป็นวงอื่น จึงไม่เปลี่ยนค่าเดิม
+                        if (speed == null && found.score < .8) return fail('พบวงคล้ายวงลม ' + Math.round(found.score * 100) + '% แต่อ่านเลขลมไม่ได้');
                         setWindAngleDeg(res.angle, false, false);
                         if (speed != null && el.windSpeedSlider) {
                             el.windSpeedSlider.value = String(speed);
@@ -5024,10 +5031,93 @@ function autoResetTilt() {
                         }
                         // ป้ายองศาอ้างอิงแกน Y = 0° (ส่งตรง/ต้านตรง) ขวาง = 90° ตามที่ setWindAngleDeg แสดง
                         if (el.windDialReadout && speed == null) el.windDialReadout.textContent += ' · อ่านเลขลมไม่ได้ ใส่เอง';
+                        showCrop(c, found.score);
                         if (speed == null) alert('อ่านเลขลมไม่ได้ กรุณาใส่เอง');
                     };
                     im.onerror = () => fail('โหลดรูปไม่สำเร็จ');
                     im.src = URL.createObjectURL(file);
+                }
+
+                // ค้นหาวงแหวนลมทุกตำแหน่ง/ขนาด แล้วให้คะแนนความคล้าย 0-1 (รับตั้งแต่ 0.5)
+                const CROP = 460;
+                function findRing(im) {
+                    const f = Math.min(1, 900 / Math.max(im.width, im.height));
+                    const W = Math.round(im.width * f), H = Math.round(im.height * f);
+                    const c = document.createElement('canvas'); c.width = W; c.height = H;
+                    const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H);
+                    const px = g.getImageData(0, 0, W, H).data;
+                    const lum = new Float32Array(W * H), white = new Uint8Array(W * H), blue = new Uint8Array(W * H);
+                    for (let i = 0; i < W * H; i++) {
+                        const r = px[i*4], gr = px[i*4+1], b = px[i*4+2];
+                        lum[i] = (r + gr + b) / 3;
+                        white[i] = Math.min(r, gr, b) > 165 && Math.max(r, gr, b) - Math.min(r, gr, b) < 50 ? 1 : 0;
+                        blue[i] = b > 128 && b - r > 60 && gr > 80 ? 1 : 0;
+                    }
+                    const edges = [];
+                    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+                        const i = y * W + x;
+                        if (!white[i]) continue;
+                        const gx = lum[i+2] - lum[i-2], gy = lum[i+2*W] - lum[i-2*W], m = Math.hypot(gx, gy);
+                        if (m >= 30) edges.push(x, y, gx / m, gy / m);
+                    }
+                    const at = (arr, x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H ? arr[y*W+x] : 0; };
+                    const similarity = (x, y, r) => {
+                        let ring = 0, inner = 0, dots = 0, arrow = 0, total = 0;
+                        for (let t = 0; t < 72; t++) {
+                            const co = Math.cos(t * Math.PI / 36), si = Math.sin(t * Math.PI / 36);
+                            if (at(white, x + co*r*1.07, y + si*r*1.07) && at(white, x + co*r*1.13, y + si*r*1.13)) ring++;
+                            if (!at(white, x + co*r*.9, y + si*r*.9)) inner++;
+                        }
+                        if (ring < 36) return 0;
+                        for (const [co, si] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                            for (let d = 1.06; d <= 1.22; d += .02) if (at(lum, x + co*r*d, y + si*r*d) < 120) { dots++; break; }
+                        }
+                        for (let v = -8; v <= 8; v++) for (let u = -8; u <= 8; u++) {
+                            if (u*u + v*v > 64) continue;
+                            total++; arrow += at(blue, x + u*r*.1, y + v*r*.1);
+                        }
+                        const hasArrow = Math.min(1, arrow / total / .08);
+                        return .5 * ring / 72 + .15 * inner / 72 + .15 * dots / 4 + .2 * hasArrow;
+                    };
+                    let best = null;
+                    const acc = new Uint16Array(W * H);
+                    for (let r = 14; r <= Math.min(W, H) * .48; r = Math.max(r + 1, Math.round(r * 1.05))) {
+                        acc.fill(0);
+                        for (let n = 0; n < edges.length; n += 4) {
+                            const x = Math.round(edges[n] - edges[n+2] * r), y = Math.round(edges[n+1] - edges[n+3] * r);
+                            if (x > 0 && y > 0 && x < W - 1 && y < H - 1) acc[y*W+x]++;
+                        }
+                        const peaks = [];
+                        for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+                            const i = y * W + x;
+                            if (!acc[i]) continue;
+                            const sum = acc[i-W-1]+acc[i-W]+acc[i-W+1]+acc[i-1]+acc[i]+acc[i+1]+acc[i+W-1]+acc[i+W]+acc[i+W+1];
+                            if (sum > r * .5) peaks.push([sum, x, y]);
+                        }
+                        peaks.sort((a, b) => b[0] - a[0]);
+                        for (const [, x, y] of peaks.slice(0, 40)) {
+                            const score = similarity(x, y, r);
+                            if (score >= .5 && (!best || score > best.score)) best = { x: x / f, y: y / f, r: r / f, score };
+                        }
+                    }
+                    return best;
+                }
+                function cropRing(im, o, size) {
+                    const c = document.createElement('canvas'); c.width = c.height = CROP;
+                    const k = size / o.r;
+                    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+                    g.drawImage(im, CROP / 2 - o.x * k, CROP / 2 - o.y * k, im.width * k, im.height * k);
+                    return c;
+                }
+                function showCrop(c, score) {
+                    const old = $('windCropPreview'); if (old) old.remove();
+                    const box = document.createElement('div'); box.id = 'windCropPreview';
+                    box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#fff;color:#0c4a6e;border:2px solid #0284c7;border-radius:14px;padding:8px;text-align:center;font-weight:700;font-size:13px';
+                    const view = document.createElement('img'); view.src = c.toDataURL('image/jpeg', .8); view.style.cssText = 'width:120px;height:120px;display:block;margin:0 auto 4px';
+                    box.append(view, 'ความคล้าย ' + Math.round(score * 100) + '%' + (score < .7 ? ' · ตรวจองศาอีกครั้ง' : ''));
+                    box.onclick = () => box.remove();
+                    document.body.appendChild(box);
+                    setTimeout(() => box.remove(), 4000);
                 }
 
                 // แม่แบบตัวเลข 1-7 จากภาพเกมจริง
@@ -5081,9 +5171,9 @@ function autoResetTilt() {
                         white[i] = Math.min(r, g, b) > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 50 ? 1 : 0;
                     }
                     // 1) หาวงแหวน: โหวตจุดศูนย์กลางจากขอบในของวงแหวนสีขาว (ครึ่งขวาบนของจอ)
-                    const R0 = Math.round(H * .105), R1 = Math.round(H * .135), acc = [];
+                    const R0 = 124, R1 = 156, acc = [];
                     for (let r = R0; r <= R1; r += 2) acc.push(new Uint16Array(W * H));
-                    for (let y = 2; y < H * .65; y++) for (let x = W * .55 | 0; x < W - 2; x++) {
+                    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
                         const i = y * W + x;
                         if (!white[i]) continue;
                         const gx = lum[i+2] - lum[i-2], gy = lum[i+2*W] - lum[i-2*W], m = Math.hypot(gx, gy);
@@ -5095,7 +5185,7 @@ function autoResetTilt() {
                     }
                     const peaks = [];
                     acc.forEach((a, k) => {
-                        for (let y = R0 / 2 | 0; y < H * .6; y += 2) for (let x = W * .6 | 0; x < W - R0 / 2; x += 2) {
+                        for (let y = H / 2 - 20; y <= H / 2 + 20; y += 2) for (let x = W / 2 - 20; x <= W / 2 + 20; x += 2) {
                             let s = 0;
                             for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) s += a[(y+v)*W+x+u] || 0;
                             const r = R0 + 2*k;
