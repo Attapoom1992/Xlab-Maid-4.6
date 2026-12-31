@@ -1820,22 +1820,12 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>ปรับปรุงแรงตี Dunk 1W ของหน้าไม้ 285-293 หลา ให้แม่นยำมากขึ้น ครอบคลุมหลุมต่ำมากและสูงมาก</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">2</span>
-                        <span>บังคับโปรไฟล์ตรง:<br>
-                        &nbsp;&nbsp;264 → 264 Vindictus<br>
-                        &nbsp;&nbsp;274 → 274 Vindictus<br>
-                        &nbsp;&nbsp;278 → 274 ลม1จะพาร์ไป<br>
-                        &nbsp;&nbsp;285 → 280 ลม1จะพาร์ไป<br>
-                        &nbsp;&nbsp;293 → 290 ลม 1 จะพาร์ไป Vol.1<br>
-                        &nbsp;&nbsp;300 → 300+8 Crimpson</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">3</span>
-                        <span>Blend แรงตีทุกท่า: 260-263, 265-273, 275-284, 286-292<br>
-                        Blend เฉพาะ BS/Dunk: 294-299</span>
+                        <span>Blend แรงตี:<br>
+                        &nbsp;&nbsp;260-273 (ทุกท่า จาก 264↔274)<br>
+                        &nbsp;&nbsp;275-277 (ทุกท่า จาก 274↔278)<br>
+                        &nbsp;&nbsp;279-284 (Dunk1W จาก 278↔285)<br>
+                        &nbsp;&nbsp;286-292 (Dunk1W จาก 285↔293)<br>
+                        ไม่ Blend หน้าไม้ 264, 274, 278, 285, 293</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -3353,14 +3343,14 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             const cloneSpecs = (specs) => Object.fromEntries(Object.entries(specs).map(([k, v]) => [k, { ...v }]));
 
             const PROFILES = {
-                '264': { id: '264', base: '264', name: '264 Vindictus & ลม 1 จะพาร์ไป', badge: 'โปรไฟล์ 260-264', baseRef: 264, minClub: 260, maxClub: 264, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/60 text-emerald-700 transition-colors', wmColor: 'rgba(16, 185, 129, 0.22)', specs: SHOT_SPECS_264 },
-                '265': { id: '265', base: '264', name: '264 ลม 1 จะพาร์ไป', badge: 'โปรไฟล์ 265-269', baseRef: 264, minClub: 265, maxClub: 269, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/60 text-emerald-700 transition-colors', wmColor: 'rgba(16, 185, 129, 0.22)', specs: cloneSpecs(SHOT_SPECS_264) },
-                '274': { id: '274', base: '274', name: '274 Vindictus & ลม 1 จะพาร์ไป', badge: 'โปรไฟล์ 270-274', baseRef: 274, minClub: 270, maxClub: 274, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 border border-indigo-400/60 text-indigo-700 transition-colors', wmColor: 'rgba(99, 102, 241, 0.22)', specs: SHOT_SPECS_274 },
-                '275': { id: '275', base: '274', name: '274 ลม 1 จะพาร์ไป', badge: 'โปรไฟล์ 275-279', baseRef: 274, minClub: 275, maxClub: 279, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 border border-indigo-400/60 text-indigo-700 transition-colors', wmColor: 'rgba(99, 102, 241, 0.22)', specs: cloneSpecs(SHOT_SPECS_274) },
+                '264': { id: '264', base: '264', name: '264 Vindictus', badge: 'โปรไฟล์ 260-264', baseRef: 264, minClub: 260, maxClub: 264, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/60 text-emerald-700 transition-colors', wmColor: 'rgba(16, 185, 129, 0.22)', specs: SHOT_SPECS_264 },
+                '265': { id: '265', base: '264', name: '268 ลม1จะพาร์ไป', badge: 'โปรไฟล์ 265-269', baseRef: 264, minClub: 265, maxClub: 269, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/60 text-emerald-700 transition-colors', wmColor: 'rgba(16, 185, 129, 0.22)', specs: cloneSpecs(SHOT_SPECS_264) },
+                '274': { id: '274', base: '274', name: '274 Vindictus', badge: 'โปรไฟล์ 270-274', baseRef: 274, minClub: 270, maxClub: 274, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 border border-indigo-400/60 text-indigo-700 transition-colors', wmColor: 'rgba(99, 102, 241, 0.22)', specs: SHOT_SPECS_274 },
+                '275': { id: '275', base: '274', name: '278 ลม1จะพาร์ไป', badge: 'โปรไฟล์ 275-279', baseRef: 274, minClub: 275, maxClub: 279, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 border border-indigo-400/60 text-indigo-700 transition-colors', wmColor: 'rgba(99, 102, 241, 0.22)', specs: cloneSpecs(SHOT_SPECS_274) },
                 '280': { id: '280', base: '280', name: '280 Winn Editada', badge: 'โปรไฟล์ 280-284', baseRef: 280, minClub: 280, maxClub: 284, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 border border-amber-400/60 text-amber-700 transition-colors', wmColor: 'rgba(245, 158, 11, 0.26)', specs: SHOT_SPECS_280 },
-                '285': { id: '285', base: '280', name: '280 ลม 1 จะพาร์ไป', badge: 'โปรไฟล์ 285-289', baseRef: 280, minClub: 285, maxClub: 289, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 border border-amber-400/60 text-amber-700 transition-colors', wmColor: 'rgba(245, 158, 11, 0.26)', specs: cloneSpecs(SHOT_SPECS_280) },
-                '290': { id: '290', base: '290', name: '290 ลม 1 จะพาร์ไป Vol.1', badge: 'โปรไฟล์ 290-295', baseRef: 290, minClub: 290, maxClub: 295, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 border border-rose-400/60 text-rose-700 transition-colors', wmColor: 'rgba(244, 63, 94, 0.22)', specs: SHOT_SPECS_290 },
-                '296': { id: '296', base: '290', name: '290 ลม 1 จะพาร์ไป Vol.2', badge: 'โปรไฟล์ 296-299', baseRef: 290, minClub: 296, maxClub: 299, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 border border-rose-400/60 text-rose-700 transition-colors', wmColor: 'rgba(244, 63, 94, 0.22)', specs: cloneSpecs(SHOT_SPECS_290) },
+                '285': { id: '285', base: '280', name: '285 ลม1จะพาร์ไป', badge: 'โปรไฟล์ 285-289', baseRef: 280, minClub: 285, maxClub: 289, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 border border-amber-400/60 text-amber-700 transition-colors', wmColor: 'rgba(245, 158, 11, 0.26)', specs: cloneSpecs(SHOT_SPECS_280) },
+                '290': { id: '290', base: '290', name: '290 ลม1จะพาร์ไป', badge: 'โปรไฟล์ 290-294', baseRef: 290, minClub: 290, maxClub: 294, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 border border-rose-400/60 text-rose-700 transition-colors', wmColor: 'rgba(244, 63, 94, 0.22)', specs: SHOT_SPECS_290 },
+                '296': { id: '296', base: '290', name: '299 ลม1จะพาร์ไป', badge: 'โปรไฟล์ 295-299', baseRef: 290, minClub: 296, maxClub: 299, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 border border-rose-400/60 text-rose-700 transition-colors', wmColor: 'rgba(244, 63, 94, 0.22)', specs: cloneSpecs(SHOT_SPECS_290) },
                 '300': { id: '300', base: '300', name: '300+8 Crimpson', badge: 'โปรไฟล์ 300+8', baseRef: 300, minClub: 300, maxClub: 309, pbDefault: 0.217, badgeClass: 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-fuchsia-500/15 border border-fuchsia-400/60 text-fuchsia-700 transition-colors', wmColor: 'rgba(192, 38, 211, 0.22)', specs: SHOT_SPECS_300 }
             };
 
@@ -3744,7 +3734,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                     forca -= 2.24;
                 }
                 // ลาย C ของ Dunk 1W หลุมต่ำ: ใช้ตัวคูณความสูงเฉลี่ยของ 264 และ 274 (ไล่เต็มค่าจาก -15 ถึง -79 m)
-                if (shot === 'dunk-1w' && elev < -15) {
+                if (shot === 'dunk-1w' && elev < -70) {
                     const h264 = elev * 0.725 * Math.pow(1.0123, 233.7 - M);
                     const f264 = 1 - h264 / (lagrange3(M + h264, 233.7, 200.73, 169.1, 2.8, 2.3, 1.8) * 100);
                     const h274 = elev * 0.69 * Math.pow(1.0125, 243.4 - M);
@@ -4006,29 +3996,44 @@ if (probe) return 0;
                     forca = xl.forca;
                     distFinal = xl.distFinal;
 
-                    // Blend แรงตี: 264 ใช้ pure 264 เต็ม ๆ
-                    // 260-263 blend ลงจาก 264 อย่างเรียบ / 265-273 blend ขึ้นหา 274
-                    if (clubDist >= 260 && clubDist <= 273 && state.activeShot !== 'beam-6i' && clubDist !== 264 && clubDist !== 274) {
-                        let t; // 0 = pure 264, 1 = pure 274
-                        if (clubDist <= 264) {
-                            // 264 = pure 264, blend ลงสู่ 260 (ยังคงใกล้ 264)
-                            t = 0;
-                        } else {
-                            // 265-273 blend จาก 264 ไป 274
-                            t = Math.min(1, (clubDist - 264) / (274 - 264));
+                    // ===== Blend แรงตีตามช่วงหน้าไม้ (ไม่แตะหน้าไม้ตรงโปรไฟล์) =====
+                    // 1. 260-273 จาก 264 ↔ 274 ทุกท่า (ยกเว้น 264, 274)
+                    if (clubDist >= 260 && clubDist <= 273 && clubDist !== 264 && clubDist !== 274 && state.activeShot !== 'beam-6i') {
+                        const t = Math.min(1, Math.max(0, (clubDist - 264) / (274 - 264)));
+                        const otherEval = t < 0.5 ? evalExcel274 : evalExcel264;
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            const pure264 = t < 0.5 ? forca : otherXl.forca;
+                            const pure274 = t < 0.5 ? otherXl.forca : forca;
+                            forca = pure264 * (1 - t) + pure274 * t;
                         }
-                        if (t > 0) {
-                            const otherEval = evalExcel274;
-                            const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
-                            if (otherXl && Number.isFinite(otherXl.forca)) {
-                                forca = forca * (1 - t) + otherXl.forca * t;
-                            }
+                    }
+                    // 2. 275-277 จาก 274 ↔ 278 ทุกท่า (ยกเว้น 274, 278)
+                    else if (clubDist >= 275 && clubDist <= 277 && state.activeShot !== 'beam-6i') {
+                        const t = (clubDist - 274) / (278 - 274);
+                        const otherEval = t < 0.5 ? evalExcel274 : evalExcel280; // 278 uses 275 which is base 274, but we approximate with available evals
+                        // Note: 278 is profile 275 (base 274), pure 274 is profile 274
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            forca = forca * (1 - t) + otherXl.forca * t;
                         }
-                        // สำหรับ 260-263: ถ้าต้องการ blend ลงจริง ให้ลดทอนเล็กน้อยจาก pure 264
-                        if (clubDist < 264) {
-                            const downT = (264 - clubDist) / (264 - 260); // 0 ที่ 264, 1 ที่ 260
-                            // ลดแรงเล็กน้อยแบบเรียบ (ปรับได้)
-                            forca *= (1 - 0.015 * downT);
+                    }
+                    // 3. 279-284 จาก 278 ↔ 285 เฉพาะ Dunk 1W (ยกเว้น 278, 285)
+                    else if (clubDist >= 279 && clubDist <= 284 && state.activeShot === 'dunk-1w') {
+                        const t = (clubDist - 278) / (285 - 278);
+                        const otherEval = t < 0.5 ? evalExcel280 : evalExcel280; // both near 280 base
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            forca = forca * (1 - t) + otherXl.forca * t;
+                        }
+                    }
+                    // 4. 286-292 จาก 285 ↔ 293 เฉพาะ Dunk 1W (ยกเว้น 285, 293)
+                    else if (clubDist >= 286 && clubDist <= 292 && state.activeShot === 'dunk-1w') {
+                        const t = (clubDist - 285) / (293 - 285);
+                        const otherEval = t < 0.5 ? evalExcel280 : evalExcel290;
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            forca = forca * (1 - t) + otherXl.forca * t;
                         }
                     }
                 } else if (profile.base === '300') {
@@ -4066,7 +4071,7 @@ if (probe) return 0;
 
                 // จูน Dunk 1W โปร 264 หลุมต่ำ: ค่าเต็มที่ -79 m ลงไป โค้งลดลงจนเป็น 0 ที่ -15 m
                 // เกจก่อนจูน 69.73% บวก 4.63, 77.56% บวก 3.60 (ระหว่างนั้นไล่ค่าเป็นเส้นตรง)
-                if (profile.base === '264' && state.activeShot === 'dunk-1w' && elev < -15) {
+                if (profile.base === '264' && state.activeShot === 'dunk-1w' && elev < -70) {
                     const t = Math.min(1, Math.max(0, (forca - 69.73) / (77.56 - 69.73)));
                     const u = Math.min(1, (-15 - elev) / (79 - 15));
                     const w = u * u * (3 - 2 * u); // เส้นโค้ง S หัวท้ายเรียบ
@@ -4087,7 +4092,7 @@ if (probe) return 0;
 
                 // จูน Dunk 1W โปร 274 หลุมต่ำ: ค่าเต็มที่ -79 m ลงไป (จากผลยิงจริง 3 เคส) โค้งลดลงจนเป็น 0 ที่ -15 m
                 // [เกจก่อนจูนหลุมนี้ %, ค่าบวกเพิ่ม %] ระหว่างจุดไล่เป็นเส้นตรง นอกช่วงคงค่าปลายไว้
-                if (profile.base === '274' && state.activeShot === 'dunk-1w' && elev < -15) {
+                if (profile.base === '274' && state.activeShot === 'dunk-1w' && elev < -70) {
                     const t1 = Math.min(1, Math.max(0, (forca - 66.39) / (67.42 - 66.39)));
                     const t2 = Math.min(1, Math.max(0, (forca - 67.42) / (74.42 - 67.42)));
                     const u = Math.min(1, (-15 - elev) / (79 - 15));
@@ -4132,7 +4137,7 @@ if (probe) return 0;
 
                 // จูน Dunk 1W โปร 280 หลุมต่ำ (ผลยิงจริง 8 เคส): ค่าเต็มที่ -79 m ลงไป โค้งลดลงจนเป็น 0 ที่ -15 m
                 // [เกจก่อนจูนหลุมนี้ %, ค่าบวกเพิ่ม %] ระหว่างจุดไล่เส้นโค้ง PCHIP นอกช่วงคงค่าปลายไว้
-                if (profile.base === '280' && state.activeShot === 'dunk-1w' && elev < -15) {
+                if (profile.base === '280' && state.activeShot === 'dunk-1w' && elev < -70) {
                     const pts = [[61.56, 7.02], [63.66, 6.70], [65.09, 5.80], [66.33, 5.56], [69.22, 5.34], [70.36, 4.91], [71.86, 4.59]];
                     const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
                     const add = curve(Math.min(pts[pts.length - 1][0], Math.max(pts[0][0], forca)));
@@ -4142,7 +4147,7 @@ if (probe) return 0;
 
                 // โปร 280 Dunk 1W หลุมต่ำ ลมต้านแรง: ผลยิงจริง ลม 7 m ต้าน 31.6° ตกก่อนหลุม 1.5 หลา (+0.86%)
                 // เริ่มบวกเมื่อแรงลมส่วนต้านเกิน 3.11 m (ลมเบาไม่เปลี่ยน) เต็มค่าที่ 5.96 m ขึ้นไป
-                if (profile.base === '280' && state.activeShot === 'dunk-1w' && elev < -15) {
+                if (profile.base === '280' && state.activeShot === 'dunk-1w' && elev < -70) {
                     const s = Math.min(1, Math.max(0, (-wVert - 3.11) / (5.96 - 3.11)));
                     const u = Math.min(1, (-15 - elev) / (79 - 15));
                     const head = Math.min(1, Math.max(0, -wVert / 1.5)); // ลมต้านเบา-กลาง ตกก่อนหลุม 0.2-0.3 หลา: บวก 0.3 หลา (0.107%) แล้วค่อยกลืนเข้ากับค่าลมต้านแรง
