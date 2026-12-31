@@ -1825,7 +1825,15 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                         &nbsp;&nbsp;275-277 (ทุกท่า จาก 274↔278)<br>
                         &nbsp;&nbsp;279-284 (Dunk1W จาก 278↔285)<br>
                         &nbsp;&nbsp;286-292 (Dunk1W จาก 285↔293)<br>
+                        &nbsp;&nbsp;279-292 (Dunk2W คร่าว ๆ จาก 278↔293)<br>
                         ไม่ Blend หน้าไม้ 264, 274, 278, 285, 293</span>
+                    </li>
+                    <li class="changelog-item">
+                        <span class="changelog-num">2</span>
+                        <span>Blend คร่าว ๆ Chronicle 1 Chaos (หลุม < -70 m, Dunk 1W):<br>
+                        &nbsp;&nbsp;260-273 จาก 264↔274<br>
+                        &nbsp;&nbsp;275-283 จาก 274↔280<br>
+                        &nbsp;&nbsp;281-292 จาก 280↔290</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -4036,6 +4044,15 @@ if (probe) return 0;
                             forca = forca * (1 - t) + otherXl.forca * t;
                         }
                     }
+                    // 5. Blend คร่าว ๆ Dunk 2W ระหว่าง 278 ↔ 293 (ไม่แตะ 278, 293)
+                    else if (clubDist >= 279 && clubDist <= 292 && state.activeShot === 'dunk-2w' && clubDist !== 278 && clubDist !== 293) {
+                        const t = Math.min(1, Math.max(0, (clubDist - 278) / (293 - 278)));
+                        const otherEval = t < 0.5 ? evalExcel274 : evalExcel290;
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            forca = forca * (1 - t) + otherXl.forca * t;
+                        }
+                    }
                 } else if (profile.base === '300') {
                     const F = spec.F;
                     const H = spec.H;
@@ -4471,6 +4488,31 @@ forca += curve(Math.min(92.95, Math.max(69.44, forca)));
                     outLine = Math.abs(total);
                     outDeg = Math.abs(totalDeg);
                     arrow = outLine < 0.005 ? '' : total < 0 ? '◀' : '▶';
+                }
+
+                // ===== Blend คร่าว ๆ สำหรับ Chronicle 1 Chaos (elev < -70) =====
+                if (elev < -70 && state.activeShot === 'dunk-1w') {
+                    let t = 0;
+                    let otherEval = null;
+                    if (clubDist >= 260 && clubDist <= 273 && clubDist !== 264 && clubDist !== 274) {
+                        // Blend 264 ↔ 274
+                        t = Math.min(1, Math.max(0, (clubDist - 264) / (274 - 264)));
+                        otherEval = t < 0.5 ? evalExcel274 : evalExcel264;
+                    } else if (clubDist >= 275 && clubDist <= 283 && clubDist !== 274 && clubDist !== 280) {
+                        // Blend 274 ↔ 280
+                        t = Math.min(1, Math.max(0, (clubDist - 274) / (280 - 274)));
+                        otherEval = t < 0.5 ? evalExcel274 : evalExcel280;
+                    } else if (clubDist >= 281 && clubDist <= 292 && clubDist !== 280 && clubDist !== 290) {
+                        // Blend 280 ↔ 290
+                        t = Math.min(1, Math.max(0, (clubDist - 280) / (290 - 280)));
+                        otherEval = t < 0.5 ? evalExcel280 : evalExcel290;
+                    }
+                    if (otherEval && t > 0 && t < 1) {
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            forca = forca * (1 - t) + otherXl.forca * t;
+                        }
+                    }
                 }
 
                 // หน้าไม้ 265-273: ไล่แรงตีระหว่างไม้ 264 กับ 274 / หน้าไม้ 275-277: ระหว่าง 274 กับ 278
