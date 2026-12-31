@@ -1576,9 +1576,9 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                                 <div class="sub-box rounded-xl p-2 border">
                                     <div class="flex items-center justify-between mb-1 gap-1">
                                         <label for="inputViewAngleConst" class="text-[11px] font-semibold opacity-85">ค่าคงที่องศามุมมอง</label>
-                                        <span class="text-[10px] font-mono text-violet-500 font-bold">0.00801</span>
+                                        <span class="text-[10px] font-mono text-violet-500 font-bold">0.00770</span>
                                     </div>
-                                    <input id="inputViewAngleConst" type="text" inputmode="decimal" value="0.00801" placeholder="0.00801"
+                                    <input id="inputViewAngleConst" type="text" inputmode="decimal" value="0.00770" placeholder="0.00770"
                                         class="num-input w-full px-2.5 py-1.5 rounded-lg border font-mono text-base sm:text-lg font-black focus:outline-none focus:border-violet-400">
                                 </div>
                                     </div>
@@ -2343,7 +2343,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                         elevation: el.inputElevation ? el.inputElevation.value : '',
                         baseClubDist: el.inputBaseClubDist ? el.inputBaseClubDist.value : '293',
                         pbConst: el.inputPbConst ? el.inputPbConst.value : '0.217',
-                        viewAngleRef: el.inputViewAngleConst ? el.inputViewAngleConst.value : '0.00801',
+                        viewAngleRef: el.inputViewAngleConst ? el.inputViewAngleConst.value : '0.00770',
                         surfaceLie: el.inputSurfaceLie ? el.inputSurfaceLie.value : '100'
                     };
                     const raw = JSON.stringify(payload);
@@ -2402,7 +2402,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                     if (el.inputElevation && typeof saved.elevation === 'string') el.inputElevation.value = saved.elevation;
                     if (el.inputBaseClubDist && typeof saved.baseClubDist === 'string') el.inputBaseClubDist.value = saved.baseClubDist;
                     if (el.inputPbConst && typeof saved.pbConst === 'string') el.inputPbConst.value = saved.pbConst === '0.2165' ? '0.217' : saved.pbConst;
-                    if (el.inputViewAngleConst && typeof saved.viewAngleRef === 'string') el.inputViewAngleConst.value = saved.viewAngleRef === '0.00809' ? '0.00801' : saved.viewAngleRef;
+                    if (el.inputViewAngleConst && typeof saved.viewAngleRef === 'string') el.inputViewAngleConst.value = saved.viewAngleRef === '0.00809' ? '0.00770' : saved.viewAngleRef;
                     if (el.inputSurfaceLie && typeof saved.surfaceLie === 'string') el.inputSurfaceLie.value = saved.surfaceLie;
 
                     syncElevSignUI();
@@ -3888,7 +3888,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             // เกจต่ำ: ผลยิงจริง 281 เกจก่อนจูน 62.68% บวก 0.25% ค่อย ๆ ลดเป็น 0 ที่ 66.95%
             const add280Low = (g) => 0.25 * Math.min(1, Math.max(0, (66.95 - g) / (66.95 - 62.68)));
 
-            const TILT_YARD_PER_DEG = 0.295;
+            const TILT_YARD_PER_DEG = 0.284;
             const TILT_REF_DIST = 220; // ระยะเกณฑ์ของลูกเอียง
             // ลอฟต์สมมุติ (องศา) ใช้เทียบ 2W กับ 1W ปรับได้หลังลองตีจริง
             const TILT_LOFT_1W = 11;
@@ -3937,7 +3937,7 @@ function calculateAndRender(probe) {
 
                 const baseDist = probe || Math.max(100, parseFloat(el.inputBaseClubDist.value) || 293);
                 const pbConst = parseFloat(el.inputPbConst.value) || 0.217;
-                const viewAngleConst = parseFloat(el.inputViewAngleConst.value) || 0.00801;
+                const viewAngleConst = parseFloat(el.inputViewAngleConst.value) || 0.00770;
                 const liePct = normalizeLie(parseFloat(el.inputSurfaceLie.value));
                 const lieFactor = liePct / 100;
                 const windSpeed = Math.max(1, Math.min(10, parseFloat(el.windSpeedSlider.value) || 1));
@@ -5023,7 +5023,7 @@ el.outAimArrow.textContent = arrow;
                     if (el.inputSurfaceLie) el.inputSurfaceLie.value = '100';
                     if (el.outLiePercent) el.outLiePercent.textContent = '100.00%';
                     if (el.inputPbConst) el.inputPbConst.value = '0.217';
-                    if (el.inputViewAngleConst) el.inputViewAngleConst.value = '0.00801';
+                    if (el.inputViewAngleConst) el.inputViewAngleConst.value = '0.00770';
                     syncElevSignUI();
                     BallScene.setValue(100);
                     const defShot = document.querySelector('.shot-btn[data-shot="dunk-1w"]');
