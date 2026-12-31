@@ -1822,6 +1822,21 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                         <span class="changelog-num">1</span>
                         <span>ปรับปรุงแรงตี Dunk 1W ของหน้าไม้ 285-293 หลา ให้แม่นยำมากขึ้น ครอบคลุมหลุมต่ำมากและสูงมาก</span>
                     </li>
+                    <li class="changelog-item">
+                        <span class="changelog-num">2</span>
+                        <span>บังคับโปรไฟล์ตรง:<br>
+                        &nbsp;&nbsp;264 → 264 Vindictus<br>
+                        &nbsp;&nbsp;274 → 274 Vindictus<br>
+                        &nbsp;&nbsp;278 → 274 ลม1จะพาร์ไป<br>
+                        &nbsp;&nbsp;285 → 280 ลม1จะพาร์ไป<br>
+                        &nbsp;&nbsp;293 → 290 ลม 1 จะพาร์ไป Vol.1<br>
+                        &nbsp;&nbsp;300 → 300+8 Crimpson</span>
+                    </li>
+                    <li class="changelog-item">
+                        <span class="changelog-num">3</span>
+                        <span>Blend แรงตีทุกท่า: 260-263, 265-273, 275-284, 286-292<br>
+                        Blend เฉพาะ BS/Dunk: 294-299</span>
+                    </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
                 <div class="changelog-hint">
@@ -3407,6 +3422,14 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             };
 
             function getActiveProfile(baseDist) {
+                // บังคับโปรไฟล์ตรงตามที่ระบุ (ไม่ถูก blend)
+                if (baseDist === 264) return PROFILES['264'];          // 264 Vindictus
+                if (baseDist === 274) return PROFILES['274'];          // 274 Vindictus
+                if (baseDist === 278) return PROFILES['275'];          // 274 ลม 1 จะพาร์ไป
+                if (baseDist === 285) return PROFILES['285'];          // 280 ลม 1 จะพาร์ไป
+                if (baseDist === 293) return PROFILES['290'];          // 290 Vol.1 ลม 1 จะพาร์ไป
+                if (baseDist === 300) return PROFILES['300'];          // 300+8 Crimpson
+
                 if (baseDist < 265) return PROFILES['264'];
                 if (baseDist < 270) return PROFILES['265'];
                 if (baseDist < 275) return PROFILES['274'];
@@ -3982,6 +4005,32 @@ if (probe) return 0;
                     }
                     forca = xl.forca;
                     distFinal = xl.distFinal;
+
+                    // Blend แรงตี: 264 ใช้ pure 264 เต็ม ๆ
+                    // 260-263 blend ลงจาก 264 อย่างเรียบ / 265-273 blend ขึ้นหา 274
+                    if (clubDist >= 260 && clubDist <= 273 && state.activeShot !== 'beam-6i' && clubDist !== 264 && clubDist !== 274) {
+                        let t; // 0 = pure 264, 1 = pure 274
+                        if (clubDist <= 264) {
+                            // 264 = pure 264, blend ลงสู่ 260 (ยังคงใกล้ 264)
+                            t = 0;
+                        } else {
+                            // 265-273 blend จาก 264 ไป 274
+                            t = Math.min(1, (clubDist - 264) / (274 - 264));
+                        }
+                        if (t > 0) {
+                            const otherEval = evalExcel274;
+                            const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                            if (otherXl && Number.isFinite(otherXl.forca)) {
+                                forca = forca * (1 - t) + otherXl.forca * t;
+                            }
+                        }
+                        // สำหรับ 260-263: ถ้าต้องการ blend ลงจริง ให้ลดทอนเล็กน้อยจาก pure 264
+                        if (clubDist < 264) {
+                            const downT = (264 - clubDist) / (264 - 260); // 0 ที่ 264, 1 ที่ 260
+                            // ลดแรงเล็กน้อยแบบเรียบ (ปรับได้)
+                            forca *= (1 - 0.015 * downT);
+                        }
+                    }
                 } else if (profile.base === '300') {
                     const F = spec.F;
                     const H = spec.H;
