@@ -1816,19 +1816,11 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             <div class="glow-frame-inner">
                 <button type="button" id="welcomeCloseBtn" aria-label="ปิดหน้าต่าง">&times;</button>
                 <h2 id="welcomeModalTitle" class="changelog-title">สิ่งที่เปลี่ยน</h2>
-                <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">30/12/2569</div>
+                <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">31/12/2569</div>
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>ปรับแรงตีหน้าไม้ 264-278 หลา ทุกท่า<br>และ 285-293 หลา เฉพาะ Dunk1W</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">2</span>
-                        <span>หน้าไม้ 279-284 หลา และ 294-300 หลา จะจูนคืนนี้ครับ</span>
-                    </li>
-                    <li class="changelog-item">
-                        <span class="changelog-num">3</span>
-                        <span>โปรไฟล์ที่แม่นยำเกิน 95% มีหน้าไม้ 264 / 274 / 278 / 293 หลา</span>
+                        <span>ปรับปรุงแรงตี Dunk 1W ของหน้าไม้ 285-293 หลา ให้แม่นยำมากขึ้น ครอบคลุมหลุมต่ำมากและสูงมาก</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -3862,9 +3854,12 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             const _tune274Curve = createPchipInterpolator(TUNE_274_DUNK1W.map(p => p[0]), TUNE_274_DUNK1W.map(p => p[1]));
             const tune274Dunk1W = (g) => _tune274Curve(Math.min(99.19, Math.max(67.78, g)));
             // จูน Dunk 1W โปร 280 จากผลยิงจริงหน้าไม้ 281 (5 เคส) [เกจก่อนจูน %, ค่าปรับ %] ใช้กับหน้าไม้ 280-289
-            const TUNE_280_DUNK1W = [[66.95, -1.23], [72.41, -0.32], [86.7, -0.29], [93.87, -0.15], [98.92, 0.12]];
+            // จูน Dunk 1W โปร 280 จากผลยิงจริงหน้าไม้ 285 (16 เคส รอบใหม่) [เกจก่อนจูน %, ค่าปรับ %]
+            // เน้นลดแรงที่เกจต่ำ-กลาง (จากเคสเลย), เพิ่มเล็กน้อยที่เกจสูง (จากเคสขาด)
+            // ใช้กับหน้าไม้ 280-289 / ไม่แตะบล็อกหลุมต่ำ (< -15m) เพื่อไม่กระทบ Chronicle
+            const TUNE_280_DUNK1W = [[52, -1.8], [64, -1.4], [71, -0.6], [75, -0.35], [84, -0.2], [89, -0.1], [93, 0.05], [97, 0.15], [99.5, 0.1]];
             const _tune280Curve = createPchipInterpolator(TUNE_280_DUNK1W.map(p => p[0]), TUNE_280_DUNK1W.map(p => p[1]));
-            const tune280Dunk1W = (g) => _tune280Curve(Math.min(98.92, Math.max(66.95, g)));
+            const tune280Dunk1W = (g) => _tune280Curve(Math.min(99.5, Math.max(52, g)));
             // Dunk 1W โปร 280 เกจกลาง-สูง: ผลยิงจริง 281 (4 เคส) [เกจก่อนจูน %, ค่าบวกเพิ่ม %]
             const ADD_280_MID = [[84.5, 0], [86.66, 0.25], [88.5, 0.28], [90.4, 0.28], [91.6, 0.25], [93.9, 0.07], [95, 0]];
             const _add280Curve = createPchipInterpolator(ADD_280_MID.map(p => p[0]), ADD_280_MID.map(p => p[1]));
@@ -4066,7 +4061,15 @@ if (probe) return 0;
 
                 if (profile.base === '280' && state.activeShot === 'dunk-1w') {
                     const g0 = forca; // เกจก่อนจูน
-                    forca += tune280Dunk1W(forca);
+                    let adj = tune280Dunk1W(forca);
+                    // จับคู่ 285 กับ 293 เพื่อ interpolate สำหรับหน้าไม้ 286-292
+                    // เฉพาะความสูงปกติ (ไม่แตะ Chronicle หลุมต่ำมาก)
+                    if (clubDist >= 286 && clubDist <= 292 && elev > -30) {
+                        const t290 = typeof tune290Dunk1W === 'function' ? tune290Dunk1W(forca) : 0;
+                        const blend = Math.min(1, Math.max(0, (clubDist - 285) / (293 - 285)));
+                        adj = adj * (1 - blend) + t290 * blend;
+                    }
+                    forca += adj;
                     // หลุมต่ำ: จางหายช่วง -5 ถึง -15 m
                     forca += (add280Mid(g0) + add280Low(g0)) * Math.min(1, Math.max(0, (elev + 15) / 10));
                     // ผลยิงจริง 281: 198.1 หลา สูง +0.72 ลม 4 m ส่งเฉียงขวา 42.1° ตกก่อนหลุม 0.7 หลา (+0.21%)
