@@ -3495,7 +3495,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
 
             // จูน Dunk 1W โปร 299 จากผลยิงจริงหน้าไม้ 299 (10 เคส 1/1/2027) [เกจก่อนจูน %, ค่าปรับเป็นหลา]
             // นอกช่วงคงค่าปลาย / เต็มค่าเมื่อความสูง -5 ถึง +5 m จางเป็น 0 ที่ -20 m และ +15 m
-            const TUNE_299_DUNK1W = [[65, -11.0], [72, -7.2], [78, -4.0], [84, -2.0], [88, -1.0], [92, -0.4], [96, -0.15], [100, 0.0]];
+            const TUNE_299_DUNK1W = [[65, -13.0], [70, -9.0], [75, -5.8], [80, -3.5], [85, -2.0], [90, -1.0], [95, -0.4], [100, 0.0]];
             const _tune299D1Curve = createPchipInterpolator(TUNE_299_DUNK1W.map(p => p[0]), TUNE_299_DUNK1W.map(p => p[1]));
             PROFILE_TUNE['299']['dunk-1w'] = ({ forca, elev }) => {
                 const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
