@@ -1414,10 +1414,12 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
 <body data-theme="fairway" class="min-h-screen pb-12 selection:bg-sky-400 selection:text-slate-950">
 <!-- Welcome cover: shown on every fresh open of the app -->
 <div id="splashCover">
-    <div class="splash-text">
+    <canvas id="splashFireworks" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;"></canvas>
+    <div class="splash-text" style="position:relative; z-index:2;">
+        <div style="font-size:1.15em; font-weight:800; color:#fbbf24; text-shadow:0 0 12px rgba(251,191,36,0.7); margin-bottom:6px;">🎆 สวัสดีปีใหม่ 2570 🎆</div>
         <div>ยินดีต้อนรับ</div>
         <div>Pangya Xlab Calculator</div>
-        <div>&gt;&gt; X-Lab maid &lt;&lt;</div>
+        <div>>> X-Lab maid <<</div>
         <div style="margin-top:18px;font-size:0.55em;opacity:0.75;font-weight:500;">แตะเพื่อปิด</div>
     </div>
 </div>
@@ -1709,8 +1711,8 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
 
                     <!-- ทางลัด Chronicle 1 Chaos -->
                     <section class="panel-surface chr-sec rounded-2xl p-3 sm:p-3.5 relative overflow-hidden">
-                        <h2 class="text-xs font-bold mb-2 opacity-40">Chronicle 1 Chaos</h2>
-                        <span class="chr-tag opacity-40">สนามเก็บปัง</span>
+                        <h2 class="text-xs font-bold mb-2">Chronicle 1 Chaos</h2>
+                        <span class="chr-tag">สนามเก็บปัง</span>
                         <div class="grid grid-cols-3 gap-2 pointer-events-none">
                             <button type="button" disabled class="chr-btn chr-a btn-3d rounded-xl py-2 px-1 leading-tight bg-gray-400 text-gray-600 opacity-50 cursor-not-allowed" data-dist="212.54" data-elev="79.06">
                                 <span class="block font-mono text-base font-black">212.54y</span>
@@ -1725,11 +1727,8 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
                                 <span class="block font-mono text-[10px] font-bold">-79.53 m</span>
                             </button>
                         </div>
-                        <div class="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
-                            <div class="text-center px-2">
-                                <p class="text-lg sm:text-xl font-black text-white drop-shadow-lg leading-tight">กำลังปรับปรุงชั่วคราว</p>
-                                <p class="text-base sm:text-lg font-bold text-yellow-300 drop-shadow-md mt-0.5">1/1/2570</p>
-                            </div>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <p class="text-xl sm:text-2xl font-black text-red-600 drop-shadow-lg leading-tight text-center px-2">ปิดปรับปรุงชั่วคราว</p>
                         </div>
                     </section>
 
@@ -1818,19 +1817,15 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
 
     <!-- Floating Welcome / Changelog Modal with Glowing Border (Opens Once Per Session) -->
     <div id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
-        <canvas id="fireworksCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;"></canvas>
         <div class="glow-frame-wrap">
             <div class="glow-frame-inner">
                 <button type="button" id="welcomeCloseBtn" aria-label="ปิดหน้าต่าง">&times;</button>
-                <div class="newyear-greet" style="text-align:center; font-size:18px; font-weight:800; color:#fbbf24; margin-bottom:6px; letter-spacing:0.03em; text-shadow:0 0 12px rgba(251,191,36,0.7);">
-                    🎆 สวัสดีปีใหม่ 2570 🎆
-                </div>
                 <h2 id="welcomeModalTitle" class="changelog-title">สิ่งที่เปลี่ยน</h2>
                 <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">1/1/2570</div>
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>ปรับปรุงแรงตี Dunk 1W 299y<br>
+                        <span>ปรับปรุงแรงตี Dunk 1W และ Dunk 2W 299y<br>
                         &nbsp;&nbsp;(จูนจาก 10 เคส + Blend 294-298 จาก 293↔299)</span>
                     </li>
                     <li class="changelog-item">
@@ -1849,7 +1844,7 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
 
     <script>
     (function fireworks() {
-        const canvas = document.getElementById('fireworksCanvas');
+        const canvas = document.getElementById('splashFireworks');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -4319,14 +4314,20 @@ if (probe) return 0;
                     }
                 }
 
-                // จูน Dunk 1W โปร 280 หลุมต่ำ (ผลยิงจริง 8 เคส): ค่าเต็มที่ -79 m ลงไป โค้งลดลงจนเป็น 0 ที่ -15 m
-                // [เกจก่อนจูนหลุมนี้ %, ค่าบวกเพิ่ม %] ระหว่างจุดไล่เส้นโค้ง PCHIP นอกช่วงคงค่าปลายไว้
+                // จูน Dunk 1W โปร 280 หลุมต่ำ (อัปเดตรอบ 3 จากเคส Chronicle 1/1/2570)
+                // Residual ล่าสุด:
+                // - 214.32 ลม 41-52°: ขาด 0.3-0.78
+                // - 225.48 ลม 44°: ขาด 0.75
+                // - 225.48 ลมใกล้ขวาง 87-89°: เลย 0.75-0.8
+                // เพิ่ม add เล็กน้อยที่เกจกลาง-ต่ำ และลด distFactor ที่หลุมยาวลงอีกนิดเพื่อสมดุล
                 if (profile.id === '280' && state.activeShot === 'dunk-1w' && elev < -70) {
-                    const pts = [[61.56, 7.02], [63.66, 6.70], [65.09, 5.80], [66.33, 5.56], [69.22, 5.34], [70.36, 4.91], [71.86, 4.59]];
+                    const pts = [[61.56, 7.20], [63.66, 6.90], [65.09, 6.05], [66.33, 5.75], [69.22, 5.35], [70.36, 4.85], [71.86, 4.40]];
                     const curve = createPchipInterpolator(pts.map(p => p[0]), pts.map(p => p[1]));
                     const add = curve(Math.min(pts[pts.length - 1][0], Math.max(pts[0][0], forca)));
                     const u = Math.min(1, (-15 - elev) / (79 - 15));
-                    forca += u * u * (3 - 2 * u) * add;
+                    const crossBoost = Math.min(1, Math.max(0, (Math.abs(wLat) - 3.0) / 2.0)) * 0.04;
+                    const distFactor = holeDist > 220 ? 0.90 : 1.0;
+                    forca += u * u * (3 - 2 * u) * (add + crossBoost) * distFactor;
                 }
 
                 // โปร 280 Dunk 1W หลุมต่ำ ลมต้านแรง: ผลยิงจริง ลม 7 m ต้าน 31.6° ตกก่อนหลุม 1.5 หลา (+0.86%)
