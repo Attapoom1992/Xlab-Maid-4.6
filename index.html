@@ -3499,12 +3499,22 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
 
             // จูน Dunk 1W โปร 299 จากผลยิงจริงหน้าไม้ 299 (10 เคส 1/1/2027) [เกจก่อนจูน %, ค่าปรับเป็นหลา]
             // นอกช่วงคงค่าปลาย / เต็มค่าเมื่อความสูง -5 ถึง +5 m จางเป็น 0 ที่ -20 m และ +15 m
-            const TUNE_299_DUNK1W = [[65, -12.5], [75, -6.5], [82, -2.5], [86, -2.0], [92, 1.2], [98, 0.2]];
+            const TUNE_299_DUNK1W = [[65, -10.0], [72, -6.0], [78, -3.5], [84, -1.5], [88, -0.5], [92, 0.2], [96, 0.0], [100, 0.0]];
             const _tune299D1Curve = createPchipInterpolator(TUNE_299_DUNK1W.map(p => p[0]), TUNE_299_DUNK1W.map(p => p[1]));
             PROFILE_TUNE['299']['dunk-1w'] = ({ forca, elev }) => {
                 const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
                 const k = sm((elev + 20) / 15) * sm((15 - elev) / 10);
-                return { yards: _tune299D1Curve(Math.min(98, Math.max(65, forca))) * k };
+                return { yards: _tune299D1Curve(Math.min(100, Math.max(65, forca))) * k };
+            };
+
+            // จูน Dunk 2W โปร 299 จากผลยิงจริงหน้าไม้ 299 (10 เคส 1/1/2027) [เกจก่อนจูน %, ค่าปรับเป็นหลา]
+            // นอกช่วงคงค่าปลาย / เต็มค่าเมื่อความสูง -5 ถึง +5 m จางเป็น 0 ที่ -20 m และ +15 m
+            const TUNE_299_DUNK2W = [[65, -12.0], [70, -9.5], [75, -8.0], [80, -5.0], [85, -2.5], [90, -1.5], [95, -0.5], [100, 0.0]];
+            const _tune299D2Curve = createPchipInterpolator(TUNE_299_DUNK2W.map(p => p[0]), TUNE_299_DUNK2W.map(p => p[1]));
+            PROFILE_TUNE['299']['dunk-2w'] = ({ forca, elev }) => {
+                const sm = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+                const k = sm((elev + 20) / 15) * sm((15 - elev) / 10);
+                return { yards: _tune299D2Curve(Math.min(100, Math.max(65, forca))) * k };
             };
             };
 
@@ -4151,6 +4161,15 @@ if (probe) return 0;
                     }
                     // 6. Blend Dunk 1W จากโปร 293 → 299 สำหรับหน้าไม้ 294-298 (ไม่แตะ 293, 299)
                     else if (state.activeShot === 'dunk-1w' && clubDist >= 294 && clubDist <= 298) {
+                        const t = (clubDist - 293) / (299 - 293);
+                        const otherEval = evalExcel290; // 293 ใช้ฐาน 290
+                        const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
+                        if (otherXl && Number.isFinite(otherXl.forca)) {
+                            forca = forca * (1 - t) + otherXl.forca * t;
+                        }
+                    }
+                    // 6b. Blend Dunk 2W จากโปร 293 → 299 สำหรับหน้าไม้ 294-298 (ไม่แตะ 293, 299)
+                    else if (state.activeShot === 'dunk-2w' && clubDist >= 294 && clubDist <= 298) {
                         const t = (clubDist - 293) / (299 - 293);
                         const otherEval = evalExcel290; // 293 ใช้ฐาน 290
                         const otherXl = otherEval(state.activeShot, holeDist, elev, windSpeed, state.windDeg, lieFactor);
