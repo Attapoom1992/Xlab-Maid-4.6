@@ -3440,13 +3440,22 @@ html body[data-theme] #stickyResultCard #outPowerYards.over-power{color:#dc2626!
 
             // จูน Dunk 1W 274 รอบ 1/1/2027 (5 เคส): [ค่าเกจ %, บวกแรงตีเป็นหลา]
             const ramp = (x, a, b) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-            PROFILE_TUNE['274']['dunk-1w'] = ({ forca, elev }) => {
+            PROFILE_TUNE['274']['dunk-1w'] = ({ forca, elev, holeDist, wVert, wLat }) => {
                 // เคส 5: สั้น 0.38 หลา ที่เกจ 86.99 (จางเป็น 0 ที่ 84 และ 89.68)
                 const short = 0.38 * ramp(forca, 84, 86.99) * (1 - ramp(forca, 86.99, 89.68)) * (1 - ramp(Math.abs(elev), 5, 15));
                 // เคส 1: ยาว 0.89 หลา ที่เกจ 96.12 ความสูง -3.1 (ไม่แตะหลุมสูงตั้งแต่ +0.3)
                 const long = -0.89 * ramp(forca, 95.01, 96.12) * (1 - ramp(forca, 97.4, 99.2))
                     * (1 - ramp(elev, -3.1, 0.3)) * ramp(elev, -15, -5);
-                return { yards: short + long };
+                // จูนรอบ 2 (2/1/2570) ผลยิงจริงหน้าไม้ 274 (5 เคส)
+                // ลาย C หลุมขึ้นเนิน: +10.2% ที่ +15.63 m ขึ้นไป จางเป็น 0 ที่ +2 m
+                const lineScale = 1 + 0.102 * ramp(elev, 2, 15.63);
+                // หลุมเกือบเรียบ ลมฝั่งซ้าย สั้น 0.6 หลา (198.93 / 202.12)
+                const flatLeft = 0.6 * ramp(-wLat, 0, 3.9) * (1 - ramp(Math.abs(elev), 2, 8))
+                    * ramp(holeDist, 180, 198.93) * (1 - ramp(holeDist, 202.12, 220));
+                // หลุมสูง ลมต้าน สั้น 0.75 หลา ที่ 193.94 (212.45 แรงตรง = 0)
+                const highHead = 0.75 * ramp(elev, 2, 15.63) * ramp(-wVert, 0, 2.5)
+                    * ramp(holeDist, 175, 193.94) * (1 - ramp(holeDist, 193.94, 212.45));
+                return { yards: short + long + flatLeft + highHead, lineScale };
             };
 
             // จูน (30/12): Dunk 1W โปร 285-289 จากผลยิงจริงหน้าไม้ 285 (12 เคส) [เกจก่อนจูน %, ปรับแรงตีเป็นหลา]
@@ -4510,8 +4519,7 @@ let powerYards = (profile.id === '290' && !(xl && xl.port290)) ? distFinal + (st
 if (probe) return powerYards;
 let shownForca = safeForca;
                 // Blend แรงตีระหว่างหน้าไม้หลัก / ใช้กับหลุม 130-298 หลา จางออกนอกช่วง 10 หลา
-                // Tomahawk 2W: หน้าไม้ 265-284 Blend จาก 264 กับ 285 โดยตรง (ไม่ใช้ 274 เป็นหน้าไม้หลัก)
-                const ANCHORS = state.activeShot === 'tomahawk-2w' ? [264, 285, 293, 299] : [264, 274, 285, 293, 299];
+                const ANCHORS = [264, 274, 285, 293, 299];
                 const next = ANCHORS.findIndex((c) => c > baseDist);
                 if (next > 0 && baseDist > ANCHORS[next - 1] && state.activeShot !== 'beam-6i') {
                     const from = ANCHORS[next - 1], to = ANCHORS[next];
