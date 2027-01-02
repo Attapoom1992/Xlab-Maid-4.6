@@ -1410,6 +1410,9 @@ html body #rightControlsPane .chr-clubrow>span{font-size:10px!important}
 html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!important}
 }
 </style>
+<style>
+html body[data-theme] #stickyResultCard #outPowerYards.over-power{color:#dc2626!important;-webkit-text-fill-color:#dc2626!important;text-shadow:none!important;filter:none!important}
+</style>
 </head>
 <body data-theme="fairway" class="min-h-screen pb-12 selection:bg-sky-400 selection:text-slate-950">
 <!-- Welcome cover: shown on every fresh open of the app -->
@@ -1821,12 +1824,17 @@ html body #rightControlsPane #inputBaseClubDist.chr-club{font-size:30px!importan
             <div class="glow-frame-inner">
                 <button type="button" id="welcomeCloseBtn" aria-label="ปิดหน้าต่าง">&times;</button>
                 <h2 id="welcomeModalTitle" class="changelog-title">สิ่งที่เปลี่ยน</h2>
-                <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">1/1/2570</div>
+                <div class="changelog-date" style="margin:-4px 0 10px; font-size:12px; font-weight:600; opacity:0.75; letter-spacing:0.02em;">2/12/2570</div>
                 <ol class="changelog-list">
                     <li class="changelog-item">
                         <span class="changelog-num">1</span>
-                        <span>ปรับแรงตี Dunk 1W หน้าไม้ 293-299y<br>
-                        &nbsp;&nbsp;95-99%</span>
+                        <span>Blend แรงตีหน้าไม้ 264-285<br>
+                        &nbsp;&nbsp;Dunk1W และ Dunk2W</span>
+                    </li>
+                    <li class="changelog-item">
+                        <span class="changelog-num">2</span>
+                        <span>Blend แรงตีหน้าไม้ 264-285<br>
+                        &nbsp;&nbsp;Tomahawk2W</span>
                     </li>
                 </ol>
                 <div style="margin:10px 0; text-align:right; font-size:13px; font-weight:700;">-เบส จะเล่นแค่ช้าง-</div>
@@ -4013,6 +4021,7 @@ if (probe) return 0;
                     el.outAimAngle.textContent = '0.00°';
                     el.outAimLine.textContent = 'ลาย C: 0.00';
                     el.outGaugeValue.textContent = '0.00%';
+                    el.outPowerYards.classList.remove('over-power');
                     el.outPowerYards.textContent = '0.00 หลา';
                     return;
                 }
@@ -4516,7 +4525,10 @@ el.outAimArrow.textContent = arrow;
                 el.outAimAngle.textContent = outDeg.toFixed(2) + '°';
                 el.outAimLine.textContent = 'ลาย C: ' + outLine.toFixed(2);
                 el.outGaugeValue.textContent = shownForca.toFixed(2) + '%';
-                el.outPowerYards.textContent = powerYards.toFixed(2) + ' หลา';
+                // แรงตีเกิน 100% (เทียบที่ทศนิยม 2 ตำแหน่ง) แสดงคำเตือนสีแดงแทนตัวเลข
+                const overPower = Number(shownForca.toFixed(2)) > 100;
+                el.outPowerYards.classList.toggle('over-power', overPower);
+                el.outPowerYards.textContent = overPower ? 'เกินแรงตี' : powerYards.toFixed(2) + ' หลา';
             }
 
             function updateClubBadge(skipSave) {
